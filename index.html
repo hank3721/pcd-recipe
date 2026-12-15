@@ -48,7 +48,7 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
 .topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{flex:1 1 100px;border-radius:11px;font-size:1rem;padding:10px}
+.tabs button{flex:1 1 72px;border-radius:11px;font-size:.98rem;padding:10px 6px}
 .tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{color:#06202e}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
@@ -160,6 +160,56 @@ textarea{width:100%;min-height:110px;font-family:"IBM Plex Mono",monospace;font-
 .msg.err{color:var(--fail)} .msg.ok{color:var(--pass)}
 footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;line-height:1.7}
 .hidden{display:none!important}
+/* 建議實驗 */
+.sug-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.sug{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.sug.p1{border-color:var(--accent)}
+.sug-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sug-head .rank{font-weight:900;color:var(--accent);font-size:1.05rem}
+.sug-head h3{margin:0;font-size:1.02rem;flex:1 1 220px}
+.badge.p1{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.badge.p1{color:#06202e}}
+.badge.p2{background:var(--near-bg);color:var(--near)}
+.badge.p3{background:var(--ins-bg);color:var(--ins)}
+.sug-params{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sug-params span{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;font-size:.86rem}
+.sug-params b{font-family:"IBM Plex Mono",monospace}
+.sug-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.pred-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.pred-table th,.pred-table td{border-bottom:1px dashed var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.pred-table th{color:var(--muted);font-size:.8rem}
+.unc-bar{height:10px;border-radius:999px;background:var(--ins-bg);overflow:hidden;margin:5px 0}
+.unc-bar i{display:block;height:100%;background:var(--accent2);border-radius:999px}
+.sug-meta{font-size:.87rem;color:var(--muted);line-height:1.65}
+.sug-reason{font-size:.92rem;line-height:1.65;margin:9px 0 0}
+.sug-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.todo-item{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:9px 0;background:var(--panel2)}
+.todo-item.done{opacity:.72}
+.todo-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.todo-head b{flex:1 1 200px}
+.progress{height:12px;background:var(--ins-bg);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--pass)}
+.sens-row{display:grid;grid-template-columns:150px 1fr 190px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sens-bar{height:14px;background:var(--ins-bg);border-radius:999px;overflow:hidden}
+.sens-bar i{display:block;height:100%;background:var(--accent)}
+.sens-bar i.na{background:repeating-linear-gradient(45deg,var(--ins) 0 5px,transparent 5px 10px);opacity:.45}
+.cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cov{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.cov h3{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.chips span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 8px;font-size:.82rem}
+.chips span.gapv{border-color:var(--near);background:var(--near-bg);color:var(--near);font-weight:700}
+#uncMapBox svg{width:100%;height:auto;display:block}
+.diag-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.diag{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);text-align:center}
+.diag .v{font-weight:900;font-size:1.08rem}
+.diag .t{font-size:.8rem;color:var(--muted);font-weight:700}
+@media(max-width:820px){
+  .sug-grid{grid-template-columns:1fr}
+  .cov-grid{grid-template-columns:1fr}
+  .diag-grid{grid-template-columns:1fr 1fr}
+  .sens-row{grid-template-columns:1fr;gap:5px}
+}
 @media(max-width:820px){
   .grid2{grid-template-columns:1fr}
   .rev-grid{grid-template-columns:1fr}
@@ -184,6 +234,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
   <div class="topbar">
     <div class="tabs" role="tablist">
       <button id="tab-main" role="tab" aria-selected="true">分析與預測</button>
+      <button id="tab-suggest" role="tab" aria-selected="false">建議實驗</button>
       <button id="tab-db" role="tab" aria-selected="false">資料庫</button>
       <button id="tab-set" role="tab" aria-selected="false">設定</button>
     </div>
@@ -275,11 +326,87 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
     </section>
   </main>
 
+  <!-- ============ SUGGEST ============ -->
+  <main id="page-suggest" class="hidden">
+    <section class="card">
+      <h2>建議實驗</h2>
+      <p class="sub">依目前資料庫即時重算：候選排序綜合模型不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）、參數覆蓋缺口與預測接近三目標的程度。P1 是下一批優先做，P2 次之，P3 補強。預測區間已依不確定性放寬；做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</p>
+      <div class="controls">
+        <div class="fld"><label>顯示前幾組</label>
+          <div class="segmented" role="group" aria-label="顯示前幾組">
+            <button type="button" data-sug-count="5">前 5 組</button>
+            <button type="button" data-sug-count="10">前 10 組</button>
+            <button type="button" data-sug-count="20">前 20 組</button>
+          </div></div>
+        <div class="fld"><label for="sugType">依類型篩選</label>
+          <select id="sugType">
+            <option value="all">全部類型</option>
+            <option value="missing">補 Stress 缺值</option>
+            <option value="gap">參數缺口</option>
+            <option value="never">從未變過</option>
+            <option value="boundary">目標邊界細調</option>
+            <option value="interaction">交互作用交叉</option>
+            <option value="repeat">基準重複性</option>
+          </select></div>
+        <button id="sugExport">匯出目前顯示 CSV</button>
+        <button id="sugAddShown">將顯示的加入待做</button>
+      </div>
+      <div class="msg" id="sugMsg"></div>
+      <div id="sugDiag"></div>
+    </section>
+
+    <section class="card">
+      <h2>待做清單</h2>
+      <p class="sub">從建議加入後在這裡追蹤。「填結果入資料庫」會帶入該組參數與建議 Dep_Time，存檔後自動標記完成並重算模型與建議。</p>
+      <div id="todoBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>候選組合（依優先級排序）</h2>
+      <div id="sugList" class="sug-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>參數敏感度排序</h2>
+      <p class="sub" id="sensNote"></p>
+      <div class="controls">
+        <div class="fld"><label>看哪個結果</label>
+          <div class="segmented" role="group" aria-label="敏感度結果">
+            <button type="button" data-sens-out="u">U%</button>
+            <button type="button" data-sens-out="ri">RI</button>
+            <button type="button" data-sens-out="stress">Stress</button>
+          </div></div>
+      </div>
+      <div id="sensBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>不確定性地圖</h2>
+      <p class="sub" id="uncMapNote"></p>
+      <div class="controls">
+        <div class="fld"><label for="mapX">X 軸參數</label><select id="mapX"></select></div>
+        <div class="fld"><label for="mapY">Y 軸參數</label><select id="mapY"></select></div>
+      </div>
+      <div id="uncMapBox"></div>
+      <div class="legend">
+        <span>顏色越深＝不確定性越高（離實測越遠、鄰近覆蓋越少）</span>
+        <span><span class="dot" style="background:var(--panel);border-color:var(--ink)"></span>既有實測點（投影）</span>
+        <span><span class="dot" style="background:var(--accent)"></span>前 20 名建議（數字為名次）</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>各參數覆蓋缺口一覽</h2>
+      <p class="sub">每個參數目前做過的值與次數、最大間隔，以及建議補的值。黃色標籤是還沒做過的建議值；做過之後會自動消失。</p>
+      <div id="covBox" class="cov-grid"></div>
+    </section>
+  </main>
+
   <!-- ============ DATABASE ============ -->
   <main id="page-db" class="hidden">
     <section class="card">
       <h2>資料庫</h2>
-      <p class="sub">核對轉錄數據、加入新 data 都在這裡。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄，LF RF Power 全部為 0 故未列。</p>
+      <p class="sub">核對轉錄數據、加入新 data 都在這裡。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄；LF RF Power 已是正式欄位，原始 53 筆存 0，之後變 LF 的新結果會進入模型。</p>
       <div class="controls">
         <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／CODE／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
         <div class="fld"><label for="dbFilter">篩選</label>
@@ -296,8 +423,8 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
 
     <section class="card">
       <h2>匯入／匯出</h2>
-      <p class="sub">把 Excel 選取範圍或 CSV 直接貼上來匯入。欄位順序：Date, CODE, SiH4, NH3, N2, Pressure, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R（有標題列也可以，會自動對欄名；空白表示無該值）。</p>
-      <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,300,16,250,138,2105,1.8,1.924,-1.2E9,15.25"></textarea>
+      <p class="sub">把 Excel 選取範圍或 CSV 直接貼上來匯入。欄位順序：Date, CODE, SiH4, NH3, N2, Pressure, LF, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R（有標題列也可以，會自動對欄名；空白表示無該值；舊版 15 欄、沒有 LF 的格式也接受，LF 自動存 0）。</p>
+      <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,300,16,250,138,2105,1.8,1.924,-1.2E9,15.25"></textarea>
       <div class="controls">
         <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="append" checked> 附加到現有資料</label>
         <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="replace"> 取代全部資料</label>
@@ -353,59 +480,59 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
 "use strict";
 /* ================= 原始 53 筆 ================= */
 var ORIGINAL_CSV = [
-"2026/11/20,,300,600,4000,1000,250,16,,100,1527.84,0.4693,2.0773,,15.28",
-"2026/11/20,,300,600,4000,1000,250,18,,100,1466.14,1.1593,2.0794,,14.66",
-"2026/11/20,,300,600,4000,1000,250,20,,100,1491.85,1.8873,2.0908,,14.92",
-"2026/11/20,,300,600,4000,1000,500,16,,,,,,,,",
-"2026/11/20,,300,600,4000,1000,750,16,,,,,,,,",
-"2026/11/20,,300,600,4000,1250,250,16,,100,1890.99,0.4457,2.0458,,18.91",
-"2026/11/20,,300,600,4000,1500,250,16,,100,2300.03,0.6082,2.0367,,23.00",
-"2026/11/20,,10,600,4000,1000,250,16,,100,604.144,58.5023,1.8472,,6.04",
-"2026/11/20,,15,600,4000,1000,250,16,,100,663.033,2.0918,1.8437,,6.63",
-"2026/11/30,A,300,600,4000,1000,250,16,,137,2245.72,1.5299,2.0312,,16.34",
-"2026/11/30,B,300,600,4000,1000,250,18,,143,2301.44,3.3121,2.0455,,16.07",
-"2026/11/30,C,300,600,4000,1000,250,20,,141,2166.79,2.5835,2.044,,15.40",
-"2026/11/30,D,300,600,4000,1000,300,16,,100,1823.76,4.335,2.0559,,18.24",
-"2026/11/30,E,300,600,4000,1000,400,16,,100,2103.59,6.1975,2.0331,,21.04",
-"2026/11/30,F,300,600,4000,1250,250,16,,111,2231.63,1.5113,2.0397,,20.10",
-"2026/11/30,G,300,600,4000,1500,250,16,,91,2155.89,1.0851,2.0299,,23.61",
-"2026/11/30,H,10,600,4000,1000,250,16,,348,1764.23,17.4115,1.8584,,5.07",
-"2026/11/30,I,15,300,4000,1000,250,16,,317,1934.98,2.6698,1.8517,,6.11",
-"2026/11/30,J,300,300,4000,1000,250,16,,100,2056.71,0.7665,2.2004,,20.57",
-"2026/12/1,A,300,600,4000,1000,250,16,250,128,2066.18,1.0151,2.019,-9.90E+08,16.08",
-"2026/12/1,B,300,600,4000,1000,250,18,250,131,1954.61,1.9138,2.0332,-7.72E+08,14.92",
-"2026/12/1,C,300,600,4000,1000,250,20,250,136,2083.88,2.4428,2.0343,-3.33E+08,15.32",
-"2026/12/1,D,300,600,4000,1000,300,16,250,115,2065.37,2.9218,2.0273,-1.31E+09,17.96",
-"2026/12/1,E,300,600,4000,1000,400,16,250,100,2139.96,6.6074,2.0306,-2.05E+09,21.40",
-"2026/12/1,F,300,600,4000,1250,250,16,250,104,2010.75,0.8805,2.0312,-6.71E+07,19.33",
-"2026/12/1,G,300,600,4000,1500,250,16,250,89,2108.11,1.1705,2.0238,5.16E+08,23.69",
-"2026/12/1,H,10,600,4000,1000,250,16,250,348,1764.23,17.4115,1.8584,,5.07",
-"2026/12/1,I,15,600,4000,1000,250,16,250,344,2138.16,2.5986,1.8303,-4.78E+09,6.22",
-"2026/12/1,J,300,300,4000,1000,250,16,250,102,2278.26,2.5567,2.2202,-5.53E+08,22.34",
-"2026/12/8,K,300,600,4000,1000,250,14,250,124,2431.88,0.5824,2.0394,,19.61",
-"2026/12/8,L,300,600,4000,1000,250,15,250,127,2278.39,1.1114,2.0357,,17.94",
-"2026/12/8,M,200,600,4000,1000,300,16,250,145,2075.39,1.9234,1.9234,,14.31",
-"2026/12/8,N,250,600,4000,1000,300,16,250,129,2170.96,3.3175,1.9747,,16.83",
-"2026/12/8,O,50,600,4000,1000,250,16,250,280,2706.02,2.7731,1.8286,,9.66",
-"2026/12/8,K,300,600,4000,1000,250,14,250,108,2207.25,0.8936,2.0254,-1.34E+09,20.44",
-"2026/12/8,L,300,600,4000,1000,250,15,250,118,2137.97,0.9766,2.027,-1.20E+09,18.12",
-"2026/12/8,M,200,600,4000,1000,300,16,250,146,2230.12,2.7559,1.9123,-1.08E+09,15.27",
-"2026/12/8,N,250,600,4000,1000,300,16,250,125,2138.93,3.406,1.9676,-1.35E+09,17.11",
-"2026/12/8,O,50,600,4000,1000,250,16,250,218,2558.7,92.2414,1.8476,-6.04E+09,11.74",
-"2026/12/11,A,300,600,4000,1000,250,16,250,128,2000.16,0.488,2.0223,,15.63",
-"2026/12/11,P,250,600,4000,1000,250,14,250,109,1879.31,1.1982,1.9813,,17.24",
-"2026/12/11,Q,200,600,4000,1000,250,14,250,122,1879.18,1.3461,1.9307,,15.40",
-"2026/12/11,R,250,600,4000,1000,250,15,250,123,1800.77,1.513,1.9931,,14.64",
-"2026/12/11,S,200,600,4000,1000,250,15,250,137,1919.20,0.5433,1.929,,14.01",
-"2026/12/11,T,220,600,4000,1000,300,16,250,131,2088.25,3.385,1.936,,15.94",
-"2026/12/11,U,240,600,4000,1000,300,16,250,125,2007.12,2.8358,1.9622,,16.06",
-"2026/12/11,A,300,600,4000,1000,250,16,250,128,2120.86,1.2873,2.0238,-9.09E+08,16.57",
-"2026/12/11,P,250,600,4000,1000,250,14,250,122,1978.71,1.0424,1.9668,-8.49E+08,16.22",
-"2026/12/11,Q,200,600,4000,1000,250,14,250,137,2190.72,1.2391,1.907,-5.59E+08,15.99",
-"2026/12/11,R,250,600,4000,1000,250,15,250,144,2351.29,0.5023,1.9731,-8.82E+08,16.33",
-"2026/12/11,S,200,600,4000,1000,250,15,250,150,2184.86,0.5021,1.9115,-6.64E+08,14.57",
-"2026/12/11,T,220,600,4000,1000,300,16,250,132,2148,9.0534,1.9374,-1.16E+09,16.27",
-"2026/12/11,U,240,600,4000,1000,300,16,250,131,2172.54,5.8464,1.9576,-1.24E+09,16.58"
+"2026/11/20,,300,600,4000,1000,0,250,16,,100,1527.84,0.4693,2.0773,,15.28",
+"2026/11/20,,300,600,4000,1000,0,250,18,,100,1466.14,1.1593,2.0794,,14.66",
+"2026/11/20,,300,600,4000,1000,0,250,20,,100,1491.85,1.8873,2.0908,,14.92",
+"2026/11/20,,300,600,4000,1000,0,500,16,,,,,,,,",
+"2026/11/20,,300,600,4000,1000,0,750,16,,,,,,,,",
+"2026/11/20,,300,600,4000,1250,0,250,16,,100,1890.99,0.4457,2.0458,,18.91",
+"2026/11/20,,300,600,4000,1500,0,250,16,,100,2300.03,0.6082,2.0367,,23.00",
+"2026/11/20,,10,600,4000,1000,0,250,16,,100,604.144,58.5023,1.8472,,6.04",
+"2026/11/20,,15,600,4000,1000,0,250,16,,100,663.033,2.0918,1.8437,,6.63",
+"2026/11/30,A,300,600,4000,1000,0,250,16,,137,2245.72,1.5299,2.0312,,16.34",
+"2026/11/30,B,300,600,4000,1000,0,250,18,,143,2301.44,3.3121,2.0455,,16.07",
+"2026/11/30,C,300,600,4000,1000,0,250,20,,141,2166.79,2.5835,2.044,,15.40",
+"2026/11/30,D,300,600,4000,1000,0,300,16,,100,1823.76,4.335,2.0559,,18.24",
+"2026/11/30,E,300,600,4000,1000,0,400,16,,100,2103.59,6.1975,2.0331,,21.04",
+"2026/11/30,F,300,600,4000,1250,0,250,16,,111,2231.63,1.5113,2.0397,,20.10",
+"2026/11/30,G,300,600,4000,1500,0,250,16,,91,2155.89,1.0851,2.0299,,23.61",
+"2026/11/30,H,10,600,4000,1000,0,250,16,,348,1764.23,17.4115,1.8584,,5.07",
+"2026/11/30,I,15,300,4000,1000,0,250,16,,317,1934.98,2.6698,1.8517,,6.11",
+"2026/11/30,J,300,300,4000,1000,0,250,16,,100,2056.71,0.7665,2.2004,,20.57",
+"2026/12/1,A,300,600,4000,1000,0,250,16,250,128,2066.18,1.0151,2.019,-9.90E+08,16.08",
+"2026/12/1,B,300,600,4000,1000,0,250,18,250,131,1954.61,1.9138,2.0332,-7.72E+08,14.92",
+"2026/12/1,C,300,600,4000,1000,0,250,20,250,136,2083.88,2.4428,2.0343,-3.33E+08,15.32",
+"2026/12/1,D,300,600,4000,1000,0,300,16,250,115,2065.37,2.9218,2.0273,-1.31E+09,17.96",
+"2026/12/1,E,300,600,4000,1000,0,400,16,250,100,2139.96,6.6074,2.0306,-2.05E+09,21.40",
+"2026/12/1,F,300,600,4000,1250,0,250,16,250,104,2010.75,0.8805,2.0312,-6.71E+07,19.33",
+"2026/12/1,G,300,600,4000,1500,0,250,16,250,89,2108.11,1.1705,2.0238,5.16E+08,23.69",
+"2026/12/1,H,10,600,4000,1000,0,250,16,250,348,1764.23,17.4115,1.8584,,5.07",
+"2026/12/1,I,15,600,4000,1000,0,250,16,250,344,2138.16,2.5986,1.8303,-4.78E+09,6.22",
+"2026/12/1,J,300,300,4000,1000,0,250,16,250,102,2278.26,2.5567,2.2202,-5.53E+08,22.34",
+"2026/12/8,K,300,600,4000,1000,0,250,14,250,124,2431.88,0.5824,2.0394,,19.61",
+"2026/12/8,L,300,600,4000,1000,0,250,15,250,127,2278.39,1.1114,2.0357,,17.94",
+"2026/12/8,M,200,600,4000,1000,0,300,16,250,145,2075.39,1.9234,1.9234,,14.31",
+"2026/12/8,N,250,600,4000,1000,0,300,16,250,129,2170.96,3.3175,1.9747,,16.83",
+"2026/12/8,O,50,600,4000,1000,0,250,16,250,280,2706.02,2.7731,1.8286,,9.66",
+"2026/12/8,K,300,600,4000,1000,0,250,14,250,108,2207.25,0.8936,2.0254,-1.34E+09,20.44",
+"2026/12/8,L,300,600,4000,1000,0,250,15,250,118,2137.97,0.9766,2.027,-1.20E+09,18.12",
+"2026/12/8,M,200,600,4000,1000,0,300,16,250,146,2230.12,2.7559,1.9123,-1.08E+09,15.27",
+"2026/12/8,N,250,600,4000,1000,0,300,16,250,125,2138.93,3.406,1.9676,-1.35E+09,17.11",
+"2026/12/8,O,50,600,4000,1000,0,250,16,250,218,2558.7,92.2414,1.8476,-6.04E+09,11.74",
+"2026/12/11,A,300,600,4000,1000,0,250,16,250,128,2000.16,0.488,2.0223,,15.63",
+"2026/12/11,P,250,600,4000,1000,0,250,14,250,109,1879.31,1.1982,1.9813,,17.24",
+"2026/12/11,Q,200,600,4000,1000,0,250,14,250,122,1879.18,1.3461,1.9307,,15.40",
+"2026/12/11,R,250,600,4000,1000,0,250,15,250,123,1800.77,1.513,1.9931,,14.64",
+"2026/12/11,S,200,600,4000,1000,0,250,15,250,137,1919.20,0.5433,1.929,,14.01",
+"2026/12/11,T,220,600,4000,1000,0,300,16,250,131,2088.25,3.385,1.936,,15.94",
+"2026/12/11,U,240,600,4000,1000,0,300,16,250,125,2007.12,2.8358,1.9622,,16.06",
+"2026/12/11,A,300,600,4000,1000,0,250,16,250,128,2120.86,1.2873,2.0238,-9.09E+08,16.57",
+"2026/12/11,P,250,600,4000,1000,0,250,14,250,122,1978.71,1.0424,1.9668,-8.49E+08,16.22",
+"2026/12/11,Q,200,600,4000,1000,0,250,14,250,137,2190.72,1.2391,1.907,-5.59E+08,15.99",
+"2026/12/11,R,250,600,4000,1000,0,250,15,250,144,2351.29,0.5023,1.9731,-8.82E+08,16.33",
+"2026/12/11,S,200,600,4000,1000,0,250,15,250,150,2184.86,0.5021,1.9115,-6.64E+08,14.57",
+"2026/12/11,T,220,600,4000,1000,0,300,16,250,132,2148,9.0534,1.9374,-1.16E+09,16.27",
+"2026/12/11,U,240,600,4000,1000,0,300,16,250,131,2172.54,5.8464,1.9576,-1.24E+09,16.58"
 ].join("\n");
 
 var FIELDS = [
@@ -415,6 +542,7 @@ var FIELDS = [
   {k:"nh3",label:"NH3",type:"num"},
   {k:"n2",label:"N2",type:"num"},
   {k:"pressure",label:"Pressure (mT)",type:"num"},
+  {k:"lf",label:"LF RF Power (W)",type:"num"},
   {k:"hf",label:"HF RF Power (W)",type:"num"},
   {k:"es",label:"ES (mm)",type:"num"},
   {k:"temp",label:"Platen Temp (°C)",type:"num"},
@@ -430,6 +558,7 @@ var PARAMS = [
   {k:"nh3",label:"NH3",unit:"sccm",step:10,searchStep:50,def:600,slider:[200,800],search:[500,600]},
   {k:"n2",label:"N2",unit:"sccm",step:100,searchStep:500,def:4000,slider:[2000,5000],search:[4000,4000]},
   {k:"pressure",label:"Pressure",unit:"mT",step:25,searchStep:50,def:1000,slider:[700,1600],search:[900,1100]},
+  {k:"lf",label:"LF RF Power",unit:"W",step:5,searchStep:25,def:0,slider:[0,100],search:[0,0]},
   {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:250,slider:[150,450],search:[225,325]},
   {k:"es",label:"ES",unit:"mm",step:0.5,searchStep:0.5,def:16,slider:[12,22],search:[14,17]},
   {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[150,350],search:[250,250]}
@@ -470,7 +599,8 @@ var state=null;
 function loadState(){
   var fallback={rows:originalRows(),settings:defaultSettings(),
     forward:{},chartX:"sih4",chartY:"ri",depInput:140,sameBaselineOnly:false,
-    chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false}};
+    chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false},
+    todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf"};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
   try{
     var raw=localStorage.getItem(LS_KEY);
@@ -478,8 +608,12 @@ function loadState(){
     var s=JSON.parse(raw);
     if(!s||!Array.isArray(s.rows)||!s.rows.length) return fallback;
     var d=defaultSettings();
+    var storedRanges=(s.settings&&s.settings.ranges)||{};
     s.settings=Object.assign(d,s.settings||{});
-    s.settings.ranges=Object.assign(d.ranges,(s.settings&&s.settings.ranges)||{});
+    s.settings.ranges={};
+    PARAMS.forEach(function(p){
+      s.settings.ranges[p.k]=Object.assign({},d.ranges[p.k],storedRanges[p.k]||{});
+    });
     s.forward=Object.assign(fallback.forward,s.forward||{});
     /* 舊版未調整過的預設組合，改回預設基準 SiH4 300、HF 250 */
     if(s.forward.sih4===200&&s.forward.nh3===600&&s.forward.n2===4000&&
@@ -500,7 +634,23 @@ function loadState(){
       s.sameBaselineByMode={raw:s.sameBaselineOnly!==false,aligned:false};
     }
     s.sameBaselineOnly=s.sameBaselineByMode[s.chartPointMode];
-    s.rows.forEach(function(r){if(!r.id)r.id=newId();});
+    s.rows.forEach(function(r){
+      if(!r.id)r.id=newId();
+      if(!("lf" in r)||r.lf===undefined)r.lf=0; /* 舊 53 筆 LF 存 0 */
+    });
+    if(!Array.isArray(s.todos))s.todos=[];
+    s.todos=s.todos.filter(function(t){return t&&t.params;});
+    s.todos.forEach(function(t){
+      if(!t.id)t.id=newId();
+      if(t.params.lf===undefined)t.params.lf=0;
+      if(t.status!=="done")t.status="pending";
+    });
+    if([5,10,20].indexOf(s.suggestCount)<0)s.suggestCount=10;
+    if(!s.suggestType)s.suggestType="all";
+    if(["u","ri","stress"].indexOf(s.sensOut)<0)s.sensOut="ri";
+    if(!PARAMS.some(function(p){return p.k===s.mapX;}))s.mapX="sih4";
+    if(!PARAMS.some(function(p){return p.k===s.mapY;}))s.mapY="hf";
+    if(s.mapX===s.mapY)s.mapY=(s.mapX==="hf"?"sih4":"hf");
     return s;
   }catch(e){return fallback;}
 }
@@ -601,7 +751,7 @@ function anomalies(rows){
 }
 
 /* ================= 核嶺迴歸模型 =================
-   特徵：log10(SiH4), NH3, N2, Pressure, HF, ES, Temp（缺值以中位數補）
+   特徵：log10(SiH4), NH3, N2, Pressure, LF, HF, ES, Temp（缺值以中位數補；LF 舊資料存 0）
    輸出轉換：Stress 用帶號 log、U% 用 log1p、D/R 用 log、RI 原值 */
 var model=null;
 function median(arr){
@@ -610,7 +760,7 @@ function median(arr){
   return a[Math.floor(a.length/2)];
 }
 function rawFeatures(p){
-  return [Math.log10(Math.max(1,p.sih4)),p.nh3,p.n2,p.pressure,p.hf,p.es,p.temp];
+  return [Math.log10(Math.max(1,p.sih4)),p.nh3,p.n2,p.pressure,p.lf||0,p.hf,p.es,p.temp];
 }
 var OUT_DEFS={
   stress:{trans:function(v){return Math.sign(v)*Math.log10(1+Math.abs(v)/1e8);},
@@ -639,6 +789,30 @@ function solveLinear(A,b){
   }
   return M.map(function(row){return row[n];});
 }
+/* (K+λI)^-1 對角元素，供核嶺迴歸留一誤差：e_i(LOO) = alpha_i / [(K+λI)^-1]_ii */
+function inverseDiag(A){
+  var n=A.length;
+  var M=A.map(function(row,i){
+    var r=row.slice();
+    for(var j=0;j<n;j++)r.push(i===j?1:0);
+    return r;
+  });
+  for(var c=0;c<n;c++){
+    var piv=c;
+    for(var r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;
+    if(Math.abs(M[piv][c])<1e-12)M[piv][c]=1e-12;
+    var tmp=M[c];M[c]=M[piv];M[piv]=tmp;
+    var d=M[c][c];
+    for(var j=c;j<2*n;j++)M[c][j]/=d;
+    for(var r2=0;r2<n;r2++){
+      if(r2!==c&&M[r2][c]!==0){
+        var f=M[r2][c];
+        for(var j2=c;j2<2*n;j2++)M[r2][j2]-=f*M[c][j2];
+      }
+    }
+  }
+  return M.map(function(row,i){return row[n+i];});
+}
 function buildModel(){
   var rows=state.rows;
   var medians={};
@@ -651,8 +825,8 @@ function buildModel(){
     return p;
   }
   var allF=rows.map(function(r){return rawFeatures(paramsOf(r));});
-  var means=[],scales=[],floors=[0.3,100,1000,150,50,1.5,50];
-  for(var i=0;i<7;i++){
+  var means=[],scales=[],floors=[0.3,100,1000,150,15,50,1.5,50];
+  for(var i=0;i<PARAMS.length;i++){
     var col=allF.map(function(f){return f[i];});
     var mean=col.reduce(function(a,b){return a+b;},0)/Math.max(1,col.length);
     var sd=Math.sqrt(col.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/Math.max(1,col.length));
@@ -664,7 +838,7 @@ function buildModel(){
   }
   var h=Math.max(0.3,state.settings.smoothing||1), lambda=0.05;
   function kernel(a,b){
-    var s=0; for(var i=0;i<7;i++){var d=a[i]-b[i];s+=d*d;}
+    var s=0; for(var i=0;i<a.length;i++){var d=a[i]-b[i];s+=d*d;}
     return Math.exp(-s/(2*h*h));
   }
   var outs={};
@@ -686,22 +860,47 @@ function buildModel(){
       se+=(pred-y[idx])*(pred-y[idx]);
     });
     var sigma=Math.max(def.sigmaFloor,Math.sqrt(se/Math.max(1,X.length)));
-    outs[key]={X:X,alpha:alpha,ym:ym,sigma:sigma,n:train.length};
+    /* 留一誤差（LOO）：每筆拿掉自己後模型預測錯多少，轉換尺度 */
+    var invD=inverseDiag(K);
+    var looResids=alpha.map(function(a,i){
+      return Math.abs(invD[i])>1e-9 ? a/invD[i] : 0;
+    });
+    var looSe=looResids.reduce(function(acc,e){return acc+e*e;},0);
+    var looRmse=Math.sqrt(looSe/Math.max(1,looResids.length));
+    outs[key]={X:X,alpha:alpha,ym:ym,sigma:sigma,n:train.length,
+      trainIds:train.map(function(r){return r.id;}),
+      looResids:looResids,looRmse:looRmse};
   });
   var observed={};
   PARAMS.forEach(function(p){
     var vals=rows.map(function(r){return r[p.k];}).filter(function(v){return v!==null&&v!==undefined;});
-    observed[p.k]={min:Math.min.apply(null,vals),max:Math.max.apply(null,vals),n:vals.length};
+    observed[p.k]=vals.length
+      ?{min:Math.min.apply(null,vals),max:Math.max.apply(null,vals),n:vals.length}
+      :{min:p.def,max:p.def,n:0};
   });
-  model={z:z,kernel:kernel,outs:outs,medians:medians,observed:observed,paramsOf:paramsOf};
+  var rowZ=rows.filter(function(r){return r.sih4;}).map(function(r){
+    return {id:r.id,row:r,z:z(paramsOf(r))};
+  });
+  model={z:z,kernel:kernel,outs:outs,medians:medians,observed:observed,paramsOf:paramsOf,rowZ:rowZ};
 }
 function predict(p){
   var x=model.z(p),res={};
+  /* 無變異參數（如目前的 N2／Temp／LF）效應不可估：預測中心固定在唯一實測值，
+     不讓核模型離開實測點被拉回平均值的假象冒充該參數效應；距離與區間仍依原參數放寬。 */
+  var pEff=Object.assign({},p),unknownEffect=[];
+  PARAMS.forEach(function(pp){
+    var ob=model.observed[pp.k];
+    if(ob&&ob.min===ob.max&&Number(p[pp.k])!==ob.min){
+      pEff[pp.k]=ob.min;unknownEffect.push(pp.label);
+    }
+  });
+  var xEff=model.z(pEff);
+  res.unknownEffect=unknownEffect;
   Object.keys(OUT_DEFS).forEach(function(key){
     var o=model.outs[key];
     if(!o){res[key]=null;res[key+"Lo"]=null;res[key+"Hi"]=null;return;}
     var t=o.ym;
-    o.X.forEach(function(xi,j){t+=o.alpha[j]*model.kernel(x,xi);});
+    o.X.forEach(function(xi,j){t+=o.alpha[j]*model.kernel(xEff,xi);});
     res[key+"T"]=t;
     res[key]=OUT_DEFS[key].inv(t);
   });
@@ -710,7 +909,7 @@ function predict(p){
   state.rows.forEach(function(r){
     if(!r.sih4) return;
     var xr=model.z(model.paramsOf(r)),s=0;
-    for(var i=0;i<7;i++){var d=x[i]-xr[i];s+=d*d;}
+    for(var i=0;i<x.length;i++){var d=x[i]-xr[i];s+=d*d;}
     var dist=Math.sqrt(s);
     if(dist<dmin){dmin=dist;nearest=r;}
   });
@@ -744,14 +943,16 @@ function renderSummary(){
   $("targetLine").innerHTML="硬性目標（三個同時符合才算達標）：<b>Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+
     " dyne/cm²</b>、<b>U% &lt; "+t.uMax+"</b>、<b>RI "+t.riLo+" ～ "+t.riHi+"</b>；厚度目標 <b>"+fmt(t.thickness)+" Å</b>。";
   var stressN=state.rows.filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
-  var n2vals={},tempvals={};
+  var n2vals={},tempvals={},lfvals={};
   state.rows.forEach(function(r){
     if(r.n2!==null&&r.n2!==undefined)n2vals[r.n2]=1;
     if(r.temp!==null&&r.temp!==undefined)tempvals[r.temp]=1;
+    if(r.lf!==null&&r.lf!==undefined)lfvals[r.lf]=1;
   });
   var notes=[];
   if(Object.keys(n2vals).length<=1) notes.push("N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化，擬合不出它的影響");
   if(Object.keys(tempvals).length<=1) notes.push("Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C，同樣擬合不出溫度影響");
+  if(Object.keys(lfvals).length<=1) notes.push("LF RF Power 全部是 "+Object.keys(lfvals)[0]+" W，變 LF 的新結果填入後才會進入模型");
   notes.push("Stress 只有 "+stressN+" 筆有量測，預測不確定度比 U%／RI 大");
   var anom=anomalies(state.rows),suspect=[];
   state.rows.forEach(function(r){
@@ -1031,12 +1232,12 @@ function renderChart(opts){
     ?"其他組合（淡化，仍可點選）"
     :"開啟切換後其他組合淡化";
   $("legendNote").textContent=alignedMode
-    ?"對齊基準點是模型計算、不是實測值：把每筆其他參數的影響用模型扣掉、換成基準組合後的位置。對齊後仍剩下的上下散布（殘差）是量測雜訊與模型誤差，不要期待全部貼在曲線上。N2 全部 4000、Temp 有記錄的全部 250 °C、沒有變異，模型估不出它們的效應、無法對齊（Temp 未記錄的筆以中位數代入）。資料稀疏處（例如 SiH4 很低或參數組合少見）模型誤差較大，對齊值更不可靠。點的顏色依原始實測三目標判定；懸停／點選看原始值、對齊後值與調整量，選取點以虛線連回原始位置。"
-    :"原始點為實測值，未固定其他參數；同一 X 的上下散布可能來自其他參數。切到「對齊基準點」可看模型把其他參數換成基準後的位置——對齊是模型計算非實測，對齊後殘差散布為量測雜訊與模型誤差，N2／Temp 無變異無法對齊，資料稀疏處誤差較大。開啟上方切換時，只有 X 軸以外其他參數與曲線基準完全相同的點以實色顯示，其餘點淡化（兩模式各自記住此開關）。";
+    ?"對齊基準點是模型計算、不是實測值：把每筆其他參數的影響用模型扣掉、換成基準組合後的位置。對齊後仍剩下的上下散布（殘差）是量測雜訊與模型誤差，不要期待全部貼在曲線上。沒有變異的參數（目前如 N2、Temp、LF 若全部相同）模型估不出效應、無法對齊（未記錄的筆以中位數代入）。資料稀疏處（例如 SiH4 很低或參數組合少見）模型誤差較大，對齊值更不可靠。點的顏色依原始實測三目標判定；懸停／點選看原始值、對齊後值與調整量，選取點以虛線連回原始位置。"
+    :"原始點為實測值，未固定其他參數；同一 X 的上下散布可能來自其他參數。切到「對齊基準點」可看模型把其他參數換成基準後的位置——對齊是模型計算非實測，對齊後殘差散布為量測雜訊與模型誤差，無變異的參數無法對齊，資料稀疏處誤差較大。開啟上方切換時，只有 X 軸以外其他參數與曲線基準完全相同的點以實色顯示，其餘點淡化（兩模式各自記住此開關）。";
   var ob=model.observed[xk];
   var xLo,xHi;
   if(ob.min===ob.max){
-    var pad=xk==="n2"?1000:(xk==="temp"?50:Math.max(1,ob.min*0.2));
+    var pad=xk==="n2"?1000:(xk==="temp"?50:(xk==="lf"?50:Math.max(1,ob.min*0.2)));
     xLo=ob.min-pad;xHi=ob.max+pad;
   }else if(logX){
     var lspan=Math.log10(ob.max)-Math.log10(ob.min);
@@ -1292,6 +1493,8 @@ function renderForward(){
     (pr.extrap.length?'<span class="badge near">外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍</span>'
                      :'<span class="badge info">內插（參數都在實測範圍內）</span>')+
     ' <span class="badge info">可信度 '+pr.confidence+'</span>'+
+    (pr.unknownEffect&&pr.unknownEffect.length
+      ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知，預測中心以基準值計</span>':"")+
     '<div class="sub" style="margin:7px 0 0">最接近的實測：'+esc(nearRow?nearRow.date+" "+(nearRow.code||""):"—")+
     '（距離 '+pr.dmin.toFixed(2)+'）；± 範圍是模型不確定度，離實測越遠越寬。</div>';
   /* Dep_Time */
@@ -1423,6 +1626,700 @@ function runReverse(){
   });
 }
 
+/* ================= 建議實驗 ================= */
+var SUGGEST_TYPES={
+  missing:"補 Stress 缺值",gap:"參數缺口",never:"從未變過",
+  boundary:"目標邊界細調",interaction:"交互作用交叉",repeat:"基準重複性"
+};
+var GAP_DEFS=[
+  {k:"sih4",value:75,weight:20},{k:"sih4",value:100,weight:28},
+  {k:"sih4",value:150,weight:26},{k:"sih4",value:175,weight:22},
+  {k:"hf",value:275,weight:26},{k:"hf",value:350,weight:16},
+  {k:"pressure",value:1100,weight:18},{k:"pressure",value:1375,weight:20},
+  {k:"es",value:17,weight:18},{k:"es",value:19,weight:14},
+  {k:"nh3",value:450,weight:20}
+];
+var NEVER_DEFS=[
+  {k:"n2",value:3500,weight:18},{k:"n2",value:4500,weight:16},
+  {k:"temp",value:230,weight:20},{k:"temp",value:270,weight:20},
+  {k:"lf",value:25,weight:34},{k:"lf",value:50,weight:18}
+];
+var SUGGESTED_VALUES={
+  sih4:[75,100,150,175],nh3:[450],n2:[3500,4500],pressure:[1100,1375],
+  lf:[25,50],hf:[275,350],es:[17,19],temp:[230,270]
+};
+var lastAllSuggestions=[],lastShownSuggestions=[];
+function anchorParams(){
+  return {sih4:200,nh3:600,n2:4000,pressure:1000,lf:0,hf:250,es:15,temp:250};
+}
+function paramsKey(p){
+  return PARAMS.map(function(pp){return pp.k+"="+Number(p[pp.k]);}).join("|");
+}
+function paramLabel(k){
+  var p=PARAMS.filter(function(x){return x.k===k;})[0];
+  return p?p.label:k;
+}
+function uniqueValues(k){
+  var seen={},out=[];
+  state.rows.forEach(function(r){
+    if(r[k]!==null&&r[k]!==undefined&&!seen[r[k]]){seen[r[k]]=1;out.push(Number(r[k]));}
+  });
+  return out.sort(function(a,b){return a-b;});
+}
+function valueCovered(k,value,tol){
+  return uniqueValues(k).some(function(v){return Math.abs(v-value)<=tol;});
+}
+function neighborValuesText(k,value){
+  var vals=uniqueValues(k),prev=null,next=null;
+  vals.forEach(function(v){
+    if(v<value)prev=v;
+    if(v>value&&next===null)next=v;
+  });
+  if(prev!==null&&next!==null)return "落在已做過的 "+fmtCell(k,prev)+" 與 "+fmtCell(k,next)+" 之間";
+  if(prev!==null)return "在已做過最大值 "+fmtCell(k,prev)+" 之外";
+  if(next!==null)return "在已做過最小值 "+fmtCell(k,next)+" 之外";
+  return "目前尚無此參數的實測值";
+}
+/* 不確定性：距最近實測 + 鄰近覆蓋（有效鄰居數）+ 鄰近留一誤差 */
+function uncertaintyMetrics(p){
+  var x=model.z(p),dists=[];
+  model.rowZ.forEach(function(item){
+    var s=0;
+    for(var i=0;i<x.length;i++){var d=x[i]-item.z[i];s+=d*d;}
+    dists.push(Math.sqrt(s));
+  });
+  dists.sort(function(a,b){return a-b;});
+  var dmin=dists.length?dists[0]:Infinity;
+  var neighbors=dists.filter(function(d){return d<1;}).length;
+  var eff=dists.reduce(function(acc,d){return acc+Math.exp(-(d*d)/(2*0.8*0.8));},0);
+  var localLoo={},ratios=[];
+  ["stress","u","ri"].forEach(function(key){
+    var o=model.outs[key];
+    if(!o||!o.looResids){localLoo[key]=null;return;}
+    var wSum=0,eSum=0;
+    o.X.forEach(function(xi,j){
+      var w=model.kernel(x,xi);
+      wSum+=w;eSum+=w*Math.abs(o.looResids[j]);
+    });
+    var local=wSum>1e-12?eSum/wSum:o.looRmse;
+    localLoo[key]=local;
+    if(o.looRmse>1e-12)ratios.push(local/o.looRmse);
+  });
+  var looRatio=ratios.length?ratios.reduce(function(a,b){return a+b;},0)/ratios.length:1;
+  var score=100*(0.45*Math.min(dmin/1.5,1)
+    +0.30*(1-Math.min(eff/4,1))
+    +0.25*Math.min(Math.max(looRatio-0.3,0)/0.7,1));
+  score=Math.max(0,Math.min(100,score));
+  return {dmin:dmin,neighbors:neighbors,effNeighbors:eff,
+    localLoo:localLoo,looRatio:looRatio,score:score,
+    label:score>=55?"高":(score>=30?"中":"低")};
+}
+function normCdf(z){
+  var t=1/(1+0.2316419*Math.abs(z));
+  var d=0.3989422804014327*Math.exp(-z*z/2);
+  var p=d*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return z>0?1-p:p;
+}
+function enrichCandidate(c){
+  var pr=predict(c.params);
+  var unc=uncertaintyMetrics(c.params);
+  var sigmaEff={},intervals={};
+  Object.keys(OUT_DEFS).forEach(function(key){
+    var o=model.outs[key];
+    if(!o||pr[key+"T"]===undefined){intervals[key]=[null,null];return;}
+    var sg=o.sigma*(1+0.6*Math.max(0,unc.dmin-0.8))*(0.9+0.2*Math.min(unc.looRatio,2.5))*((pr.unknownEffect&&pr.unknownEffect.length)?1.8:1);
+    sigmaEff[key]=sg;
+    var lo=OUT_DEFS[key].inv(pr[key+"T"]-sg),hi=OUT_DEFS[key].inv(pr[key+"T"]+sg);
+    if(lo>hi){var tmp=lo;lo=hi;hi=tmp;}
+    intervals[key]=[lo,hi];
+  });
+  var t=targets(),passProb=null;
+  if(sigmaEff.stress&&sigmaEff.u&&sigmaEff.ri){
+    var pS=normCdf((OUT_DEFS.stress.trans(t.stressHi)-pr.stressT)/sigmaEff.stress)
+          -normCdf((OUT_DEFS.stress.trans(t.stressLo)-pr.stressT)/sigmaEff.stress);
+    var pU=normCdf((OUT_DEFS.u.trans(t.uMax)-pr.uT)/sigmaEff.u);
+    var pR=normCdf((t.riHi-pr.riT)/sigmaEff.ri)-normCdf((t.riLo-pr.riT)/sigmaEff.ri);
+    passProb=Math.max(0,Math.min(1,pS*pU*pR));
+  }
+  c.unknownEffect=pr.unknownEffect||[];
+  if(c.unknownEffect.length)passProb=null; /* 效應未知，不估計達標機率 */
+  c.pr=pr;c.unc=unc;c.intervals=intervals;c.passProb=passProb;
+  c.viol=violation(pr.stress,pr.u,pr.ri);
+  c.dep=(pr.dr&&pr.dr>0)?t.thickness/pr.dr:null;
+  c.key=paramsKey(c.params);
+  return c;
+}
+function dateSortValue(s){
+  var m=String(s||"").match(/(\d+)\/(\d+)\/(\d+)/);
+  return m?(Number(m[1])*10000+Number(m[2])*100+Number(m[3])):0;
+}
+function generateSuggestions(){
+  var anchor=anchorParams(),candidates=[],seen={};
+  function add(c){
+    enrichCandidate(c);
+    if(c.type!=="repeat"&&state.todos.some(function(t){
+      return t.status==="done"&&t.type===c.type&&paramsKey(t.params)===c.key;
+    }))return null;
+    if(seen[c.key])return null;
+    seen[c.key]=1;candidates.push(c);return c;
+  }
+  /* 1) 補 Stress 缺值：U%+RI 已達標但 Stress 沒量的優先，前三名即 12/8 M、12/11 Q、S */
+  var missingPrimary=state.rows.filter(function(r){
+    if(!((r.stress===null||r.stress===undefined)&&checkU(r.u)&&checkRI(r.ri)))return false;
+    var confirmed=state.rows.some(function(x){
+      return x.id!==r.id&&x.stress!==null&&x.stress!==undefined&&checkU(x.u)&&checkRI(x.ri)&&
+        PARAMS.every(function(pp){
+          return x[pp.k]!==null&&x[pp.k]!==undefined&&r[pp.k]!==null&&r[pp.k]!==undefined&&
+            Number(x[pp.k])===Number(r[pp.k]);
+        });
+    });
+    return !confirmed;
+  }).sort(function(a,b){
+    return dateSortValue(a.date)-dateSortValue(b.date)||String(a.code||"").localeCompare(String(b.code||""));
+  });
+  var missingExtra=state.rows.filter(function(r){
+    return (r.stress===null||r.stress===undefined)&&r.u!==null&&r.u!==undefined&&
+      r.ri!==null&&r.ri!==undefined&&missingPrimary.indexOf(r)<0&&statusOf(r)==="ins";
+  }).sort(function(a,b){return violation(a.stress,a.u,a.ri)-violation(b.stress,b.u,b.ri);});
+  var missingRows=missingPrimary.length?missingPrimary:missingExtra.slice(0,3);
+  missingRows.forEach(function(r,idx){
+    var p=Object.assign({},anchor);
+    PARAMS.forEach(function(pp){
+      if(r[pp.k]!==null&&r[pp.k]!==undefined)p[pp.k]=Number(r[pp.k]);
+    });
+    if(r.lf===null||r.lf===undefined)p.lf=0;
+    var sameCombo=state.rows.filter(function(x){
+      return x.id!==r.id&&x.stress!==null&&x.stress!==undefined&&
+        PARAMS.every(function(pp){
+          return x[pp.k]!==null&&x[pp.k]!==undefined&&Number(x[pp.k])===Number(p[pp.k]);
+        });
+    })[0];
+    var c=add({type:"missing",
+      title:"重做 "+r.date+" "+(r.code||"")+" 原組合，補量 Stress",
+      params:p,
+      reason:"這筆實測 U% "+fmtCell("u",r.u)+"、RI "+fmtCell("ri",r.ri)+
+        " 已同時達標，但 Stress 沒量，三目標無法判定。"+
+        (sameCombo?"同組合另一批（"+sameCombo.date+" "+(sameCombo.code||"")+"）曾量到 Stress "+
+          fmtStress(sameCombo.stress)+"，但那批 U%／RI 不同，不能代替這一批的判定。":""),
+      improve:"直接確認目前最接近達標的組合是否三項全過；同時給 Stress 模型一筆在目標邊界附近的真實標籤，邊界預測會明顯變準。",
+      baseScore:1000-idx*2});
+    if(c)c.score=c.baseScore;
+  });
+  /* 2) 參數缺口 */
+  var gapTol={sih4:12,hf:12,pressure:60,es:0.4,nh3:40};
+  GAP_DEFS.forEach(function(g){
+    if(valueCovered(g.k,g.value,gapTol[g.k]||0))return;
+    var p=Object.assign({},anchor);p[g.k]=g.value;
+    var c=add({type:"gap",
+      title:paramLabel(g.k)+" 補 "+fmtCell(g.k,g.value),
+      params:p,
+      reason:paramLabel(g.k)+" "+fmtCell(g.k,g.value)+" 還沒做過，"+neighborValuesText(g.k,g.value)+
+        "；其餘參數固定在接近達標的基準（SiH4 200、HF 250、ES 15 等），單變一個參數看效應。",
+      improve:"補上曲線中段的空白，之後這個參數方向的插值與對齊點都會更可靠，不必靠遠處的點外推。",
+      baseScore:815+g.weight});
+    if(c)c.score=c.baseScore+c.unc.score*0.35+(c.passProb||0)*35-Math.min(c.viol,1.5)*8;
+  });
+  /* 3) 從未變過的參數 */
+  NEVER_DEFS.forEach(function(g){
+    if(valueCovered(g.k,g.value,0))return;
+    var vals=uniqueValues(g.k);
+    var p=Object.assign({},anchor);p[g.k]=g.value;
+    var c=add({type:"never",
+      title:paramLabel(g.k)+" 首次變到 "+fmtCell(g.k,g.value),
+      params:p,
+      reason:vals.length<=1
+        ?paramLabel(g.k)+" 目前全部是 "+fmtCell(g.k,vals[0])+"，完全沒有變異，模型估不出它有沒有效應、敏感度也無法估。其餘參數固定基準，只變它一個。"
+        :paramLabel(g.k)+" "+fmtCell(g.k,g.value)+" 還沒做過，"+neighborValuesText(g.k,g.value)+"；其餘參數固定基準。",
+      improve:"第一次知道這個參數往這個方向調會把 U%／RI／Stress 推向哪邊；若效應明顯，它就多一個可用的調整旋鈕，若沒效應也能安心固定。",
+      baseScore:825+g.weight});
+    if(c)c.score=c.baseScore+c.unc.score*0.35+(c.passProb||0)*30-Math.min(c.viol,1.5)*8;
+  });
+  /* 4) 目標邊界細調：網格搜尋預測接近三目標、又還沒做過的組合 */
+  var boundaryPool=[];
+  [180,190,200,210,220].forEach(function(sih4){
+    [225,250,275,300].forEach(function(hf){
+      [14,14.5,15,15.5,16].forEach(function(es){
+        [950,1000,1050].forEach(function(pressure){
+          var p=Object.assign({},anchor,{sih4:sih4,hf:hf,es:es,pressure:pressure});
+          if(seen[paramsKey(p)])return;
+          var exact=state.rows.some(function(r){
+            return PARAMS.every(function(pp){
+              return r[pp.k]!==null&&r[pp.k]!==undefined&&Number(r[pp.k])===Number(p[pp.k]);
+            });
+          });
+          if(exact)return;
+          var c=enrichCandidate({type:"boundary",params:p,title:"",reason:"",improve:"",baseScore:845});
+          c.score=c.baseScore+(c.passProb||0)*70+c.unc.score*0.25-c.viol*45;
+          boundaryPool.push(c);
+        });
+      });
+    });
+  });
+  boundaryPool.sort(function(a,b){return b.score-a.score;});
+  var boundaryPicked=[];
+  boundaryPool.forEach(function(c){
+    if(boundaryPicked.length>=6)return;
+    var tooClose=boundaryPicked.some(function(q){
+      return Math.abs(q.params.sih4-c.params.sih4)<10&&
+        Math.abs(q.params.hf-c.params.hf)<25&&
+        Math.abs(q.params.es-c.params.es)<1&&
+        Math.abs(q.params.pressure-c.params.pressure)<50;
+    });
+    if(tooClose)return;
+    var pr=c.pr,t=targets();
+    var limiting=!checkRI(pr.ri)?"RI 預測在目標區外"
+      :(!checkStress(pr.stress)?"Stress 預測在目標區外"
+      :(!checkU(pr.u)?"U% 預測超過上限":"三項預測都在目標內"));
+    c.title="邊界細調 SiH4 "+c.params.sih4+" / HF "+c.params.hf+" / ES "+c.params.es;
+    c.reason="預測 U% "+fmt(pr.u,2)+"、RI "+pr.ri.toFixed(4)+"、Stress "+fmtStress(pr.stress)+
+      "，模型估計三項同時達標機率約 "+Math.round((c.passProb||0)*100)+"%（"+limiting+
+      "）。這組還沒做過，位置貼著目前預測的達標邊界。";
+    c.improve="若實測進區間就直接找到達標組合；即使差一點，也能把邊界位置釘得更準，下一輪細調範圍更小。";
+    if(add(c))boundaryPicked.push(c);
+  });
+  /* 5) 交互作用交叉 */
+  var interactions=[
+    {over:{sih4:150,hf:300},pair:"SiH4 × HF"},
+    {over:{sih4:250,hf:300},pair:"SiH4 × HF"},
+    {over:{sih4:150,pressure:1250},pair:"SiH4 × Pressure"},
+    {over:{sih4:250,pressure:1250},pair:"SiH4 × Pressure"},
+    {over:{nh3:450,hf:300},pair:"NH3 × HF"},
+    {over:{es:17,hf:300},pair:"ES × HF"},
+    {over:{sih4:150,es:14},pair:"SiH4 × ES"},
+    {over:{sih4:250,es:17},pair:"SiH4 × ES"}
+  ];
+  interactions.forEach(function(it){
+    var p=Object.assign({},anchor,it.over);
+    var c=add({type:"interaction",
+      title:"交互作用 "+it.pair+" 交叉",
+      params:p,
+      reason:"目前數據大多一次只變一個參數，"+it.pair+
+        " 同時變的交叉組合很少；模型現在只能假設兩者效應相加，這組能驗證假設成不成立。",
+      improve:"若效應不是相加，之後跨參數預測與反向搜尋會修正；若相加成立，也能放心用單變數趨勢推組合。",
+      baseScore:755});
+    if(c)c.score=c.baseScore+c.unc.score*0.45+(c.passProb||0)*35-Math.min(c.viol,1.5)*8;
+  });
+  /* 6) 基準重複性 */
+  var repeats=[
+    {over:{sih4:300,hf:250,es:16},name:"基準組合 SiH4 300 / HF 250 / ES 16"},
+    {over:{sih4:250,hf:250,es:15},name:"SiH4 250 / HF 250 / ES 15"},
+    {over:{sih4:220,hf:300,es:16},name:"SiH4 220 / HF 300 / ES 16"}
+  ];
+  repeats.forEach(function(rp){
+    var p=Object.assign({},anchor,rp.over);
+    var n=state.rows.filter(function(r){
+      return PARAMS.every(function(pp){
+        return r[pp.k]!==null&&r[pp.k]!==undefined&&Number(r[pp.k])===Number(p[pp.k]);
+      });
+    }).length;
+    var c=add({type:"repeat",
+      title:"重複性：再做一次 "+rp.name,
+      params:p,
+      reason:"這組已做過 "+n+" 次。再做一次同組合、量齊 U%／RI／Stress，可以分辨批與批之間的漂移和量測雜訊有多大。",
+      improve:"知道雜訊底線後，才分得清對齊圖上的散布是真效應還是雜訊，也知道預測區間該多寬才合理。",
+      baseScore:705});
+    if(c)c.score=c.baseScore+c.unc.score*0.2+(c.passProb||0)*20;
+  });
+  candidates.sort(function(a,b){return b.score-a.score;});
+  candidates.forEach(function(c,i){
+    c.rank=i+1;
+    c.priority=c.type==="missing"||c.score>=855?"P1":(c.score>=785?"P2":"P3");
+  });
+  return candidates;
+}
+function shownSuggestions(){
+  var list=lastAllSuggestions.filter(function(c){
+    return state.suggestType==="all"||c.type===state.suggestType;
+  });
+  return list.slice(0,state.suggestCount);
+}
+function paramsChipsHtml(p){
+  return PARAMS.map(function(pp){
+    return "<span>"+esc(pp.label)+" <b>"+fmtCell(pp.k,p[pp.k])+"</b> "+esc(pp.unit)+"</span>";
+  }).join("");
+}
+function paramsText(p){
+  return PARAMS.map(function(pp){return pp.label+" "+fmtCell(pp.k,p[pp.k]);}).join(" · ");
+}
+function pendingTodoFor(c){
+  return state.todos.filter(function(t){
+    return t.status==="pending"&&t.type===c.type&&paramsKey(t.params)===c.key;
+  })[0];
+}
+function renderSuggestionDiag(){
+  function diag(key,label,fmtFn){
+    var o=model.outs[key];
+    if(!o)return '<div class="diag"><div class="v">—</div><div class="t">'+label+'</div></div>';
+    return '<div class="diag"><div class="v mono">'+fmtFn(o.looRmse)+
+      '</div><div class="t">'+label+' 留一誤差（n='+o.n+'）</div></div>';
+  }
+  $("sugDiag").innerHTML='<div class="diag-grid">'+
+    diag("stress","Stress",function(v){return v.toFixed(3);})+
+    diag("u","U%",function(v){return "×"+Math.exp(v).toFixed(2);})+
+    diag("ri","RI",function(v){return "±"+v.toFixed(4);})+
+    diag("dr","D/R",function(v){return "×"+Math.exp(v).toFixed(3);})+
+    '</div><p class="sub" style="margin:8px 0 0">留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值）。'+
+    '候選的不確定性用了它附近實測點的留一誤差：鄰近點過去越難預測，該區建議的預測區間放得越寬。</p>';
+}
+function renderTodos(){
+  var box=$("todoBox");
+  if(!state.todos.length){
+    box.innerHTML='<p class="sub" style="margin:0">目前沒有待做項目。在下方候選按「加入待做清單」，或用上方按鈕一次加入顯示的組合。</p>';
+    return;
+  }
+  var done=state.todos.filter(function(t){return t.status==="done";}).length;
+  var total=state.todos.length,pct=Math.round(done/total*100);
+  var sorted=state.todos.slice().sort(function(a,b){
+    if(a.status!==b.status)return a.status==="pending"?-1:1;
+    return 0;
+  });
+  box.innerHTML='<div><b>進度 '+done+' / '+total+'（'+pct+'%）</b></div>'+
+    '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+    sorted.map(function(t){
+      var isDone=t.status==="done";
+      return '<div class="todo-item'+(isDone?" done":"")+'">'+
+        '<div class="todo-head"><b>'+esc(t.title)+'</b>'+
+        '<span class="badge '+(isDone?"pass":"near")+'">'+(isDone?"已完成":"待做")+'</span>'+
+        '<span class="badge info">'+esc(SUGGEST_TYPES[t.type]||t.type)+'</span></div>'+
+        '<div class="sug-params">'+paramsChipsHtml(t.params)+'</div>'+
+        '<div class="sug-meta">建議 Dep_Time <b class="mono">'+(t.dep?fmt(t.dep,1):"—")+
+        ' 秒</b>（整數 '+(t.dep?Math.round(t.dep):"—")+' 秒，長到 '+fmt(targets().thickness)+' Å）'+
+        (t.reason?'<br>'+esc(t.reason):"")+'</div>'+
+        '<div class="sug-actions">'+
+        (isDone?"":'<button class="small primary" data-todo-fill="'+t.id+'">填結果入資料庫</button>')+
+        '<button class="small" data-todo-toggle="'+t.id+'">'+(isDone?"取消完成":"標完成")+'</button>'+
+        '<button class="small danger" data-todo-delete="'+t.id+'">刪除</button>'+
+        '</div></div>';
+    }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-todo-fill]"),function(btn){
+    btn.addEventListener("click",function(){
+      var t=state.todos.filter(function(x){return x.id===btn.getAttribute("data-todo-fill");})[0];
+      if(!t)return;
+      var now=new Date();
+      var prefill=Object.assign({},t.params,{
+        date:now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate(),
+        dep:t.dep?Math.round(t.dep):""
+      });
+      openEditor(null,{prefill:prefill,todoId:t.id,title:"填結果："+t.title});
+    });
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-todo-toggle]"),function(btn){
+    btn.addEventListener("click",function(){
+      var t=state.todos.filter(function(x){return x.id===btn.getAttribute("data-todo-toggle");})[0];
+      if(!t)return;
+      t.status=t.status==="done"?"pending":"done";
+      save();renderSuggest();
+    });
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-todo-delete]"),function(btn){
+    btn.addEventListener("click",function(){
+      state.todos=state.todos.filter(function(x){return x.id!==btn.getAttribute("data-todo-delete");});
+      save();renderSuggest();
+    });
+  });
+}
+function addTodoFromCandidate(c){
+  if(pendingTodoFor(c))return false;
+  state.todos.push({id:newId(),type:c.type,title:c.title,
+    params:Object.assign({},c.params),dep:c.dep,reason:c.reason,status:"pending"});
+  return true;
+}
+function renderSuggestionList(){
+  lastShownSuggestions=shownSuggestions();
+  var t=targets();
+  if(!lastShownSuggestions.length){
+    $("sugList").innerHTML='<p class="sub">這個類型目前沒有候選（可能缺口已補完）。切回「全部類型」看其他建議。</p>';
+    return;
+  }
+  $("sugList").innerHTML=lastShownSuggestions.map(function(c,idx){
+    var pr=c.pr,iv=c.intervals;
+    function row(name,val,lo,hi,ok,fmtFn){
+      return "<tr><td>"+name+"</td><td class='mono'><b>"+fmtFn(val)+"</b> "+markHtml(ok)+
+        "</td><td class='mono'>"+fmtFn(lo)+" ～ "+fmtFn(hi)+"</td></tr>";
+    }
+    var inTodo=!!pendingTodoFor(c);
+    return '<article class="sug '+c.priority.toLowerCase()+'">'+
+      '<div class="sug-head"><span class="rank">#'+c.rank+'</span>'+
+      '<span class="badge '+c.priority.toLowerCase()+'">'+c.priority+'</span>'+
+      '<span class="badge info">'+esc(SUGGEST_TYPES[c.type])+'</span>'+
+      '<h3>'+esc(c.title)+'</h3></div>'+
+      '<div class="sug-params">'+paramsChipsHtml(c.params)+'</div>'+
+      '<div class="sug-grid"><div>'+
+      '<table class="pred-table"><thead><tr><th>預測</th><th>值（對目標）</th><th>預測區間</th></tr></thead><tbody>'+
+      row("U%",pr.u,iv.u[0],iv.u[1],checkU(pr.u),function(v){return v===null?"—":fmt(v,2);})+
+      row("RI",pr.ri,iv.ri[0],iv.ri[1],checkRI(pr.ri),function(v){return v===null?"—":v.toFixed(4);})+
+      row("Stress",pr.stress,iv.stress[0],iv.stress[1],checkStress(pr.stress),function(v){return fmtStress(v);})+
+      '</tbody></table>'+
+      '<p class="sug-reason"><b>理由：</b>'+esc(c.reason)+'</p>'+
+      '<p class="sug-reason"><b>預期改善：</b>'+esc(c.improve)+'</p>'+
+      '</div><div>'+
+      '<div class="sug-meta">建議 Dep_Time</div>'+
+      '<div class="big-sec" style="font-size:2rem">'+(c.dep?fmt(c.dep,1):"—")+
+      '<span style="font-size:1rem"> 秒</span></div>'+
+      '<div class="sug-meta">整數 '+(c.dep?Math.round(c.dep):"—")+' 秒，長到 '+fmt(t.thickness)+
+      ' Å（預測 D/R '+(pr.dr?fmt(pr.dr,2):"—")+' Å/s）<br>'+
+      (c.passProb===null
+        ?'<b>'+esc(c.unknownEffect.join("、"))+' 效應未知</b>：預測中心以基準值計、區間已放寬，達標機率不估計</div>'
+        :'模型估計三項同時達標機率約 <b>'+Math.round(c.passProb*100)+'%</b></div>')+
+      '<div class="sug-meta" style="margin-top:10px">不確定性 <b>'+c.unc.label+'（'+Math.round(c.unc.score)+' / 100）</b></div>'+
+      '<div class="unc-bar"><i style="width:'+Math.round(c.unc.score)+'%"></i></div>'+
+      '<div class="sug-meta">距最近實測 '+c.unc.dmin.toFixed(2)+
+      '；鄰近覆蓋 '+c.unc.neighbors+' 筆（有效鄰居 '+c.unc.effNeighbors.toFixed(1)+
+      '）；鄰近留一誤差比 '+c.unc.looRatio.toFixed(2)+'×'+
+      (pr.extrap.length?'<br>外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍':'<br>參數都在實測範圍內')+
+      '</div></div></div>'+
+      '<div class="sug-actions">'+
+      '<button class="small primary" data-add-sug="'+idx+'"'+(inTodo?" disabled":"")+'>'+
+      (inTodo?"已在待做清單":"加入待做清單")+'</button>'+
+      '<button class="small" data-apply-sug="'+idx+'">套用到正向預測</button>'+
+      '</div></article>';
+  }).join("");
+  Array.prototype.forEach.call($("sugList").querySelectorAll("[data-add-sug]"),function(btn){
+    btn.addEventListener("click",function(){
+      var c=lastShownSuggestions[Number(btn.getAttribute("data-add-sug"))];
+      if(c&&addTodoFromCandidate(c)){save();renderSuggest();
+        $("sugMsg").className="msg ok";$("sugMsg").textContent="已加入待做清單："+c.title;}
+    });
+  });
+  Array.prototype.forEach.call($("sugList").querySelectorAll("[data-apply-sug]"),function(btn){
+    btn.addEventListener("click",function(){
+      var c=lastShownSuggestions[Number(btn.getAttribute("data-apply-sug"))];
+      if(!c)return;
+      state.forward=Object.assign({},c.params);save();
+      buildSliders();renderForward();renderChart();
+      document.querySelector('[data-sens-out]')&&renderSensitivity();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+function exportSuggestCSV(){
+  var head=["Rank","Priority","Type","Title"].concat(PARAMS.map(function(p){return p.label;}))
+    .concat(["Dep_Time_s","Pred_U%","U%_Lo","U%_Hi","Pred_RI","RI_Lo","RI_Hi",
+      "Pred_Stress","Stress_Lo","Stress_Hi","PassProb","Uncertainty","DistNearest",
+      "Neighbors","LocalLOORatio","Reason","ExpectedImprovement"]);
+  var lines=lastShownSuggestions.map(function(c){
+    var cells=[c.rank,c.priority,SUGGEST_TYPES[c.type],c.title]
+      .concat(PARAMS.map(function(p){return c.params[p.k];}))
+      .concat([c.dep?c.dep.toFixed(1):"",c.pr.u,c.intervals.u[0],c.intervals.u[1],
+        c.pr.ri,c.intervals.ri[0],c.intervals.ri[1],
+        c.pr.stress,c.intervals.stress[0],c.intervals.stress[1],
+        c.passProb!==null?c.passProb.toFixed(3):"",Math.round(c.unc.score),
+        c.unc.dmin.toFixed(3),c.unc.neighbors,c.unc.looRatio.toFixed(3),
+        c.reason,c.improve]);
+    return cells.map(function(v){
+      var s=v===null||v===undefined?"":String(v);
+      return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }).join(",");
+  });
+  var blob=new Blob(["\ufeff"+head.join(",")+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="pcd-suggested-experiments.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* 參數敏感度：以目前正向預測 recipe 為基準，逐參數 ± 一個有意義步距 */
+var SENS_DELTAS={sih4:25,nh3:100,n2:500,pressure:125,lf:25,hf:25,es:1,temp:20};
+function renderSensitivity(){
+  var out=state.sensOut;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sens-out]"),function(btn){
+    btn.setAttribute("aria-pressed",btn.getAttribute("data-sens-out")===out?"true":"false");
+  });
+  var outLabel=out==="u"?"U%":(out==="ri"?"RI":"Stress");
+  $("sensNote").textContent="以目前正向預測 recipe（"+paramsText(state.forward)+
+    "）為基準，每個參數上下各變一個步距，看 "+outLabel+
+    " 預測改變多少；改正向預測參數後回來這頁會重算。沒有變異的參數（目前如 N2／Temp／LF 若全部相同）敏感度不可估，不會用模型外推假裝有效應。";
+  var rows=PARAMS.map(function(p){
+    var vals=uniqueValues(p.k),estimable=vals.length>1;
+    var delta=SENS_DELTAS[p.k];
+    var plus=Object.assign({},state.forward),minus=Object.assign({},state.forward);
+    plus[p.k]=Number(state.forward[p.k])+delta;
+    minus[p.k]=Math.max(p.k==="lf"?0:1,Number(state.forward[p.k])-delta);
+    var prPlus=predict(plus),prMinus=predict(minus);
+    var effect=(prPlus[out]!==null&&prMinus[out]!==null)
+      ?OUT_DEFS[out].trans(prPlus[out])-OUT_DEFS[out].trans(prMinus[out]):0;
+    var native=(prPlus[out]!==null&&prMinus[out]!==null)?prPlus[out]-prMinus[out]:null;
+    return {p:p,delta:delta,estimable:estimable,effect:effect,native:native,
+      plusVal:plus[p.k],minusVal:minus[p.k]};
+  });
+  var maxEffect=Math.max.apply(null,rows.filter(function(r){return r.estimable;})
+    .map(function(r){return Math.abs(r.effect);}).concat([1e-9]));
+  rows.sort(function(a,b){
+    if(a.estimable!==b.estimable)return a.estimable?-1:1;
+    return Math.abs(b.effect)-Math.abs(a.effect);
+  });
+  function fmtNative(v){
+    if(v===null)return "—";
+    if(out==="stress")return (v>0?"+":"")+fmtStress(v);
+    if(out==="ri")return (v>0?"+":"")+v.toFixed(4);
+    return (v>0?"+":"")+fmt(v,2);
+  }
+  $("sensBox").innerHTML=rows.map(function(r){
+    var arrow=!r.estimable?"":(r.effect>1e-9?" ↑":(r.effect<-1e-9?" ↓":" →"));
+    var width=r.estimable?Math.max(2,Math.abs(r.effect)/maxEffect*100):100;
+    return '<div class="sens-row"><div><b>'+esc(r.p.label)+'</b>'+
+      '<div class="sug-meta">'+fmtCell(r.p.k,r.minusVal)+' → '+fmtCell(r.p.k,r.plusVal)+' '+esc(r.p.unit)+'</div></div>'+
+      '<div class="sens-bar"><i class="'+(r.estimable?"":"na")+'" style="width:'+width+'%"></i></div>'+
+      '<div class="sug-meta">'+(r.estimable
+        ?esc(outLabel)+" 改變 <b class='mono'>"+fmtNative(r.native)+"</b>"+arrow
+        :"無變異，敏感度不可估；先做上方「從未變過」建議")+"</div></div>";
+  }).join("");
+}
+/* 不確定性地圖 */
+function axisRange(k){
+  var ob=model.observed[k];
+  if(ob.min===ob.max){
+    var pad={n2:1000,temp:50,lf:50,sih4:100,nh3:200,pressure:250,hf:100,es:4}[k]||50;
+    return [Math.max(k==="lf"?0:-Infinity,ob.min-pad),ob.max+pad];
+  }
+  if(k==="sih4")return [10,Math.max(320,ob.max*1.07)];
+  var span=ob.max-ob.min;
+  return [Math.max(k==="lf"?0:-Infinity,ob.min-span*0.12),ob.max+span*0.12];
+}
+function renderUncertaintyMap(){
+  var xk=state.mapX,yk=state.mapY;
+  $("mapX").value=xk;$("mapY").value=yk;
+  var xParam=PARAMS.filter(function(p){return p.k===xk;})[0];
+  var yParam=PARAMS.filter(function(p){return p.k===yk;})[0];
+  var others=PARAMS.filter(function(p){return p.k!==xk&&p.k!==yk;})
+    .map(function(p){return p.label+" "+fmtCell(p.k,state.forward[p.k]);}).join(" · ");
+  $("uncMapNote").textContent="其他參數固定在目前正向預測 recipe（"+others+
+    "），只掃 "+xParam.label+" × "+yParam.label+
+    "。顏色越深代表離實測越遠、鄰近覆蓋越少，模型在那裡越不可靠，也越值得補實驗。";
+  var xr=axisRange(xk),yr=axisRange(yk);
+  var logX=xk==="sih4",logY=yk==="sih4";
+  function xVal(frac){
+    return logX?Math.pow(10,Math.log10(xr[0])+(Math.log10(xr[1])-Math.log10(xr[0]))*frac)
+               :xr[0]+(xr[1]-xr[0])*frac;
+  }
+  function yVal(frac){
+    return logY?Math.pow(10,Math.log10(yr[0])+(Math.log10(yr[1])-Math.log10(yr[0]))*frac)
+               :yr[0]+(yr[1]-yr[0])*frac;
+  }
+  var W=920,H=460,mL=78,mR=18,mT=16,mB=52,iw=W-mL-mR,ih=H-mT-mB;
+  function X(v){
+    var f=logX?(Math.log10(Math.max(1,v))-Math.log10(xr[0]))/(Math.log10(xr[1])-Math.log10(xr[0]))
+              :(v-xr[0])/(xr[1]-xr[0]);
+    return mL+f*iw;
+  }
+  function Y(v){
+    var f=logY?(Math.log10(Math.max(1,v))-Math.log10(yr[0]))/(Math.log10(yr[1])-Math.log10(yr[0]))
+              :(v-yr[0])/(yr[1]-yr[0]);
+    return mT+(1-f)*ih;
+  }
+  var nx=20,ny=15,cw=iw/nx,ch=ih/ny,s="";
+  s+='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(xParam.label)+' 與 '+esc(yParam.label)+' 不確定性地圖">';
+  for(var iy=0;iy<ny;iy++){
+    for(var ix=0;ix<nx;ix++){
+      var p=Object.assign({},state.forward);
+      p[xk]=xVal((ix+0.5)/nx);p[yk]=yVal((iy+0.5)/ny);
+      var unc=uncertaintyMetrics(p);
+      var opacity=(0.05+unc.score/100*0.82).toFixed(2);
+      s+='<rect x="'+(mL+ix*cw).toFixed(1)+'" y="'+(mT+(ny-1-iy)*ch).toFixed(1)+
+        '" width="'+(cw+0.6).toFixed(1)+'" height="'+(ch+0.6).toFixed(1)+
+        '" fill="var(--accent2)" fill-opacity="'+opacity+'"><title>'+
+        esc(xParam.label+" "+fmtCell(xk,p[xk])+"、"+yParam.label+" "+fmtCell(yk,p[yk])+
+          "：不確定性 "+Math.round(unc.score)+"，距最近實測 "+unc.dmin.toFixed(2)+
+          "，鄰近覆蓋 "+unc.neighbors+" 筆")+'</title></rect>';
+    }
+  }
+  for(var ti=0;ti<=4;ti++){
+    var xv=xVal(ti/4),yv=yVal(ti/4);
+    s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+
+      fmt(xv,Number.isInteger(xv)?0:1)+'</text>';
+    s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+
+      fmt(yv,Number.isInteger(yv)?0:1)+'</text>';
+  }
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
+    esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+    esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
+  state.rows.forEach(function(r){
+    if(r[xk]===null||r[xk]===undefined||r[yk]===null||r[yk]===undefined)return;
+    if(r[xk]<xr[0]||r[xk]>xr[1]||r[yk]<yr[0]||r[yk]>yr[1])return;
+    s+='<circle cx="'+X(r[xk]).toFixed(1)+'" cy="'+Y(r[yk]).toFixed(1)+
+      '" r="4.5" fill="var(--panel)" fill-opacity="0.9" stroke="var(--ink)" stroke-width="1.4"><title>'+
+      esc(r.date+" "+(r.code||"")+" "+xParam.label+" "+fmtCell(xk,r[xk])+"、"+yParam.label+" "+fmtCell(yk,r[yk]))+
+      '</title></circle>';
+  });
+  lastAllSuggestions.slice(0,20).forEach(function(c){
+    var xv=c.params[xk],yv=c.params[yk];
+    if(xv<xr[0]||xv>xr[1]||yv<yr[0]||yv>yr[1])return;
+    s+='<g><circle cx="'+X(xv).toFixed(1)+'" cy="'+Y(yv).toFixed(1)+
+      '" r="10" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.8"><title>'+
+      esc("#"+c.rank+" "+c.priority+" "+c.title)+'</title></circle>'+
+      '<text x="'+X(xv).toFixed(1)+'" y="'+(Y(yv)+3.5).toFixed(1)+
+      '" font-size="9.5" text-anchor="middle" font-weight="800" fill="var(--panel)" pointer-events="none">'+
+      c.rank+'</text></g>';
+  });
+  s+='</svg>';
+  $("uncMapBox").innerHTML=s;
+}
+/* 覆蓋缺口一覽 */
+function renderCoverage(){
+  $("covBox").innerHTML=PARAMS.map(function(p){
+    var counts={};
+    state.rows.forEach(function(r){
+      if(r[p.k]!==null&&r[p.k]!==undefined)counts[r[p.k]]=(counts[r[p.k]]||0)+1;
+    });
+    var vals=Object.keys(counts).map(Number).sort(function(a,b){return a-b;});
+    var missingN=state.rows.filter(function(r){
+      return r[p.k]===null||r[p.k]===undefined;}).length;
+    var gapText;
+    if(vals.length<=1){
+      gapText="只有一個值，效應不可估";
+    }else{
+      var best=null;
+      for(var i=1;i<vals.length;i++){
+        var d=vals[i]-vals[i-1];
+        if(!best||d>best.d)best={a:vals[i-1],b:vals[i],d:d};
+      }
+      gapText="最大間隔 "+fmtCell(p.k,best.a)+" → "+fmtCell(p.k,best.b)+
+        "（差 "+fmtCell(p.k,best.d)+
+        (p.k==="sih4"&&best.a>0?"，約 "+(best.b/best.a).toFixed(1)+" 倍":"")+"）";
+    }
+    var suggested=(SUGGESTED_VALUES[p.k]||[]).filter(function(v){
+      return !vals.some(function(x){return x===v;});
+    });
+    return '<div class="cov"><h3>'+esc(p.label)+' <span style="color:var(--muted);font-weight:400">'+
+      esc(p.unit)+'</span> '+
+      (vals.length<=1?'<span class="badge near">從未變過</span>':"")+'</h3>'+
+      '<div class="sug-meta">做過 '+vals.length+' 個不同值'+
+      (vals.length?"（"+fmtCell(p.k,vals[0])+" ～ "+fmtCell(p.k,vals[vals.length-1])+"）":"")+
+      (missingN?"；未記錄 "+missingN+" 筆":"")+'<br>'+esc(gapText)+'</div>'+
+      '<div class="chips">'+vals.map(function(v){
+        return "<span class='mono'>"+fmtCell(p.k,v)+" ×"+counts[v]+"</span>";
+      }).join("")+'</div>'+
+      (suggested.length
+        ?'<div class="sug-meta">建議補：</div><div class="chips">'+suggested.map(function(v){
+            return "<span class='gapv mono'>"+fmtCell(p.k,v)+"</span>";}).join("")+"</div>"
+        :'<div class="sug-meta">建議值都已做過。</div>')+
+      '</div>';
+  }).join("");
+}
+function renderSuggest(){
+  if(!$("sugList"))return;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sug-count]"),function(btn){
+    btn.setAttribute("aria-pressed",
+      Number(btn.getAttribute("data-sug-count"))===state.suggestCount?"true":"false");
+  });
+  $("sugType").value=state.suggestType;
+  lastAllSuggestions=generateSuggestions();
+  renderSuggestionDiag();
+  renderTodos();
+  renderSuggestionList();
+  renderSensitivity();
+  renderUncertaintyMap();
+  renderCoverage();
+  var p1=lastAllSuggestions.filter(function(c){return c.priority==="P1";}).length;
+  $("sugMsg").className="msg";
+  $("sugMsg").textContent="共產生 "+lastAllSuggestions.length+" 組候選，其中 P1 "+p1+
+    " 組；目前顯示"+(state.suggestType==="all"?"全部類型":"「"+SUGGEST_TYPES[state.suggestType]+"」")+
+    "前 "+lastShownSuggestions.length+" 組。資料或設定改變後會即時重算排序。";
+}
+
 /* ================= 資料庫 ================= */
 var dbSortKey=null,dbSortDir=1;
 function renderDB(){
@@ -1479,41 +2376,53 @@ function renderDB(){
   });
 }
 /* 編輯視窗 */
-var editingId=null;
-function openEditor(id){
+var editingId=null,pendingTodoId=null;
+function openEditor(id,opts){
+  opts=opts||{};
   editingId=id;
+  pendingTodoId=opts.todoId||null;
   var r=id?state.rows.filter(function(x){return x.id===id;})[0]:null;
-  $("modalTitle").textContent=r?("編輯 "+r.date+" "+(r.code||"")):"新增一筆實驗";
+  $("modalTitle").textContent=opts.title||(r?("編輯 "+r.date+" "+(r.code||"")):"新增一筆實驗");
   $("modalDelete").style.display=r?"":"none";
-  $("modalMsg").textContent="";
+  $("modalMsg").className="msg";
+  $("modalMsg").textContent=pendingTodoId
+    ?"參數與建議 Dep_Time 已帶入，填 Thickness／U%／RI／Stress／D/R 後儲存，該待做項目會自動標記完成並重算模型與建議。":"";
   $("modalForm").innerHTML=FIELDS.map(function(f){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
     if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
-    return '<div class="fld"><label>'+esc(f.label)+'</label>'+
+    if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
+    return '<div class="fld"><label for="mf-'+f.k+'">'+esc(f.label)+'</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
   }).join("");
   $("modalBack").classList.add("open");
 }
-function closeEditor(){$("modalBack").classList.remove("open");editingId=null;}
+function closeEditor(){$("modalBack").classList.remove("open");editingId=null;pendingTodoId=null;}
 function saveEditor(){
   var r={id:editingId||newId()};
   FIELDS.forEach(function(f){
     var v=$("mf-"+f.k).value.trim();
     r[f.k]=f.type==="text"?v:parseNum(v);
   });
-  if(!r.date){$("modalMsg").textContent="Date 不能空白。";return;}
+  if(!r.date){$("modalMsg").className="msg err";$("modalMsg").textContent="Date 不能空白。";return;}
+  var todoId=pendingTodoId;
   if(editingId){
     var idx=state.rows.findIndex(function(x){return x.id===editingId;});
     if(idx>=0)state.rows[idx]=r;
   }else state.rows.push(r);
+  if(todoId){
+    var todo=state.todos.filter(function(x){return x.id===todoId;})[0];
+    if(todo){todo.status="done";todo.completedRowId=r.id;}
+  }
   closeEditor();refreshAll();
 }
 /* 匯入 / 匯出 */
 var HEADER_ALIASES={
   date:"date",code:"code",sih4:"sih4",nh3:"nh3",n2:"n2",
-  pressure:"pressure","pressure(mt)":"pressure",hf:"hf","hfrfpower":"hf","hfrfpower(w)":"hf",
+  pressure:"pressure","pressure(mt)":"pressure",
+  lf:"lf","lfrfpower":"lf","lfrfpower(w)":"lf",
+  hf:"hf","hfrfpower":"hf","hfrfpower(w)":"hf",
   es:"es","es(mm)":"es",temp:"temp","platentemp":"temp","platentemp(c)":"temp","platentemp(°c)":"temp",
-  dep_time:"dep",deptime:"dep",thickness:"thickness","thickness(a)":"thickness","thickness(å)":"thickness",
+  dep_time:"dep","dep_time(s)":"dep",deptime:"dep",thickness:"thickness","thickness(a)":"thickness","thickness(å)":"thickness",
   "u%":"u",u:"u","%mm":"u",ri:"ri",stress:"stress","stress(dyne/cm2)":"stress","stress(dyne/cm²)":"stress",
   "d/r":"dr",dr:"dr"
 };
@@ -1540,8 +2449,11 @@ function parseImport(text){
         var v=(cells[idx]||"").trim();
         r[k]=f.type==="text"?v:parseNum(v);
       });
+      if(colMap.indexOf("lf")<0)r.lf=0; /* 舊格式沒有 LF 欄，存 0 */
     }else{
+      if(cells.length===15)cells=cells.slice(0,6).concat(["0"],cells.slice(6)); /* 舊版 15 欄 */
       r=rowFromCells(cells);
+      if(r.lf===null||r.lf===undefined)r.lf=0;
     }
     if(!r.date&&r.sih4===null){skipped++;continue;}
     rows.push(r);
@@ -1624,6 +2536,7 @@ function refreshAll(rebuildSliders){
   runReverse();
   renderDB();
   renderSettings();
+  renderSuggest();
 }
 
 /* ================= 初始化 ================= */
@@ -1662,10 +2575,10 @@ function init(){
     $("setSmooth").value=this.value;save();
     buildModel();renderChart();renderForward();
   });
-  $("smoothRange").addEventListener("change",function(){runReverse();});
+  $("smoothRange").addEventListener("change",function(){runReverse();renderSuggest();});
   /* Dep_Time */
   $("thickTarget").addEventListener("change",function(){
-    var v=Number(this.value);if(isFinite(v)&&v>0){state.settings.thickness=v;save();renderForward();renderChart();runReverse();renderSummary();}
+    var v=Number(this.value);if(isFinite(v)&&v>0){state.settings.thickness=v;save();renderForward();renderChart();runReverse();renderSummary();renderSuggest();}
   });
   $("depInput").addEventListener("change",function(){
     var v=Number(this.value);if(isFinite(v)&&v>0){state.depInput=v;save();renderForward();renderChart();}
@@ -1674,14 +2587,51 @@ function init(){
   ["wantStress","wantU","wantRI"].forEach(function(id){
     $(id).addEventListener("change",runReverse);
   });
+  /* 建議實驗控制 */
+  $("mapX").innerHTML=PARAMS.map(function(p){
+    return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
+  $("mapY").innerHTML=PARAMS.map(function(p){
+    return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sug-count]"),function(btn){
+    btn.addEventListener("click",function(){
+      state.suggestCount=Number(btn.getAttribute("data-sug-count"));save();renderSuggest();
+    });
+  });
+  $("sugType").addEventListener("change",function(){
+    state.suggestType=this.value;save();renderSuggest();
+  });
+  $("sugExport").addEventListener("click",exportSuggestCSV);
+  $("sugAddShown").addEventListener("click",function(){
+    var added=0;
+    lastShownSuggestions.forEach(function(c){if(addTodoFromCandidate(c))added++;});
+    save();renderSuggest();
+    $("sugMsg").className="msg ok";
+    $("sugMsg").textContent=added?("已將 "+added+" 組加入待做清單。"):"顯示的組合都已在待做清單中。";
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sens-out]"),function(btn){
+    btn.addEventListener("click",function(){
+      state.sensOut=btn.getAttribute("data-sens-out");save();renderSensitivity();
+    });
+  });
+  $("mapX").addEventListener("change",function(){
+    state.mapX=this.value;
+    if(state.mapX===state.mapY)state.mapY=(state.mapX==="hf"?"sih4":"hf");
+    save();renderUncertaintyMap();
+  });
+  $("mapY").addEventListener("change",function(){
+    state.mapY=this.value;
+    if(state.mapX===state.mapY)state.mapX=(state.mapY==="sih4"?"hf":"sih4");
+    save();renderUncertaintyMap();
+  });
   /* 分頁 */
-  var tabs=[["tab-main","page-main"],["tab-db","page-db"],["tab-set","page-set"]];
+  var tabs=[["tab-main","page-main"],["tab-suggest","page-suggest"],["tab-db","page-db"],["tab-set","page-set"]];
   tabs.forEach(function(pair){
     $(pair[0]).addEventListener("click",function(){
       tabs.forEach(function(q){
         $(q[0]).setAttribute("aria-selected",q[0]===pair[0]?"true":"false");
         $(q[1]).classList.toggle("hidden",q[1]!==pair[1]);
       });
+      if(pair[1]==="page-suggest")renderSuggest();
       window.scrollTo({top:0});
     });
   });
