@@ -67,8 +67,34 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .controls .fld{display:flex;flex-direction:column;gap:4px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:6px 0 2px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--panel)}
+.dot.faded-dot{opacity:.25}
+.legend-note{font-size:.86rem;color:var(--muted);line-height:1.6;margin:4px 0 2px}
+.segmented{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.segmented button{border:none;border-radius:0;background:transparent;padding:7px 14px;white-space:nowrap}
+.segmented button+button{border-left:1px solid var(--line)}
+.segmented button[aria-pressed=true]{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.segmented button[aria-pressed=true]{color:#06202e}}
+.align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
+.align-grid .pdiff .pval{font-size:1.08rem}
+@media(max-width:560px){.align-grid{grid-template-columns:1fr}}
+#selectedLink{pointer-events:none}
+.baseline-toggle{display:flex;align-items:center;gap:8px;min-height:38px;font-size:.92rem;color:var(--ink);cursor:pointer}
+.baseline-toggle input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+.baseline-info{font-size:.9rem;line-height:1.65;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0 2px}
 #chartBox svg{width:100%;height:auto;display:block}
+#chartBox .pt{cursor:pointer}
+#chartBox .pt:focus{outline:none;stroke:var(--accent2);stroke-width:3}
+#chartBox .pt.selected{stroke:var(--accent2);stroke-width:3}
 .point-detail{font-size:.9rem;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.6;min-height:42px}
+.param-diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:9px 0}
+.pdiff{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel);line-height:1.45}
+.pdiff .pname{display:block;font-size:.78rem;font-weight:700;color:var(--muted)}
+.pdiff .pval{font-size:1.02rem;font-weight:800}
+.pdiff small{display:block;color:var(--muted);font-size:.78rem}
+.pdiff.mismatch{border-color:var(--near);background:var(--near-bg)}
+.pdiff.missing{border-color:var(--ins);background:var(--ins-bg)}
+.point-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.point-actions .hint{color:var(--muted);font-size:.84rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid2>.card{margin:0}
 .section-grid{margin:14px 0}
@@ -176,22 +202,35 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
 
     <section class="card">
       <h2>趨勢折線圖</h2>
-      <p class="sub">實測點依三目標判定上色；曲線是核嶺迴歸平滑擬合（其他參數固定在下方正向預測的目前設定）。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。點任一實測點看該筆明細。</p>
+      <p class="sub">預設顯示「對齊基準點」：用模型把每筆其他參數換成下方正向預測的基準組合（只保留該筆 X 值）後的位置，可切回「原始點」看實測值。點的顏色依原始實測三目標判定；曲線是核嶺迴歸平滑擬合（其他參數固定在基準）。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。懸停或點任一點看原始值、對齊後值、調整量與全部參數。</p>
       <div class="controls">
         <div class="fld"><label for="chartX">X 軸參數</label><select id="chartX"></select></div>
         <div class="fld"><label for="chartY">Y 軸結果</label><select id="chartY"></select></div>
+        <div class="fld"><label>實測點顯示</label>
+          <div class="segmented" role="group" aria-label="原始點或對齊基準點">
+            <button type="button" id="modeRaw" aria-pressed="false">原始點</button>
+            <button type="button" id="modeAligned" aria-pressed="true">對齊基準點</button>
+          </div></div>
         <div class="fld"><label for="smoothRange">平滑程度 <span class="mono" id="smoothVal"></span></label>
           <input type="range" id="smoothRange" min="0.5" max="2" step="0.05" style="width:170px"></div>
+        <label class="baseline-toggle" for="sameBaselineToggle">
+          <input type="checkbox" id="sameBaselineToggle" checked>
+          只顯示與曲線基準相同組合的點
+        </label>
       </div>
+      <div class="baseline-info" id="baselineInfo"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--pass)"></span>達標</span>
         <span><span class="dot" style="background:var(--near)"></span>接近</span>
         <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
         <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
+        <span><span class="dot" style="background:var(--accent)"></span><span id="legendSameText">對齊基準點（全部實色）</span></span>
+        <span><span class="dot faded-dot" style="background:var(--accent)"></span><span id="legendFadedText">開啟切換後其他組合淡化</span></span>
         <span id="chartNote"></span>
       </div>
+      <p class="legend-note" id="legendNote"></p>
       <div id="chartBox"></div>
-      <div class="point-detail" id="pointDetail">點圖上的實測點，這裡會顯示該筆的參數與結果。</div>
+      <div class="point-detail" id="pointDetail">懸停或點圖上的點（淡化點也可以），這裡會列出該筆原始值、對齊後值、調整量與全部參數；點選只看明細，不會立即載入預測區。</div>
     </section>
 
     <div class="grid2 section-grid">
@@ -387,11 +426,11 @@ var FIELDS = [
   {k:"dr",label:"D/R (Å/s)",type:"num"}
 ];
 var PARAMS = [
-  {k:"sih4",label:"SiH4",unit:"sccm",step:5,searchStep:10,def:200,slider:[10,350],search:[150,260]},
+  {k:"sih4",label:"SiH4",unit:"sccm",step:5,searchStep:10,def:300,slider:[10,350],search:[150,260]},
   {k:"nh3",label:"NH3",unit:"sccm",step:10,searchStep:50,def:600,slider:[200,800],search:[500,600]},
   {k:"n2",label:"N2",unit:"sccm",step:100,searchStep:500,def:4000,slider:[2000,5000],search:[4000,4000]},
   {k:"pressure",label:"Pressure",unit:"mT",step:25,searchStep:50,def:1000,slider:[700,1600],search:[900,1100]},
-  {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:300,slider:[150,450],search:[225,325]},
+  {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:250,slider:[150,450],search:[225,325]},
   {k:"es",label:"ES",unit:"mm",step:0.5,searchStep:0.5,def:16,slider:[12,22],search:[14,17]},
   {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[150,350],search:[250,250]}
 ];
@@ -430,7 +469,8 @@ function originalRows(){
 var state=null;
 function loadState(){
   var fallback={rows:originalRows(),settings:defaultSettings(),
-    forward:{},chartX:"sih4",chartY:"ri",depInput:140};
+    forward:{},chartX:"sih4",chartY:"ri",depInput:140,sameBaselineOnly:false,
+    chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false}};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
   try{
     var raw=localStorage.getItem(LS_KEY);
@@ -441,8 +481,25 @@ function loadState(){
     s.settings=Object.assign(d,s.settings||{});
     s.settings.ranges=Object.assign(d.ranges,(s.settings&&s.settings.ranges)||{});
     s.forward=Object.assign(fallback.forward,s.forward||{});
+    /* 舊版未調整過的預設組合，改回預設基準 SiH4 300、HF 250 */
+    if(s.forward.sih4===200&&s.forward.nh3===600&&s.forward.n2===4000&&
+       s.forward.pressure===1000&&s.forward.hf===300&&s.forward.es===16&&s.forward.temp===250){
+      s.forward.sih4=300;s.forward.hf=250;
+    }
     s.chartX=s.chartX||"sih4"; s.chartY=s.chartY||"ri";
     s.depInput=s.depInput||140;
+    /* 對齊基準點為預設；同基準切換兩模式各自記住。
+       舊版只有一個 sameBaselineOnly，沿用為原始點模式的狀態，對齊模式預設不淡化（全部對齊點實色）。 */
+    s.chartPointMode=(s.chartPointMode==="raw")?"raw":"aligned";
+    if(s.sameBaselineByMode&&typeof s.sameBaselineByMode==="object"){
+      s.sameBaselineByMode={
+        raw:s.sameBaselineByMode.raw!==false,
+        aligned:s.sameBaselineByMode.aligned===true
+      };
+    }else{
+      s.sameBaselineByMode={raw:s.sameBaselineOnly!==false,aligned:false};
+    }
+    s.sameBaselineOnly=s.sameBaselineByMode[s.chartPointMode];
     s.rows.forEach(function(r){if(!r.id)r.id=newId();});
     return s;
   }catch(e){return fallback;}
@@ -725,14 +782,257 @@ function niceTicks(lo,hi,n){
   for(var v=start;v<=hi+1e-9;v+=step) ticks.push(Math.round(v/step)*step);
   return ticks;
 }
-function renderChart(){
+/* 同基準判定：只比 X 軸以外的其他參數，必須與正向預測 recipe 完全相同；
+   任一其他參數未記錄（包括 Temp）都不能算同基準。 */
+function baselineClass(r,xk,baseline){
+  baseline=baseline||state.forward;
+  var mismatches=[],missing=[];
+  PARAMS.forEach(function(p){
+    if(p.k===xk)return;
+    if(r[p.k]===null||r[p.k]===undefined)missing.push(p);
+    else if(Number(r[p.k])!==Number(baseline[p.k]))mismatches.push(p);
+  });
+  return {
+    same:mismatches.length===0&&missing.length===0,
+    mismatches:mismatches,
+    missing:missing,
+    missingTemp:xk!=="temp"&&(r.temp===null||r.temp===undefined)
+  };
+}
+function fmtDiff(d){
+  if(d===0)return "相同";
+  var v=Math.round(d*100)/100;
+  return "差 "+(v>0?"+":"")+String(v);
+}
+function paramDiffLines(r,xk,baseline){
+  return PARAMS.map(function(p){
+    var base=baseline[p.k];
+    if(r[p.k]===null||r[p.k]===undefined)
+      return p.label+" 未記錄（基準 "+fmtCell(p.k,base)+"）";
+    var d=Number(r[p.k])-Number(base);
+    return p.label+" "+fmtCell(p.k,r[p.k])+"（基準 "+fmtCell(p.k,base)+"，"+fmtDiff(d)+
+      (p.k===xk?"，X 軸不列入同基準判定":"")+"）";
+  });
+}
+function sameBaselineOn(){
+  return !!(state.sameBaselineByMode&&state.sameBaselineByMode[state.chartPointMode]);
+}
+function syncChartModeUI(){
+  var rawBtn=$("modeRaw"),alBtn=$("modeAligned"),toggle=$("sameBaselineToggle");
+  if(rawBtn)rawBtn.setAttribute("aria-pressed",state.chartPointMode==="raw"?"true":"false");
+  if(alBtn)alBtn.setAttribute("aria-pressed",state.chartPointMode==="aligned"?"true":"false");
+  if(toggle)toggle.checked=sameBaselineOn();
+}
+/* 模型對 Y 的預測值；Thickness 無直接模型，用預測 D/R × 目前 Dep_Time 秒數（與曲線同口徑） */
+function predictY(params,yk){
+  var pr=predict(params);
+  if(yk==="thickness")return pr.dr===null?null:pr.dr*state.depInput;
+  return pr[yk];
+}
+/* 對齊基準：對齊值 = 原始 Y − 模型預測（該筆實際參數）＋ 模型預測（基準 recipe、只保留該筆 X 值）。
+   U% 模型以 log 尺度擬合，改在 log 尺度對齊：原始值 × 基準預測 ÷ 實際預測，避免負 U%。
+   未記錄的參數以中位數代入模型（與擬合時相同），明細會標示未記錄。 */
+function alignmentFor(r,xk,yk,baseline){
+  baseline=baseline||state.forward;
+  var actualParams=model.paramsOf(r);
+  var baselineParams=Object.assign({},baseline);
+  baselineParams[xk]=(r[xk]===null||r[xk]===undefined)?baseline[xk]:Number(r[xk]);
+  var predActual=predictY(actualParams,yk);
+  var predBaseline=predictY(baselineParams,yk);
+  var raw=(r[yk]===null||r[yk]===undefined)?null:Number(r[yk]);
+  var aligned=null,factor=null;
+  if(raw!==null&&predActual!==null&&predBaseline!==null&&isFinite(predActual)&&isFinite(predBaseline)){
+    if(yk==="u"){
+      if(predActual>1e-9&&predBaseline>=0){
+        factor=predBaseline/predActual;
+        aligned=raw*factor;
+      }
+    }else{
+      aligned=raw-predActual+predBaseline;
+    }
+  }
+  return {
+    raw:raw,aligned:aligned,
+    adjustment:(aligned===null||raw===null)?null:aligned-raw,
+    factor:factor,predActual:predActual,predBaseline:predBaseline,
+    actualParams:actualParams,baselineParams:baselineParams
+  };
+}
+function fmtSignedY(yk,v){
+  if(v===null||v===undefined||!isFinite(v))return "—";
+  var sign=v>0?"+":"";
+  if(yk==="stress")return sign+fmtStress(v);
+  if(yk==="ri")return sign+v.toFixed(4);
+  if(yk==="u")return sign+fmt(v,3);
+  if(yk==="thickness")return sign+fmt(v,0);
+  return sign+fmt(v,2);
+}
+var selectedPointId=null;
+function selectedLinkSvg(cx,cy,oy,label,W){
+  var anchor=(cx>W-190)?"end":"start";
+  var tx=(anchor==="end")?cx-11:cx+11;
+  var ty=Math.max(24,Math.min(402,oy+4));
+  return '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+oy.toFixed(1)+
+    '" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
+    '<circle cx="'+cx.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="6.5" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>'+
+    '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="12" text-anchor="'+anchor+
+    '" fill="var(--accent2)" font-weight="700" stroke="var(--panel)" stroke-width="3.5" style="paint-order:stroke">'+
+    esc(label)+'</text>';
+}
+function showPointDetail(r,opts){
+  opts=opts||{};
   var xk=state.chartX,yk=state.chartY;
+  var baseline=Object.assign({},state.forward);
+  var baselineLabel="基準";
+  var cls=baselineClass(r,xk,baseline);
+  var st=statusOf(r);
+  var yLabel=YOPTS.filter(function(o){return o.k===yk;})[0].label;
+  var xLabel=PARAMS.filter(function(p){return p.k===xk;})[0].label;
+  var al=alignmentFor(r,xk,yk,baseline);
+  var alignedMode=state.chartPointMode==="aligned";
+  var classBadge=cls.same
+    ?'<span class="badge pass">與'+baselineLabel+'相同組合</span>'
+    :'<span class="badge ins">與'+baselineLabel+'不同組合'+(cls.missingTemp?"（Temp 未記錄）":"")+"</span>";
+  var modeBadge='<span class="badge info">圖上顯示：'+(alignedMode?"對齊基準點":"原始點")+"</span>";
+  var formula;
+  if(yk==="u"){
+    formula="對齊後 U% ＝ 原始 U% × 模型預測（基準組合、保留該筆 "+xLabel+"）÷ 模型預測（該筆實際參數）"+
+      "（U% 模型以 log 尺度擬合，對齊也在 log 尺度計算，避免出現負 U%）";
+  }else if(yk==="thickness"){
+    formula="對齊值 ＝ 原始 Thickness − 模型預測厚度（該筆實際參數）＋ 模型預測厚度（基準組合、保留該筆 "+xLabel+"）；"+
+      "預測厚度以預測 D/R × Dep_Time "+state.depInput+" 秒換算，與曲線同口徑";
+  }else{
+    formula="對齊值 ＝ 原始值 − 模型預測（該筆實際參數）＋ 模型預測（基準組合、保留該筆 "+xLabel+"）";
+  }
+  var missingParams=PARAMS.filter(function(p){return r[p.k]===null||r[p.k]===undefined;});
+  var alignSummary=
+    '<div class="align-grid">'+
+    '<div class="pdiff"><span class="pname">'+esc(yLabel)+' 原始值（實測）</span>'+
+      '<span class="pval mono">'+fmtCell(yk,al.raw)+'</span><small>實際量到的值，達標判定與點的顏色以此為準</small></div>'+
+    '<div class="pdiff"><span class="pname">'+esc(yLabel)+' 對齊後值（模型計算，非實測）</span>'+
+      '<span class="pval mono">'+fmtCell(yk,al.aligned)+'</span><small>其他參數換成基準組合後的位置</small></div>'+
+    '<div class="pdiff"><span class="pname">調整量（對齊後 − 原始）</span>'+
+      '<span class="pval mono">'+fmtSignedY(yk,al.adjustment)+
+      (al.factor!==null?' <small style="display:inline">（×'+al.factor.toFixed(3)+'）</small>':"")+
+      '</span><small>'+(cls.same?"與基準相同組合，調整量應約為 0":"模型估計其他參數造成的差")+"</small></div>"+
+    "</div>"+
+    '<div class="legend-note">'+esc(formula)+"。模型預測（實際參數）<b class='mono'>"+fmtCell(yk,al.predActual)+
+    "</b>；模型預測（基準＋保留 "+esc(xLabel)+"）<b class='mono'>"+fmtCell(yk,al.predBaseline)+"</b>。"+
+    (missingParams.length?"未記錄的 "+esc(missingParams.map(function(p){return p.label;}).join("、"))+
+      " 以中位數代入模型，對齊值僅供參考。":"")+
+    (opts.prevAlignment?
+      "<br><b>載入前</b>對齊後值 <b class='mono'>"+fmtCell(yk,opts.prevAlignment.aligned)+
+      "</b>、調整量 <b class='mono'>"+fmtSignedY(yk,opts.prevAlignment.adjustment)+
+      "</b>；基準已改為這筆 recipe，上方調整量以新基準重算（約歸零是預期結果）。":"")+
+    "</div>";
+  var cells=PARAMS.map(function(p){
+    var isX=p.k===xk;
+    var missing=r[p.k]===null||r[p.k]===undefined;
+    var d=missing?null:Number(r[p.k])-Number(baseline[p.k]);
+    var kind=missing?"missing":(!isX&&d!==0?"mismatch":"");
+    var note=missing
+      ?baselineLabel+" "+fmtCell(p.k,baseline[p.k])+"，未記錄，不能算同基準"
+      :baselineLabel+" "+fmtCell(p.k,baseline[p.k])+"，"+fmtDiff(d)+(isX?"（X 軸，不列入判定）":"");
+    return '<div class="pdiff '+kind+'"><span class="pname">'+esc(p.label)+
+      (isX?"（X 軸）":"")+' <span>'+esc(p.unit)+'</span></span>'+
+      '<span class="pval mono">'+(missing?"未記錄":fmtCell(p.k,r[p.k]))+'</span>'+
+      '<small>'+esc(note)+"</small></div>";
+  }).join("");
+  var actions='<div class="point-actions">'+
+    (opts.loadedNote?'<span class="badge pass">已載入預測區</span><span class="hint">'+esc(opts.loadedNote)+"</span>":"")+
+    '<button type="button" class="small primary" id="loadPointBtn">將此筆參數載入預測區</button>'+
+    '<span class="hint">點選只看明細、不會立即載入；按此按鈕後正向預測與對齊基準才改為這筆 recipe，未記錄的參數保留目前設定。</span></div>';
+  $("pointDetail").innerHTML=
+    "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+classBadge+" "+modeBadge+
+    alignSummary+
+    "全部參數與"+baselineLabel+"差異："+
+    '<div class="param-diff-grid">'+cells+"</div>"+
+    "Dep_Time <b class='mono'>"+fmtCell("dep",r.dep)+"</b> s、Thickness <b class='mono'>"+fmtCell("thickness",r.thickness)+
+    "</b> Å、U% <b class='mono'>"+fmtCell("u",r.u)+"</b>、RI <b class='mono'>"+fmtCell("ri",r.ri)+
+    "</b>、Stress <b class='mono'>"+fmtCell("stress",r.stress)+"</b>、D/R <b class='mono'>"+fmtCell("dr",r.dr)+"</b>"+
+    actions;
+  Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
+    el.classList.toggle("selected",el.getAttribute("data-id")===r.id);
+  });
+  var btn=$("loadPointBtn");
+  if(btn)btn.addEventListener("click",function(){
+    var prevAlignment=al;
+    var before=Object.assign({},state.forward);
+    var kept=[];
+    PARAMS.forEach(function(p){
+      if(r[p.k]===null||r[p.k]===undefined)kept.push(p.label+" 未記錄，保留 "+fmtCell(p.k,before[p.k]));
+      else state.forward[p.k]=Number(r[p.k]);
+    });
+    selectedPointId=r.id;
+    save();buildSliders();renderForward();renderChart({keepDetail:true});
+    showPointDetail(r,{
+      prevAlignment:prevAlignment,
+      loadedNote:"曲線與對齊基準已更新為這筆 recipe。"+(kept.length?kept.join("；")+"。":"")
+    });
+  });
+}
+function renderChart(opts){
+  opts=opts||{};
+  var xk=state.chartX,yk=state.chartY;
+  var alignedMode=state.chartPointMode==="aligned";
+  var fadeOthers=sameBaselineOn();
+  syncChartModeUI();
   var xParam=PARAMS.filter(function(p){return p.k===xk;})[0];
   var yLabel=YOPTS.filter(function(o){return o.k===yk;})[0].label;
   var logX=(xk==="sih4");
   function xPlot(v){return logX?Math.log10(Math.max(1,v)):v;}
   var pts=state.rows.filter(function(r){
     return r[xk]!==null&&r[xk]!==undefined&&r[yk]!==null&&r[yk]!==undefined;});
+  var baseline=Object.assign({},state.forward);
+  var classById={},alignById={},sameCount=0,missingTempCount=0;
+  pts.forEach(function(r){
+    var cls=baselineClass(r,xk,baseline);
+    classById[r.id]=cls;
+    alignById[r.id]=alignmentFor(r,xk,yk,baseline);
+    if(cls.same)sameCount++;
+    else if(cls.missingTemp)missingTempCount++;
+  });
+  function displayY(r){
+    var al=alignById[r.id];
+    if(alignedMode&&al.aligned!==null)return al.aligned;
+    return al.raw;
+  }
+  function otherY(r){
+    var al=alignById[r.id];
+    return alignedMode?al.raw:al.aligned;
+  }
+  var fadedCount=pts.length-sameCount;
+  var formulaText=(yk==="u")
+    ?"對齊後 U% ＝ 原始 U% × 模型預測（基準組合、保留該筆 "+xParam.label+"）÷ 模型預測（該筆實際參數）（log 尺度對齊，避免負 U%）"
+    :"對齊值 ＝ 原始值 − 模型預測（該筆實際參數）＋ 模型預測（基準組合、保留該筆 "+xParam.label+"）";
+  $("baselineInfo").innerHTML=
+    "<b>"+(alignedMode?"對齊基準":"曲線基準")+"（正向預測目前 recipe）：</b>"+
+    PARAMS.map(function(p){
+      return esc(p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
+    }).join(" · ")+
+    (alignedMode
+      ?"<br>"+esc(formulaText)+"。改下方預測區參數，基準與所有對齊點即跟著重算。"
+      :"<br>目前顯示原始實測值；切到「對齊基準點」可看模型把其他參數換成基準後的位置（"+esc(formulaText)+"）。")+
+    "<br>同基準判定只比 X 軸 <b>"+esc(xParam.label)+"</b> 以外的其他參數，必須完全相同。圖上 <b>"+
+    pts.length+" 筆</b>中，<b>同基準 "+sameCount+" 筆</b>"+
+    (fadeOthers
+      ?"以實色顯示；<b>淡化 "+fadedCount+" 筆</b>（此開關狀態只記在目前的"+(alignedMode?"對齊基準點":"原始點")+"模式）"
+      :"；切換目前關閉，全部以實色顯示（<b>其他組合 "+fadedCount+" 筆</b>"+(alignedMode?"已對齊到基準":"")+"）")+
+    "，其中未記錄 Temp <b>"+missingTempCount+" 筆</b>（未記錄 Temp 不能算同基準）。"+
+    (sameCount===0&&fadeOthers
+      ?"目前沒有同基準點可直接對照曲線；可關閉切換看全部點，或點淡化點看明細後載入預測區改基準。"
+      :(fadeOthers
+        ?"淡化點仍可懸停／點選看原始值、對齊後值、調整量與全部參數。"
+        :"懸停／點選任一點可看原始值、對齊後值、調整量與全部參數，選取點以虛線連回"+(alignedMode?"原始位置":"對齊位置")+"。"));
+  $("legendSameText").textContent=fadeOthers
+    ?"同基準（實色）"
+    :(alignedMode?"對齊基準點（全部實色）":"原始點（全部實色）");
+  $("legendFadedText").textContent=fadeOthers
+    ?"其他組合（淡化，仍可點選）"
+    :"開啟切換後其他組合淡化";
+  $("legendNote").textContent=alignedMode
+    ?"對齊基準點是模型計算、不是實測值：把每筆其他參數的影響用模型扣掉、換成基準組合後的位置。對齊後仍剩下的上下散布（殘差）是量測雜訊與模型誤差，不要期待全部貼在曲線上。N2 全部 4000、Temp 有記錄的全部 250 °C、沒有變異，模型估不出它們的效應、無法對齊（Temp 未記錄的筆以中位數代入）。資料稀疏處（例如 SiH4 很低或參數組合少見）模型誤差較大，對齊值更不可靠。點的顏色依原始實測三目標判定；懸停／點選看原始值、對齊後值與調整量，選取點以虛線連回原始位置。"
+    :"原始點為實測值，未固定其他參數；同一 X 的上下散布可能來自其他參數。切到「對齊基準點」可看模型把其他參數換成基準後的位置——對齊是模型計算非實測，對齊後殘差散布為量測雜訊與模型誤差，N2／Temp 無變異無法對齊，資料稀疏處誤差較大。開啟上方切換時，只有 X 軸以外其他參數與曲線基準完全相同的點以實色顯示，其餘點淡化（兩模式各自記住此開關）。";
   var ob=model.observed[xk];
   var xLo,xHi;
   if(ob.min===ob.max){
@@ -756,9 +1056,14 @@ function renderChart(){
     var yv= yk==="thickness" ? (pr.dr!==null?pr.dr*state.depInput:null) : pr[yk];
     if(yv!==null&&isFinite(yv)) curve.push({x:xv,y:yv,extra:xv<ob.min||xv>ob.max});
   }
-  /* Y 範圍 */
-  var yVals=pts.map(function(r){return yPlotVal(yk,r[yk]);})
+  /* Y 範圍：依目前模式的顯示值；選取點的原始與對齊位置都納入，虛線才完整可見 */
+  var yVals=pts.map(function(r){return yPlotVal(yk,displayY(r));})
     .concat(curve.map(function(c){return yPlotVal(yk,c.y);}));
+  if(selectedPointId&&alignById[selectedPointId]){
+    var selAl=alignById[selectedPointId];
+    if(selAl.raw!==null)yVals.push(yPlotVal(yk,selAl.raw));
+    if(selAl.aligned!==null)yVals.push(yPlotVal(yk,selAl.aligned));
+  }
   var t=targets(),band=null;
   if(yk==="stress") band=[yPlotVal(yk,t.stressLo),yPlotVal(yk,t.stressHi)];
   if(yk==="ri") band=[t.riLo,t.riHi];
@@ -839,36 +1144,105 @@ function renderChart(){
     s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>';
     s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="11.5" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
   }
-  /* 實測點（同 X 值微錯開避免完全重疊） */
+  /* 點（同 X 值微錯開避免完全重疊）；淡化點先畫，同基準實色點在上層。
+     對齊模式畫對齊後值，原始模式畫原始值；顏色一律依原始實測三目標判定。 */
   var groups={};
   pts.forEach(function(r){var k=String(r[xk]);groups[k]=(groups[k]||0)+1;});
-  var seenCount={};
-  var colorOf={pass:"var(--pass)",near:"var(--near)",fail:"var(--fail)",ins:"var(--ins)"};
+  var seenCount={},jitterById={};
   pts.forEach(function(r){
     var k=String(r[xk]),idx=seenCount[k]=(seenCount[k]||0)+1,n=groups[k];
-    var jx=n>1?Math.max(-8,Math.min(8,(idx-(n+1)/2)*3)):0;
-    var st=statusOf(r);
-    s+='<circle class="pt" data-id="'+r.id+'" cx="'+(X(r[xk])+jx).toFixed(1)+'" cy="'+Y(r[yk]).toFixed(1)+
-       '" r="6" fill="'+colorOf[st]+'" fill-opacity="0.88" stroke="var(--panel)" stroke-width="1.6" style="cursor:pointer">'+
-       '<title>'+esc(r.date+" "+(r.code||"")+" "+xParam.label+"="+r[xk]+"，"+yLabel+"="+fmtCell(yk,r[yk])+"（"+STATUS_LABEL[st]+"）")+'</title></circle>';
+    jitterById[r.id]=n>1?Math.max(-8,Math.min(8,(idx-(n+1)/2)*3)):0;
   });
+  var colorOf={pass:"var(--pass)",near:"var(--near)",fail:"var(--fail)",ins:"var(--ins)"};
+  var drawPts=pts.slice().sort(function(a,b){
+    return (classById[a.id].same?1:0)-(classById[b.id].same?1:0);
+  });
+  drawPts.forEach(function(r){
+    var cls=classById[r.id];
+    var al=alignById[r.id];
+    var faded=fadeOthers&&!cls.same;
+    var st=statusOf(r);
+    var cx=X(r[xk])+jitterById[r.id];
+    var cy=Y(displayY(r));
+    var oy=(otherY(r)===null)?cy:Y(otherY(r));
+    var ghostLabel=(alignedMode?"原始位置 ":"對齊位置 ")+fmtCell(yk,otherY(r));
+    var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+"；"+
+      (cls.same?"與基準相同組合":"與基準不同組合"+(cls.missingTemp?"，Temp 未記錄":""))+"；圖上顯示"+
+      (alignedMode?"對齊基準點":"原始點")+"）\n"+
+      yLabel+" 原始值="+fmtCell(yk,al.raw)+"、對齊後值="+fmtCell(yk,al.aligned)+
+      "、調整量="+fmtSignedY(yk,al.adjustment)+
+      (al.factor!==null?"（×"+al.factor.toFixed(3)+"）":"")+"\n"+
+      paramDiffLines(r,xk,baseline).join("\n")+
+      "\n點選只看明細，不立即載入預測區";
+    s+='<circle class="pt'+(faded?" faded":" same")+(r.id===selectedPointId?" selected":"")+
+       '" data-id="'+r.id+
+       '" data-same="'+(cls.same?"1":"0")+'" data-cx="'+cx.toFixed(1)+'" data-cy="'+cy.toFixed(1)+
+       '" data-oy="'+oy.toFixed(1)+'" data-ghost="'+esc(ghostLabel)+
+       '" tabindex="0" role="button" aria-label="'+
+       esc(r.date+" "+(r.code||"")+" "+(alignedMode?"對齊基準點":"原始點")+"，原始值 "+fmtCell(yk,al.raw)+
+           "，對齊後值 "+fmtCell(yk,al.aligned)+"，調整量 "+fmtSignedY(yk,al.adjustment)+"，"+
+           (cls.same?"與基準相同組合":"與基準不同組合"))+
+       '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
+       '" r="'+(faded?"5.5":"6.5")+'" fill="'+colorOf[st]+
+       '" fill-opacity="'+(faded?"0.16":"0.92")+'" stroke="'+(faded?"var(--muted)":"var(--panel)")+
+       '" stroke-opacity="'+(faded?"0.45":"1")+'" stroke-width="'+(faded?"1.2":"1.8")+'">'+
+       '<title>'+esc(title)+'</title></circle>';
+  });
+  /* 選取點虛線連回另一位置（對齊模式連回原始位置，原始模式連到對齊位置） */
+  var selRow=selectedPointId?pts.filter(function(r){return r.id===selectedPointId;})[0]:null;
+  s+='<g id="selectedLink">';
+  if(selRow&&otherY(selRow)!==null){
+    s+=selectedLinkSvg(
+      X(selRow[xk])+jitterById[selRow.id],Y(displayY(selRow)),Y(otherY(selRow)),
+      (alignedMode?"原始位置 ":"對齊位置 ")+fmtCell(yk,otherY(selRow)),W);
+  }
+  s+='</g>';
   s+='</svg>';
   $("chartBox").innerHTML=s;
-  $("chartNote").textContent=pts.length+" 個實測點"+
+  $("chartNote").textContent=pts.length+" 個"+(alignedMode?"對齊基準點（模型計算）":"原始實測點")+
     (ob.min===ob.max?"；"+xParam.label+" 在數據中沒有變化（全是 "+ob.min+"），曲線僅供參考":"；實測 "+xParam.label+" 範圍 "+ob.min+"～"+ob.max)+
-    (yk==="thickness"?"；曲線厚度以 Dep_Time "+state.depInput+" 秒計":"");
+    (yk==="thickness"?"；曲線與對齊厚度以 Dep_Time "+state.depInput+" 秒計":"");
   Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
-    el.addEventListener("click",function(){
+    function show(restoreFocus){
       var r=state.rows.filter(function(x){return x.id===el.getAttribute("data-id");})[0];
       if(!r)return;
-      var st=statusOf(r);
-      $("pointDetail").innerHTML="<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span><br>"+
-        PARAMS.map(function(p){return p.label+" <b class='mono'>"+fmtCell(p.k,r[p.k])+"</b>";}).join("、")+
-        "<br>Dep_Time <b class='mono'>"+fmtCell("dep",r.dep)+"</b> s、Thickness <b class='mono'>"+fmtCell("thickness",r.thickness)+
-        "</b> Å、U% <b class='mono'>"+fmtCell("u",r.u)+"</b>、RI <b class='mono'>"+fmtCell("ri",r.ri)+
-        "</b>、Stress <b class='mono'>"+fmtCell("stress",r.stress)+"</b>、D/R <b class='mono'>"+fmtCell("dr",r.dr)+"</b>";
+      selectedPointId=r.id;
+      var oy=parseFloat(el.getAttribute("data-oy"));
+      if(oy<mT-1||oy>mT+ih+1){
+        /* 另一位置在目前 Y 範圍外：重畫並擴大範圍，讓虛線完整連回 */
+        renderChart();
+        if(restoreFocus){
+          var next=$("chartBox").querySelector('.pt[data-id="'+r.id+'"]');
+          if(next)next.focus({preventScroll:true});
+        }
+        return;
+      }
+      showPointDetail(r);
+      var link=$("selectedLink");
+      if(link){
+        link.innerHTML=selectedLinkSvg(
+          parseFloat(el.getAttribute("data-cx")),parseFloat(el.getAttribute("data-cy")),oy,
+          el.getAttribute("data-ghost"),W);
+      }
+    }
+    el.addEventListener("mouseenter",function(){show(false);});
+    el.addEventListener("focus",function(){show(true);});
+    el.addEventListener("click",function(){show(false);});
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();show(true);}
     });
   });
+  /* 基準／模型／軸改變時，選取點明細跟著重算；選取點已不在圖上則清除 */
+  if(selectedPointId){
+    if(selRow){
+      if(!opts.keepDetail)showPointDetail(selRow);
+    }else{
+      selectedPointId=null;
+      if(!opts.keepDetail){
+        $("pointDetail").textContent="懸停或點圖上的點（淡化點也可以），這裡會列出該筆原始值、對齊後值、調整量與全部參數；點選只看明細，不會立即載入預測區。";
+      }
+    }
+  }
 }
 
 /* ================= 正向預測 + Dep_Time ================= */
@@ -1263,6 +1637,25 @@ function init(){
   $("chartX").value=state.chartX;$("chartY").value=state.chartY;
   $("chartX").addEventListener("change",function(){state.chartX=this.value;save();renderChart();});
   $("chartY").addEventListener("change",function(){state.chartY=this.value;save();renderChart();});
+  syncChartModeUI();
+  $("modeRaw").addEventListener("click",function(){
+    if(state.chartPointMode==="raw")return;
+    state.chartPointMode="raw";
+    state.sameBaselineOnly=sameBaselineOn();
+    save();renderChart();
+  });
+  $("modeAligned").addEventListener("click",function(){
+    if(state.chartPointMode==="aligned")return;
+    state.chartPointMode="aligned";
+    state.sameBaselineOnly=sameBaselineOn();
+    save();renderChart();
+  });
+  $("sameBaselineToggle").addEventListener("change",function(){
+    /* 兩模式各自記住開關狀態 */
+    state.sameBaselineByMode[state.chartPointMode]=this.checked;
+    state.sameBaselineOnly=this.checked;
+    save();renderChart();
+  });
   $("smoothRange").addEventListener("input",function(){
     state.settings.smoothing=Number(this.value);
     $("smoothVal").textContent=Number(this.value).toFixed(2);
