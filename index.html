@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PCD Recipe 靜態版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e9eef2; --panel:#ffffff; --panel2:#f2f6f8; --ink:#14202a; --muted:#5b6d7a;
+  --line:#cfdbe3; --accent:#0e7490; --accent2:#b45309; --accent-soft:#e0f2f7;
+  --pass:#15803d; --pass-bg:#dcfce7; --near:#b45309; --near-bg:#fef3c7;
+  --fail:#dc2626; --fail-bg:#fee2e2; --ins:#64748b; --ins-bg:#e2e8f0;
+  --band:rgba(21,128,61,.13); --extra:rgba(180,83,9,.10);
+  --shadow:0 1px 3px rgba(20,40,55,.10),0 8px 24px rgba(20,40,55,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c131a; --panel:#14202b; --panel2:#1a2937; --ink:#e6eef4; --muted:#94a9ba;
+    --line:#2a3d4d; --accent:#38bdf8; --accent2:#fbbf24; --accent-soft:#12303f;
+    --pass:#4ade80; --pass-bg:#123524; --near:#fbbf24; --near-bg:#3a2c08;
+    --fail:#f87171; --fail-bg:#3d1414; --ins:#94a3b8; --ins-bg:#243242;
+    --band:rgba(74,222,128,.14); --extra:rgba(251,191,36,.10);
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]):not([type=radio]){min-height:38px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:7px 14px;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#06202e}}
+button.danger{color:var(--fail)}
+button.small{min-height:36px;padding:4px 10px;font-size:.85rem}
+select,input[type=text],input[type=number],textarea{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:36px;margin:0}
+label{font-size:.86rem;color:var(--muted);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1 1 100px;border-radius:11px;font-size:1rem;padding:10px}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{color:#06202e}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:1.18rem}
+.card h3{margin:14px 0 6px;font-size:1rem}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 10px;line-height:1.55}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.kpi .n{font-size:1.9rem;font-weight:900;line-height:1.1}
+.kpi .t{font-size:.82rem;color:var(--muted);font-weight:700}
+.kpi.pass .n{color:var(--pass)} .kpi.near .n{color:var(--near)} .kpi.ins .n{color:var(--ins)}
+.targetline{margin:12px 0 0;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.95rem;line-height:1.6}
+.warn{border:1px solid var(--near);background:var(--near-bg);border-radius:12px;padding:10px 14px;font-size:.9rem;line-height:1.65;margin:12px 0 0}
+.warn b{color:var(--near)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.controls .fld{display:flex;flex-direction:column;gap:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:6px 0 2px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--panel)}
+#chartBox svg{width:100%;height:auto;display:block}
+.point-detail{font-size:.9rem;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.6;min-height:42px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>.card{margin:0}
+.section-grid{margin:14px 0}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+.slider-row{padding:6px 0;border-bottom:1px dashed var(--line)}
+.slider-row .lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slider-row .lab b{font-size:.95rem}
+.slider-row .unit{color:var(--muted);font-size:.8rem;font-weight:400}
+.slider-row input[type=number]{width:96px;text-align:right;padding:4px 8px;min-height:36px}
+.pred-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.pred{border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--panel2)}
+.pred.ok{border-color:var(--pass);background:var(--pass-bg)}
+.pred.bad{border-color:var(--fail);background:var(--fail-bg)}
+.pred .name{font-size:.82rem;font-weight:700;color:var(--muted);display:flex;justify-content:space-between}
+.pred .val{font-size:1.35rem;font-weight:900;margin:2px 0}
+.pred .tgt{font-size:.82rem;color:var(--muted);line-height:1.5}
+.mark{font-weight:900}
+.mark.ok{color:var(--pass)} .mark.bad{color:var(--fail)}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.badge.pass{background:var(--pass-bg);color:var(--pass)}
+.badge.near{background:var(--near-bg);color:var(--near)}
+.badge.fail{background:var(--fail-bg);color:var(--fail)}
+.badge.ins{background:var(--ins-bg);color:var(--ins)}
+.badge.anom{background:var(--fail-bg);color:var(--fail);margin:1px 2px 1px 0}
+.badge.info{background:var(--accent-soft);color:var(--accent)}
+.big-sec{font-size:2.6rem;font-weight:900;line-height:1.1;color:var(--accent)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)} .kv .v{font-weight:700;text-align:right}
+.inline-num{width:110px;text-align:right}
+.rev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.rev{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:var(--panel2)}
+.rev.top{border-color:var(--pass)}
+.rev .rank{font-weight:900;color:var(--accent)}
+.rev .params{font-size:.92rem;line-height:1.7;margin:6px 0}
+.rev .outs{font-size:.92rem;line-height:1.75}
+.rev .meta{font-size:.83rem;color:var(--muted);line-height:1.6;margin-top:6px}
+table.db{width:100%;border-collapse:collapse;font-size:.8rem}
+table.db th,table.db td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:right;white-space:nowrap;vertical-align:top}
+table.db th{background:var(--panel2);position:sticky;top:0;cursor:pointer;user-select:none;font-size:.76rem}
+table.db td.l,table.db th.l{text-align:left}
+table.db tr.anom-row td{background:color-mix(in srgb,var(--fail-bg) 45%,transparent)}
+.db-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+textarea{width:100%;min-height:110px;font-family:"IBM Plex Mono",monospace;font-size:.82rem}
+.modal-back{position:fixed;inset:0;background:rgba(8,18,26,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);width:min(680px,100%);max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:700px){.modal-back{align-items:center}.modal{border-radius:18px}}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.form-grid .fld{display:flex;flex-direction:column;gap:4px}
+.form-grid input{width:100%}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.modal-actions button{flex:1}
+.set-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.set-grid .fld{display:flex;flex-direction:column;gap:4px}
+.set-grid input{width:100%}
+.param-set{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:10px 0;background:var(--panel2)}
+.param-set h4{margin:0 0 8px;font-size:.98rem}
+.param-set .row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.param-set .fld{display:flex;flex-direction:column;gap:3px}
+.param-set input{width:100%}
+.msg{font-size:.9rem;margin-top:8px;line-height:1.6}
+.msg.err{color:var(--fail)} .msg.ok{color:var(--pass)}
+footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;line-height:1.7}
+.hidden{display:none!important}
+@media(max-width:820px){
+  .grid2{grid-template-columns:1fr}
+  .rev-grid{grid-template-columns:1fr}
+  .sliders{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .set-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .param-set .row{grid-template-columns:1fr 1fr}
+  .db-scroll{overflow:visible;border:none}
+  table.db,table.db tbody,table.db tr,table.db td{display:block;width:100%}
+  table.db thead{display:none}
+  table.db tr{border:1px solid var(--line);border-radius:13px;margin:0 0 10px;padding:9px 12px;background:var(--panel)}
+  table.db td{border:none;padding:3px 0;text-align:right;display:flex;justify-content:space-between;gap:14px;white-space:normal}
+  table.db td::before{content:attr(data-label);color:var(--muted);font-weight:700;text-align:left}
+  table.db td.ops{justify-content:flex-end;gap:8px;padding-top:8px}
+  table.db td.ops::before{content:""}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="tabs" role="tablist">
+      <button id="tab-main" role="tab" aria-selected="true">分析與預測</button>
+      <button id="tab-db" role="tab" aria-selected="false">資料庫</button>
+      <button id="tab-set" role="tab" aria-selected="false">設定</button>
+    </div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <main id="page-main">
+    <div class="kpis">
+      <div class="kpi pass"><div class="n" id="kpiPass">–</div><div class="t">三目標同時達標</div></div>
+      <div class="kpi near"><div class="n" id="kpiNear">–</div><div class="t">接近達標</div></div>
+      <div class="kpi ins"><div class="n" id="kpiIns">–</div><div class="t">資料不足</div></div>
+      <div class="kpi"><div class="n" id="kpiTotal">–</div><div class="t">實驗總筆數</div></div>
+    </div>
+    <div class="targetline" id="targetLine"></div>
+    <div class="warn" id="dataWarn"></div>
+
+    <section class="card">
+      <h2>趨勢折線圖</h2>
+      <p class="sub">實測點依三目標判定上色；曲線是核嶺迴歸平滑擬合（其他參數固定在下方正向預測的目前設定）。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。點任一實測點看該筆明細。</p>
+      <div class="controls">
+        <div class="fld"><label for="chartX">X 軸參數</label><select id="chartX"></select></div>
+        <div class="fld"><label for="chartY">Y 軸結果</label><select id="chartY"></select></div>
+        <div class="fld"><label for="smoothRange">平滑程度 <span class="mono" id="smoothVal"></span></label>
+          <input type="range" id="smoothRange" min="0.5" max="2" step="0.05" style="width:170px"></div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--pass)"></span>達標</span>
+        <span><span class="dot" style="background:var(--near)"></span>接近</span>
+        <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
+        <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
+        <span id="chartNote"></span>
+      </div>
+      <div id="chartBox"></div>
+      <div class="point-detail" id="pointDetail">點圖上的實測點，這裡會顯示該筆的參數與結果。</div>
+    </section>
+
+    <div class="grid2 section-grid">
+      <section class="card">
+        <h2>正向預測</h2>
+        <p class="sub">拉滑桿或直接打數字，即時預測三個目標與 D/R。✓／✗ 是逐項對目標的判定。</p>
+        <div class="sliders" id="sliders"></div>
+        <div id="forwardMeta" style="margin-top:10px"></div>
+        <div class="pred-grid" id="predGrid"></div>
+      </section>
+
+      <section class="card">
+        <h2>Dep_Time 預測</h2>
+        <p class="sub">依左邊參數預測的 D/R，反算長到目標厚度要設幾秒。</p>
+        <div class="kv"><span class="k">厚度目標 (Å)</span><span class="v"><input class="inline-num" type="number" id="thickTarget" step="10" min="100"></span></div>
+        <div class="kv"><span class="k">預測 D/R (Å/s)</span><span class="v mono" id="depDR">–</span></div>
+        <div style="text-align:center;padding:14px 0 4px">
+          <div style="color:var(--muted);font-size:.88rem;font-weight:700">建議 Dep_Time</div>
+          <div class="big-sec"><span id="depSec">–</span><span style="font-size:1.1rem"> 秒</span></div>
+          <div class="sub" id="depRange" style="margin:4px 0 0"></div>
+        </div>
+        <div class="kv"><span class="k">設整數秒</span><span class="v mono" id="depInt">–</span></div>
+        <div class="kv"><span class="k">整數秒預測厚度</span><span class="v mono" id="depIntThick">–</span></div>
+        <h3>反推：我打算設幾秒？</h3>
+        <div class="kv"><span class="k">打算設 (秒)</span><span class="v"><input class="inline-num" type="number" id="depInput" step="1" min="1"></span></div>
+        <div class="kv"><span class="k">預測厚度</span><span class="v mono" id="depInputThick">–</span></div>
+        <div class="kv"><span class="k">與目標差</span><span class="v mono" id="depInputDiff">–</span></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>反向搜尋</h2>
+      <p class="sub">填你想要的結果（可只填一個，留空的用目標中心值），在設定頁的搜尋範圍內網格搜尋，列最接近的前 8 組。逐項 ✓／✗ 是對三目標的判定，Dep_Time 是長到厚度目標的秒數。</p>
+      <div class="controls">
+        <div class="fld"><label for="wantStress">想要的 Stress (dyne/cm²)</label><input type="text" id="wantStress" placeholder="例 -1.5E9" style="width:150px"></div>
+        <div class="fld"><label for="wantU">想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
+        <div class="fld"><label for="wantRI">想要的 RI</label><input type="number" id="wantRI" step="0.001" placeholder="例 1.925" style="width:110px"></div>
+        <button class="primary" id="revRun">搜尋</button>
+      </div>
+      <div class="msg" id="revMsg"></div>
+      <div class="rev-grid" id="revGrid"></div>
+    </section>
+  </main>
+
+  <!-- ============ DATABASE ============ -->
+  <main id="page-db" class="hidden">
+    <section class="card">
+      <h2>資料庫</h2>
+      <p class="sub">核對轉錄數據、加入新 data 都在這裡。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄，LF RF Power 全部為 0 故未列。</p>
+      <div class="controls">
+        <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／CODE／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
+        <div class="fld"><label for="dbFilter">篩選</label>
+          <select id="dbFilter">
+            <option value="all">全部</option><option value="pass">達標</option><option value="near">接近</option>
+            <option value="fail">未達標</option><option value="ins">資料不足</option><option value="anom">只看異常</option>
+          </select></div>
+        <div class="fld"><label for="dbSort">排序</label><select id="dbSort"></select></div>
+        <button class="primary" id="dbAdd">＋ 新增一筆</button>
+      </div>
+      <div class="msg" id="dbCount"></div>
+      <div class="db-scroll" style="margin-top:10px"><table class="db" id="dbTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>匯入／匯出</h2>
+      <p class="sub">把 Excel 選取範圍或 CSV 直接貼上來匯入。欄位順序：Date, CODE, SiH4, NH3, N2, Pressure, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R（有標題列也可以，會自動對欄名；空白表示無該值）。</p>
+      <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,300,16,250,138,2105,1.8,1.924,-1.2E9,15.25"></textarea>
+      <div class="controls">
+        <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="append" checked> 附加到現有資料</label>
+        <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="replace"> 取代全部資料</label>
+        <button class="primary" id="importBtn">匯入</button>
+        <button id="exportBtn">匯出 CSV</button>
+        <button class="danger" id="restoreBtn">還原原始 53 筆</button>
+      </div>
+      <div class="msg" id="importMsg"></div>
+    </section>
+  </main>
+
+  <!-- ============ SETTINGS ============ -->
+  <main id="page-set" class="hidden">
+    <section class="card">
+      <h2>目標值</h2>
+      <p class="sub">三個目標同時符合才算達標。改完自動儲存，判定、色帶、預測、搜尋全部跟著改。</p>
+      <div class="set-grid">
+        <div class="fld"><label>Stress 下限（較負，dyne/cm²）</label><input type="text" id="setStressLo"></div>
+        <div class="fld"><label>Stress 上限（較不負）</label><input type="text" id="setStressHi"></div>
+        <div class="fld"><label>U% 上限（&lt;）</label><input type="number" id="setUMax" step="0.1"></div>
+        <div class="fld"><label>RI 下限</label><input type="number" id="setRILo" step="0.001"></div>
+        <div class="fld"><label>RI 上限</label><input type="number" id="setRIHi" step="0.001"></div>
+        <div class="fld"><label>厚度目標 (Å)</label><input type="number" id="setThick" step="10"></div>
+        <div class="fld"><label>平滑程度（0.5 較貼數據～2 較平滑）</label><input type="number" id="setSmooth" step="0.05" min="0.5" max="2"></div>
+      </div>
+      <div class="msg" id="setMsg"></div>
+    </section>
+    <section class="card">
+      <h2>參數範圍</h2>
+      <p class="sub">滑桿範圍是正向預測能拉的範圍；搜尋範圍是反向搜尋網格掃的範圍（搜尋最小＝最大表示固定該參數）。範圍拉太寬搜尋會自動放粗步距並在結果註明。</p>
+      <div id="paramSettings"></div>
+      <div class="controls"><button class="danger" id="resetSettings">還原預設設定</button></div>
+    </section>
+  </main>
+
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。</footer>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle" style="margin:0 0 12px">編輯</h2>
+    <div class="form-grid" id="modalForm"></div>
+    <div class="msg err" id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="primary" id="modalSave">儲存</button>
+      <button id="modalCancel">取消</button>
+      <button class="danger" id="modalDelete">刪除這筆</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 原始 53 筆 ================= */
+var ORIGINAL_CSV = [
+"2026/11/20,,300,600,4000,1000,250,16,,100,1527.84,0.4693,2.0773,,15.28",
+"2026/11/20,,300,600,4000,1000,250,18,,100,1466.14,1.1593,2.0794,,14.66",
+"2026/11/20,,300,600,4000,1000,250,20,,100,1491.85,1.8873,2.0908,,14.92",
+"2026/11/20,,300,600,4000,1000,500,16,,,,,,,,",
+"2026/11/20,,300,600,4000,1000,750,16,,,,,,,,",
+"2026/11/20,,300,600,4000,1250,250,16,,100,1890.99,0.4457,2.0458,,18.91",
+"2026/11/20,,300,600,4000,1500,250,16,,100,2300.03,0.6082,2.0367,,23.00",
+"2026/11/20,,10,600,4000,1000,250,16,,100,604.144,58.5023,1.8472,,6.04",
+"2026/11/20,,15,600,4000,1000,250,16,,100,663.033,2.0918,1.8437,,6.63",
+"2026/11/30,A,300,600,4000,1000,250,16,,137,2245.72,1.5299,2.0312,,16.34",
+"2026/11/30,B,300,600,4000,1000,250,18,,143,2301.44,3.3121,2.0455,,16.07",
+"2026/11/30,C,300,600,4000,1000,250,20,,141,2166.79,2.5835,2.044,,15.40",
+"2026/11/30,D,300,600,4000,1000,300,16,,100,1823.76,4.335,2.0559,,18.24",
+"2026/11/30,E,300,600,4000,1000,400,16,,100,2103.59,6.1975,2.0331,,21.04",
+"2026/11/30,F,300,600,4000,1250,250,16,,111,2231.63,1.5113,2.0397,,20.10",
+"2026/11/30,G,300,600,4000,1500,250,16,,91,2155.89,1.0851,2.0299,,23.61",
+"2026/11/30,H,10,600,4000,1000,250,16,,348,1764.23,17.4115,1.8584,,5.07",
+"2026/11/30,I,15,300,4000,1000,250,16,,317,1934.98,2.6698,1.8517,,6.11",
+"2026/11/30,J,300,300,4000,1000,250,16,,100,2056.71,0.7665,2.2004,,20.57",
+"2026/12/1,A,300,600,4000,1000,250,16,250,128,2066.18,1.0151,2.019,-9.90E+08,16.08",
+"2026/12/1,B,300,600,4000,1000,250,18,250,131,1954.61,1.9138,2.0332,-7.72E+08,14.92",
+"2026/12/1,C,300,600,4000,1000,250,20,250,136,2083.88,2.4428,2.0343,-3.33E+08,15.32",
+"2026/12/1,D,300,600,4000,1000,300,16,250,115,2065.37,2.9218,2.0273,-1.31E+09,17.96",
+"2026/12/1,E,300,600,4000,1000,400,16,250,100,2139.96,6.6074,2.0306,-2.05E+09,21.40",
+"2026/12/1,F,300,600,4000,1250,250,16,250,104,2010.75,0.8805,2.0312,-6.71E+07,19.33",
+"2026/12/1,G,300,600,4000,1500,250,16,250,89,2108.11,1.1705,2.0238,5.16E+08,23.69",
+"2026/12/1,H,10,600,4000,1000,250,16,250,348,1764.23,17.4115,1.8584,,5.07",
+"2026/12/1,I,15,600,4000,1000,250,16,250,344,2138.16,2.5986,1.8303,-4.78E+09,6.22",
+"2026/12/1,J,300,300,4000,1000,250,16,250,102,2278.26,2.5567,2.2202,-5.53E+08,22.34",
+"2026/12/8,K,300,600,4000,1000,250,14,250,124,2431.88,0.5824,2.0394,,19.61",
+"2026/12/8,L,300,600,4000,1000,250,15,250,127,2278.39,1.1114,2.0357,,17.94",
+"2026/12/8,M,200,600,4000,1000,300,16,250,145,2075.39,1.9234,1.9234,,14.31",
+"2026/12/8,N,250,600,4000,1000,300,16,250,129,2170.96,3.3175,1.9747,,16.83",
+"2026/12/8,O,50,600,4000,1000,250,16,250,280,2706.02,2.7731,1.8286,,9.66",
+"2026/12/8,K,300,600,4000,1000,250,14,250,108,2207.25,0.8936,2.0254,-1.34E+09,20.44",
+"2026/12/8,L,300,600,4000,1000,250,15,250,118,2137.97,0.9766,2.027,-1.20E+09,18.12",
+"2026/12/8,M,200,600,4000,1000,300,16,250,146,2230.12,2.7559,1.9123,-1.08E+09,15.27",
+"2026/12/8,N,250,600,4000,1000,300,16,250,125,2138.93,3.406,1.9676,-1.35E+09,17.11",
+"2026/12/8,O,50,600,4000,1000,250,16,250,218,2558.7,92.2414,1.8476,-6.04E+09,11.74",
+"2026/12/11,A,300,600,4000,1000,250,16,250,128,2000.16,0.488,2.0223,,15.63",
+"2026/12/11,P,250,600,4000,1000,250,14,250,109,1879.31,1.1982,1.9813,,17.24",
+"2026/12/11,Q,200,600,4000,1000,250,14,250,122,1879.18,1.3461,1.9307,,15.40",
+"2026/12/11,R,250,600,4000,1000,250,15,250,123,1800.77,1.513,1.9931,,14.64",
+"2026/12/11,S,200,600,4000,1000,250,15,250,137,1919.20,0.5433,1.929,,14.01",
+"2026/12/11,T,220,600,4000,1000,300,16,250,131,2088.25,3.385,1.936,,15.94",
+"2026/12/11,U,240,600,4000,1000,300,16,250,125,2007.12,2.8358,1.9622,,16.06",
+"2026/12/11,A,300,600,4000,1000,250,16,250,128,2120.86,1.2873,2.0238,-9.09E+08,16.57",
+"2026/12/11,P,250,600,4000,1000,250,14,250,122,1978.71,1.0424,1.9668,-8.49E+08,16.22",
+"2026/12/11,Q,200,600,4000,1000,250,14,250,137,2190.72,1.2391,1.907,-5.59E+08,15.99",
+"2026/12/11,R,250,600,4000,1000,250,15,250,144,2351.29,0.5023,1.9731,-8.82E+08,16.33",
+"2026/12/11,S,200,600,4000,1000,250,15,250,150,2184.86,0.5021,1.9115,-6.64E+08,14.57",
+"2026/12/11,T,220,600,4000,1000,300,16,250,132,2148,9.0534,1.9374,-1.16E+09,16.27",
+"2026/12/11,U,240,600,4000,1000,300,16,250,131,2172.54,5.8464,1.9576,-1.24E+09,16.58"
+].join("\n");
+
+var FIELDS = [
+  {k:"date",label:"Date",type:"text"},
+  {k:"code",label:"CODE",type:"text"},
+  {k:"sih4",label:"SiH4",type:"num"},
+  {k:"nh3",label:"NH3",type:"num"},
+  {k:"n2",label:"N2",type:"num"},
+  {k:"pressure",label:"Pressure (mT)",type:"num"},
+  {k:"hf",label:"HF RF Power (W)",type:"num"},
+  {k:"es",label:"ES (mm)",type:"num"},
+  {k:"temp",label:"Platen Temp (°C)",type:"num"},
+  {k:"dep",label:"Dep_Time (s)",type:"num"},
+  {k:"thickness",label:"Thickness (Å)",type:"num"},
+  {k:"u",label:"U%",type:"num"},
+  {k:"ri",label:"RI",type:"num"},
+  {k:"stress",label:"Stress (dyne/cm²)",type:"num"},
+  {k:"dr",label:"D/R (Å/s)",type:"num"}
+];
+var PARAMS = [
+  {k:"sih4",label:"SiH4",unit:"sccm",step:5,searchStep:10,def:200,slider:[10,350],search:[150,260]},
+  {k:"nh3",label:"NH3",unit:"sccm",step:10,searchStep:50,def:600,slider:[200,800],search:[500,600]},
+  {k:"n2",label:"N2",unit:"sccm",step:100,searchStep:500,def:4000,slider:[2000,5000],search:[4000,4000]},
+  {k:"pressure",label:"Pressure",unit:"mT",step:25,searchStep:50,def:1000,slider:[700,1600],search:[900,1100]},
+  {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:300,slider:[150,450],search:[225,325]},
+  {k:"es",label:"ES",unit:"mm",step:0.5,searchStep:0.5,def:16,slider:[12,22],search:[14,17]},
+  {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[150,350],search:[250,250]}
+];
+var YOPTS = [
+  {k:"stress",label:"Stress (dyne/cm²)"},
+  {k:"ri",label:"RI"},
+  {k:"u",label:"U%"},
+  {k:"dr",label:"D/R (Å/s)"},
+  {k:"thickness",label:"Thickness (Å)"}
+];
+function defaultSettings(){
+  var ranges={};
+  PARAMS.forEach(function(p){ranges[p.k]={sMin:p.slider[0],sMax:p.slider[1],qMin:p.search[0],qMax:p.search[1]};});
+  return {stressLo:-5.5e9,stressHi:-9.0e8,uMax:4.5,riLo:1.915,riHi:1.935,thickness:2100,smoothing:1,ranges:ranges};
+}
+var LS_KEY="pcd-recipe-static-v1";
+var uidSeq=1;
+function newId(){return "r"+Date.now().toString(36)+(uidSeq++);}
+function parseNum(s){
+  if(s===null||s===undefined) return null;
+  s=String(s).trim().replace(/,/g,"").replace(/%$/,"");
+  if(s===""||s==="-"||s.toUpperCase()==="NA"||s.toUpperCase()==="N/A") return null;
+  var v=Number(s); return isFinite(v)?v:null;
+}
+function rowFromCells(cells){
+  var r={id:newId()};
+  FIELDS.forEach(function(f,i){
+    var v=cells[i]===undefined?"":String(cells[i]).trim();
+    r[f.k]= f.type==="text" ? v : parseNum(v);
+  });
+  return r;
+}
+function originalRows(){
+  return ORIGINAL_CSV.split("\n").map(function(line){return rowFromCells(line.split(","));});
+}
+var state=null;
+function loadState(){
+  var fallback={rows:originalRows(),settings:defaultSettings(),
+    forward:{},chartX:"sih4",chartY:"ri",depInput:140};
+  PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(!raw) return fallback;
+    var s=JSON.parse(raw);
+    if(!s||!Array.isArray(s.rows)||!s.rows.length) return fallback;
+    var d=defaultSettings();
+    s.settings=Object.assign(d,s.settings||{});
+    s.settings.ranges=Object.assign(d.ranges,(s.settings&&s.settings.ranges)||{});
+    s.forward=Object.assign(fallback.forward,s.forward||{});
+    s.chartX=s.chartX||"sih4"; s.chartY=s.chartY||"ri";
+    s.depInput=s.depInput||140;
+    s.rows.forEach(function(r){if(!r.id)r.id=newId();});
+    return s;
+  }catch(e){return fallback;}
+}
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
+}
+state=loadState();
+
+/* ================= 格式化 ================= */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(v,dec){
+  if(v===null||v===undefined||!isFinite(v)) return "—";
+  return Number(v).toLocaleString("en-US",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});
+}
+function fmtStress(v){
+  if(v===null||v===undefined||!isFinite(v)) return "—";
+  if(v===0) return "0";
+  var e=Math.floor(Math.log10(Math.abs(v))), m=v/Math.pow(10,e);
+  return m.toFixed(2)+"E"+(e>=0?"+":"")+e;
+}
+function fmtCell(k,v){
+  if(v===null||v===undefined||v==="") return "—";
+  if(typeof v==="string") return v;
+  if(k==="stress") return fmtStress(v);
+  if(k==="ri") return Number(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+  if(k==="u") return Number(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
+  if(k==="thickness") return fmt(v,Number.isInteger(v)?0:2);
+  if(k==="dr") return fmt(v,2);
+  if(k==="es") return fmt(v,Number.isInteger(v)?0:1);
+  return fmt(v,Number.isInteger(v)?0:2);
+}
+
+/* ================= 達標判定 ================= */
+function targets(){return state.settings;}
+function checkStress(v){var t=targets();return v!==null&&v!==undefined&&v>=t.stressLo&&v<=t.stressHi;}
+function checkU(v){return v!==null&&v!==undefined&&v<targets().uMax;}
+function checkRI(v){var t=targets();return v!==null&&v!==undefined&&v>=t.riLo&&v<=t.riHi;}
+/* 正規化違規量：0=達標，越大離目標越遠 */
+function violation(stress,u,ri){
+  var t=targets(),s=0;
+  if(stress===null||stress===undefined) s+=0;
+  else if(stress<t.stressLo) s+=(t.stressLo-stress)/1e9;
+  else if(stress>t.stressHi) s+=(stress-t.stressHi)/1e9;
+  if(u!==null&&u!==undefined&&u>=t.uMax) s+=(u-t.uMax)/t.uMax;
+  if(ri!==null&&ri!==undefined){
+    if(ri<t.riLo) s+=(t.riLo-ri)/0.02;
+    else if(ri>t.riHi) s+=(ri-t.riHi)/0.02;
+  }
+  return s;
+}
+function statusOf(r){
+  var hasS=r.stress!==null&&r.stress!==undefined,
+      hasU=r.u!==null&&r.u!==undefined,
+      hasR=r.ri!==null&&r.ri!==undefined;
+  var viol=violation(r.stress,r.u,r.ri);
+  if(hasS&&hasU&&hasR){
+    if(checkStress(r.stress)&&checkU(r.u)&&checkRI(r.ri)) return "pass";
+    return viol<=0.5 ? "near" : "fail";
+  }
+  /* 缺值：已量到的若已明顯超標算未達標，否則資料不足 */
+  if(viol>0.5) return "fail";
+  return "ins";
+}
+var STATUS_LABEL={pass:"達標",near:"接近",fail:"未達標",ins:"資料不足"};
+
+/* ================= 異常偵測 ================= */
+function anomalies(rows){
+  var map={}; /* id -> [原因] */
+  function add(r,why){(map[r.id]=map[r.id]||[]).push(why);}
+  var seen={};
+  rows.forEach(function(r){
+    if(r.u!==null&&r.u!==undefined&&r.u>10) add(r,"U% 過大 ("+fmtCell("u",r.u)+")");
+    if(r.u!==null&&r.u!==undefined&&r.ri!==null&&r.ri!==undefined&&Math.abs(r.u-r.ri)<1e-9)
+      add(r,"U% 與 RI 同為 "+r.ri+"，疑似抄錯欄");
+    var missing=[];
+    [["thickness","Thickness"],["u","U%"],["ri","RI"],["dr","D/R"]].forEach(function(p){
+      if(r[p[0]]===null||r[p[0]]===undefined) missing.push(p[1]);
+    });
+    if(missing.length) add(r,"缺 "+missing.join("、"));
+    if(r.thickness&&r.dr&&r.dep){
+      var expect=r.dr*r.dep;
+      if(Math.abs(expect-r.thickness)/r.thickness>0.03)
+        add(r,"Thickness 與 D/R×Dep_Time 對不上");
+    }
+    var key=[r.sih4,r.nh3,r.n2,r.pressure,r.hf,r.es,r.thickness,r.u,r.ri,r.dr].join("|");
+    if(r.thickness!==null&&r.thickness!==undefined){
+      if(seen[key]){add(r,"疑似重複列");add(seen[key],"疑似重複列");}
+      else seen[key]=r;
+    }
+  });
+  /* 去重原因 */
+  Object.keys(map).forEach(function(id){
+    map[id]=map[id].filter(function(v,i,a){return a.indexOf(v)===i;});
+  });
+  return map;
+}
+
+/* ================= 核嶺迴歸模型 =================
+   特徵：log10(SiH4), NH3, N2, Pressure, HF, ES, Temp（缺值以中位數補）
+   輸出轉換：Stress 用帶號 log、U% 用 log1p、D/R 用 log、RI 原值 */
+var model=null;
+function median(arr){
+  if(!arr.length) return 0;
+  var a=arr.slice().sort(function(x,y){return x-y;});
+  return a[Math.floor(a.length/2)];
+}
+function rawFeatures(p){
+  return [Math.log10(Math.max(1,p.sih4)),p.nh3,p.n2,p.pressure,p.hf,p.es,p.temp];
+}
+var OUT_DEFS={
+  stress:{trans:function(v){return Math.sign(v)*Math.log10(1+Math.abs(v)/1e8);},
+          inv:function(t){return Math.sign(t)*(Math.pow(10,Math.abs(t))-1)*1e8;},sigmaFloor:0.08},
+  u:{trans:function(v){return Math.log1p(Math.max(0,v));},
+     inv:function(t){return Math.max(0,Math.expm1(t));},sigmaFloor:0.35},
+  ri:{trans:function(v){return v;},inv:function(t){return t;},sigmaFloor:0.012},
+  dr:{trans:function(v){return Math.log(Math.max(0.01,v));},
+      inv:function(t){return Math.exp(t);},sigmaFloor:0.06}
+};
+function solveLinear(A,b){
+  var n=b.length,M=A.map(function(row,i){return row.concat([b[i]]);});
+  for(var c=0;c<n;c++){
+    var piv=c;
+    for(var r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[piv][c])) piv=r;
+    if(Math.abs(M[piv][c])<1e-12) M[piv][c]=1e-12;
+    var tmp=M[c];M[c]=M[piv];M[piv]=tmp;
+    var d=M[c][c];
+    for(var j=c;j<=n;j++) M[c][j]/=d;
+    for(var r2=0;r2<n;r2++){
+      if(r2!==c&&M[r2][c]!==0){
+        var f=M[r2][c];
+        for(var j2=c;j2<=n;j2++) M[r2][j2]-=f*M[c][j2];
+      }
+    }
+  }
+  return M.map(function(row){return row[n];});
+}
+function buildModel(){
+  var rows=state.rows;
+  var medians={};
+  PARAMS.forEach(function(p){
+    medians[p.k]=median(rows.map(function(r){return r[p.k];}).filter(function(v){return v!==null&&v!==undefined;}));
+  });
+  function paramsOf(r){
+    var p={};
+    PARAMS.forEach(function(pp){p[pp.k]=(r[pp.k]===null||r[pp.k]===undefined)?medians[pp.k]:r[pp.k];});
+    return p;
+  }
+  var allF=rows.map(function(r){return rawFeatures(paramsOf(r));});
+  var means=[],scales=[],floors=[0.3,100,1000,150,50,1.5,50];
+  for(var i=0;i<7;i++){
+    var col=allF.map(function(f){return f[i];});
+    var mean=col.reduce(function(a,b){return a+b;},0)/Math.max(1,col.length);
+    var sd=Math.sqrt(col.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/Math.max(1,col.length));
+    means.push(mean); scales.push(Math.max(sd,floors[i]));
+  }
+  function z(p){
+    var f=rawFeatures(p);
+    return f.map(function(v,i){return (v-means[i])/scales[i];});
+  }
+  var h=Math.max(0.3,state.settings.smoothing||1), lambda=0.05;
+  function kernel(a,b){
+    var s=0; for(var i=0;i<7;i++){var d=a[i]-b[i];s+=d*d;}
+    return Math.exp(-s/(2*h*h));
+  }
+  var outs={};
+  Object.keys(OUT_DEFS).forEach(function(key){
+    var def=OUT_DEFS[key];
+    var train=rows.filter(function(r){return r[key]!==null&&r[key]!==undefined&&r.sih4;});
+    if(!train.length){outs[key]=null;return;}
+    var X=train.map(function(r){return z(paramsOf(r));});
+    var y=train.map(function(r){return def.trans(r[key]);});
+    var ym=y.reduce(function(a,b){return a+b;},0)/y.length;
+    var K=X.map(function(xi){return X.map(function(xj){return kernel(xi,xj);});});
+    for(var i=0;i<K.length;i++) K[i][i]+=lambda;
+    var alpha=solveLinear(K,y.map(function(v){return v-ym;}));
+    /* 樣本內殘差估不確定度 */
+    var se=0;
+    X.forEach(function(xi,idx){
+      var pred=ym;
+      X.forEach(function(xj,j){pred+=alpha[j]*kernel(xi,xj);});
+      se+=(pred-y[idx])*(pred-y[idx]);
+    });
+    var sigma=Math.max(def.sigmaFloor,Math.sqrt(se/Math.max(1,X.length)));
+    outs[key]={X:X,alpha:alpha,ym:ym,sigma:sigma,n:train.length};
+  });
+  var observed={};
+  PARAMS.forEach(function(p){
+    var vals=rows.map(function(r){return r[p.k];}).filter(function(v){return v!==null&&v!==undefined;});
+    observed[p.k]={min:Math.min.apply(null,vals),max:Math.max.apply(null,vals),n:vals.length};
+  });
+  model={z:z,kernel:kernel,outs:outs,medians:medians,observed:observed,paramsOf:paramsOf};
+}
+function predict(p){
+  var x=model.z(p),res={};
+  Object.keys(OUT_DEFS).forEach(function(key){
+    var o=model.outs[key];
+    if(!o){res[key]=null;res[key+"Lo"]=null;res[key+"Hi"]=null;return;}
+    var t=o.ym;
+    o.X.forEach(function(xi,j){t+=o.alpha[j]*model.kernel(x,xi);});
+    res[key+"T"]=t;
+    res[key]=OUT_DEFS[key].inv(t);
+  });
+  /* 最近實測點距離（標準化特徵空間） */
+  var dmin=Infinity,nearest=null;
+  state.rows.forEach(function(r){
+    if(!r.sih4) return;
+    var xr=model.z(model.paramsOf(r)),s=0;
+    for(var i=0;i<7;i++){var d=x[i]-xr[i];s+=d*d;}
+    var dist=Math.sqrt(s);
+    if(dist<dmin){dmin=dist;nearest=r;}
+  });
+  res.dmin=dmin; res.nearest=nearest;
+  var mult=1+0.6*Math.max(0,dmin-0.8);
+  Object.keys(OUT_DEFS).forEach(function(key){
+    var o=model.outs[key];
+    if(!o) return;
+    var sg=o.sigma*mult;
+    res[key+"Lo"]=OUT_DEFS[key].inv(res[key+"T"]-sg);
+    res[key+"Hi"]=OUT_DEFS[key].inv(res[key+"T"]+sg);
+    if(res[key+"Lo"]>res[key+"Hi"]){var tmp=res[key+"Lo"];res[key+"Lo"]=res[key+"Hi"];res[key+"Hi"]=tmp;}
+  });
+  res.extrap=PARAMS.filter(function(pp){
+    var ob=model.observed[pp.k];
+    return p[pp.k]<ob.min-1e-9||p[pp.k]>ob.max+1e-9;
+  }).map(function(pp){return pp.label;});
+  res.confidence=dmin<=0.7?"高":(dmin<=1.4?"中":"低");
+  return res;
+}
+
+/* ================= 首屏摘要 ================= */
+function renderSummary(){
+  var counts={pass:0,near:0,fail:0,ins:0};
+  state.rows.forEach(function(r){counts[statusOf(r)]++;});
+  $("kpiPass").textContent=counts.pass;
+  $("kpiNear").textContent=counts.near;
+  $("kpiIns").textContent=counts.ins;
+  $("kpiTotal").textContent=state.rows.length;
+  var t=targets();
+  $("targetLine").innerHTML="硬性目標（三個同時符合才算達標）：<b>Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+
+    " dyne/cm²</b>、<b>U% &lt; "+t.uMax+"</b>、<b>RI "+t.riLo+" ～ "+t.riHi+"</b>；厚度目標 <b>"+fmt(t.thickness)+" Å</b>。";
+  var stressN=state.rows.filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
+  var n2vals={},tempvals={};
+  state.rows.forEach(function(r){
+    if(r.n2!==null&&r.n2!==undefined)n2vals[r.n2]=1;
+    if(r.temp!==null&&r.temp!==undefined)tempvals[r.temp]=1;
+  });
+  var notes=[];
+  if(Object.keys(n2vals).length<=1) notes.push("N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化，擬合不出它的影響");
+  if(Object.keys(tempvals).length<=1) notes.push("Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C，同樣擬合不出溫度影響");
+  notes.push("Stress 只有 "+stressN+" 筆有量測，預測不確定度比 U%／RI 大");
+  var anom=anomalies(state.rows),suspect=[];
+  state.rows.forEach(function(r){
+    (anom[r.id]||[]).forEach(function(w){if(w.indexOf("疑似抄錯")>=0)suspect.push(r.date+" "+(r.code||"")+" "+w);});
+  });
+  if(suspect.length) notes.push(suspect.join("；")+"，請對照片確認再信這筆");
+  if(counts.pass===0){
+    var uriPass=state.rows.filter(function(r){
+      return checkU(r.u)&&checkRI(r.ri)&&(r.stress===null||r.stress===undefined);}).length;
+    notes.push("目前三目標同時達標 0 筆不是模型錯誤：U%＋RI 達標的 "+uriPass+
+      " 筆都沒有 Stress 資料（判「資料不足」），有 Stress 的又還沒同時進 RI 窄區間");
+  }
+  $("dataWarn").innerHTML="<b>看數據前先知道：</b>"+notes.join("；")+"。";
+}
+
+/* ================= 折線圖 ================= */
+function yPlotVal(key,v){
+  if(key==="stress") return v/1e9;
+  if(key==="u") return Math.log10(Math.max(0.05,v));
+  return v;
+}
+function niceTicks(lo,hi,n){
+  var span=hi-lo; if(span<=0) span=1;
+  var step=Math.pow(10,Math.floor(Math.log10(span/n)));
+  var err=(span/n)/step;
+  if(err>=7.5)step*=10; else if(err>=3.5)step*=5; else if(err>=1.5)step*=2;
+  var ticks=[],start=Math.ceil(lo/step)*step;
+  for(var v=start;v<=hi+1e-9;v+=step) ticks.push(Math.round(v/step)*step);
+  return ticks;
+}
+function renderChart(){
+  var xk=state.chartX,yk=state.chartY;
+  var xParam=PARAMS.filter(function(p){return p.k===xk;})[0];
+  var yLabel=YOPTS.filter(function(o){return o.k===yk;})[0].label;
+  var logX=(xk==="sih4");
+  function xPlot(v){return logX?Math.log10(Math.max(1,v)):v;}
+  var pts=state.rows.filter(function(r){
+    return r[xk]!==null&&r[xk]!==undefined&&r[yk]!==null&&r[yk]!==undefined;});
+  var ob=model.observed[xk];
+  var xLo,xHi;
+  if(ob.min===ob.max){
+    var pad=xk==="n2"?1000:(xk==="temp"?50:Math.max(1,ob.min*0.2));
+    xLo=ob.min-pad;xHi=ob.max+pad;
+  }else if(logX){
+    var lspan=Math.log10(ob.max)-Math.log10(ob.min);
+    xLo=Math.pow(10,Math.log10(ob.min)-lspan*0.08);
+    xHi=Math.pow(10,Math.log10(ob.max)+lspan*0.08);
+  }else{
+    var span=ob.max-ob.min;
+    xLo=ob.min-span*0.10;xHi=ob.max+span*0.10;
+  }
+  /* 擬合曲線：掃 X，其他參數固定正向預測值 */
+  var curve=[];
+  for(var i=0;i<=80;i++){
+    var xv=logX?Math.pow(10,Math.log10(xLo)+(Math.log10(xHi)-Math.log10(xLo))*i/80)
+               :xLo+(xHi-xLo)*i/80;
+    var p=Object.assign({},state.forward);p[xk]=xv;
+    var pr=predict(p);
+    var yv= yk==="thickness" ? (pr.dr!==null?pr.dr*state.depInput:null) : pr[yk];
+    if(yv!==null&&isFinite(yv)) curve.push({x:xv,y:yv,extra:xv<ob.min||xv>ob.max});
+  }
+  /* Y 範圍 */
+  var yVals=pts.map(function(r){return yPlotVal(yk,r[yk]);})
+    .concat(curve.map(function(c){return yPlotVal(yk,c.y);}));
+  var t=targets(),band=null;
+  if(yk==="stress") band=[yPlotVal(yk,t.stressLo),yPlotVal(yk,t.stressHi)];
+  if(yk==="ri") band=[t.riLo,t.riHi];
+  if(yk==="u") band=[yPlotVal(yk,0.05),yPlotVal(yk,t.uMax)];
+  if(band) yVals=yVals.concat(band);
+  if(yk==="thickness") yVals.push(t.thickness);
+  var yLo=Math.min.apply(null,yVals),yHi=Math.max.apply(null,yVals);
+  var yPad=(yHi-yLo)*0.12||1; yLo-=yPad;yHi+=yPad;
+  if(yk==="u"){yLo=Math.min(yLo,Math.log10(0.3));}
+  var W=920,H=430,mL=78,mR=18,mT=16,mB=52;
+  var iw=W-mL-mR,ih=H-mT-mB;
+  function X(v){return mL+(xPlot(v)-xPlot(xLo))/(xPlot(xHi)-xPlot(xLo))*iw;}
+  function Y(v){return mT+(yHi-yPlotVal(yk,v))/(yHi-yLo)*ih;}
+  function Yp(pv){return mT+(yHi-pv)/(yHi-yLo)*ih;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(xParam.label)+' 對 '+esc(yLabel)+' 折線圖">';
+  s+='<defs><pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'+
+     '<rect width="7" height="7" fill="var(--extra)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--near)" stroke-width="1" opacity="0.35"/></pattern></defs>';
+  /* 外推區 */
+  if(ob.min>xLo) s+='<rect x="'+X(xLo)+'" y="'+mT+'" width="'+(X(ob.min)-X(xLo))+'" height="'+ih+'" fill="url(#hatch)"/>';
+  if(ob.max<xHi) s+='<rect x="'+X(ob.max)+'" y="'+mT+'" width="'+(X(xHi)-X(ob.max))+'" height="'+ih+'" fill="url(#hatch)"/>';
+  if(ob.min>xLo) s+='<text x="'+(X(xLo)+5)+'" y="'+(mT+15)+'" font-size="12" fill="var(--near)" font-weight="700">外推 &lt;'+ob.min+'</text>';
+  if(ob.max<xHi) s+='<text x="'+(X(xHi)-5)+'" y="'+(mT+15)+'" font-size="12" text-anchor="end" fill="var(--near)" font-weight="700">外推 &gt;'+ob.max+'</text>';
+  /* 目標色帶 */
+  if(band){
+    var bTop=Yp(Math.max(band[0],band[1])),bBot=Yp(Math.min(band[0],band[1]));
+    bTop=Math.max(mT,bTop);bBot=Math.min(mT+ih,bBot);
+    if(bBot>bTop){
+      s+='<rect x="'+mL+'" y="'+bTop+'" width="'+iw+'" height="'+(bBot-bTop)+'" fill="var(--band)"/>';
+      s+='<text x="'+(mL+iw-6)+'" y="'+(bTop+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+    }
+  }
+  if(yk==="thickness"){
+    s+='<line x1="'+mL+'" y1="'+Y(t.thickness)+'" x2="'+(mL+iw)+'" y2="'+Y(t.thickness)+'" stroke="var(--pass)" stroke-width="2" stroke-dasharray="7 5"/>';
+    s+='<text x="'+(mL+iw-6)+'" y="'+(Y(t.thickness)-7)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標 '+fmt(t.thickness)+' Å</text>';
+  }
+  /* 格線與 Y 刻度 */
+  var yTicks;
+  if(yk==="u") yTicks=[0.5,1,2,4.5,10,20,50,100].filter(function(v){
+      var pv=yPlotVal(yk,v);return pv>=yLo&&pv<=yHi;}).map(function(v){return {pv:yPlotVal(yk,v),label:String(v)};});
+  else yTicks=niceTicks(yLo,yHi,6).map(function(pv){
+    var label= yk==="stress" ? fmtStress(pv*1e9) : (yk==="ri"?pv.toFixed(2):fmt(pv,Math.abs(pv)<10?1:0));
+    return {pv:pv,label:label};});
+  yTicks.forEach(function(tk){
+    var y=Yp(tk.pv);
+    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+esc(tk.label)+'</text>';
+  });
+  /* X 刻度 */
+  var xTicks;
+  if(logX){
+    xTicks=[10,15,20,30,50,75,100,150,200,250,300,400].filter(function(v){return v>=xLo&&v<=xHi;});
+    if(xTicks.length<3)xTicks=niceTicks(xLo,xHi,6);
+  }else xTicks=niceTicks(xLo,xHi,7);
+  xTicks.forEach(function(v){
+    s+='<line x1="'+X(v)+'" y1="'+mT+'" x2="'+X(v)+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
+    s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
+  });
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
+     esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+     esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
+  /* 擬合曲線：內插實線、外推虛線 */
+  function pathOf(seg){
+    return seg.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
+  }
+  var inner=curve.filter(function(c){return !c.extra;});
+  var leftE=curve.filter(function(c){return c.x<=ob.min;});
+  var rightE=curve.filter(function(c){return c.x>=ob.max;});
+  if(leftE.length>1)s+='<path d="'+pathOf(leftE)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
+  if(rightE.length>1)s+='<path d="'+pathOf(rightE)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
+  if(inner.length>1)s+='<path d="'+pathOf(inner)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  /* 目前正向預測位置 */
+  var curP=Object.assign({},state.forward),curPr=predict(curP);
+  var curY= yk==="thickness"?(curPr.dr!==null?curPr.dr*state.depInput:null):curPr[yk];
+  if(curY!==null&&curP[xk]>=xLo&&curP[xk]<=xHi){
+    s+='<line x1="'+X(curP[xk])+'" y1="'+mT+'" x2="'+X(curP[xk])+'" y2="'+(mT+ih)+'" stroke="var(--accent2)" stroke-width="1.6" stroke-dasharray="4 4"/>';
+    s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>';
+    s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="11.5" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
+  }
+  /* 實測點（同 X 值微錯開避免完全重疊） */
+  var groups={};
+  pts.forEach(function(r){var k=String(r[xk]);groups[k]=(groups[k]||0)+1;});
+  var seenCount={};
+  var colorOf={pass:"var(--pass)",near:"var(--near)",fail:"var(--fail)",ins:"var(--ins)"};
+  pts.forEach(function(r){
+    var k=String(r[xk]),idx=seenCount[k]=(seenCount[k]||0)+1,n=groups[k];
+    var jx=n>1?Math.max(-8,Math.min(8,(idx-(n+1)/2)*3)):0;
+    var st=statusOf(r);
+    s+='<circle class="pt" data-id="'+r.id+'" cx="'+(X(r[xk])+jx).toFixed(1)+'" cy="'+Y(r[yk]).toFixed(1)+
+       '" r="6" fill="'+colorOf[st]+'" fill-opacity="0.88" stroke="var(--panel)" stroke-width="1.6" style="cursor:pointer">'+
+       '<title>'+esc(r.date+" "+(r.code||"")+" "+xParam.label+"="+r[xk]+"，"+yLabel+"="+fmtCell(yk,r[yk])+"（"+STATUS_LABEL[st]+"）")+'</title></circle>';
+  });
+  s+='</svg>';
+  $("chartBox").innerHTML=s;
+  $("chartNote").textContent=pts.length+" 個實測點"+
+    (ob.min===ob.max?"；"+xParam.label+" 在數據中沒有變化（全是 "+ob.min+"），曲線僅供參考":"；實測 "+xParam.label+" 範圍 "+ob.min+"～"+ob.max)+
+    (yk==="thickness"?"；曲線厚度以 Dep_Time "+state.depInput+" 秒計":"");
+  Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
+    el.addEventListener("click",function(){
+      var r=state.rows.filter(function(x){return x.id===el.getAttribute("data-id");})[0];
+      if(!r)return;
+      var st=statusOf(r);
+      $("pointDetail").innerHTML="<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span><br>"+
+        PARAMS.map(function(p){return p.label+" <b class='mono'>"+fmtCell(p.k,r[p.k])+"</b>";}).join("、")+
+        "<br>Dep_Time <b class='mono'>"+fmtCell("dep",r.dep)+"</b> s、Thickness <b class='mono'>"+fmtCell("thickness",r.thickness)+
+        "</b> Å、U% <b class='mono'>"+fmtCell("u",r.u)+"</b>、RI <b class='mono'>"+fmtCell("ri",r.ri)+
+        "</b>、Stress <b class='mono'>"+fmtCell("stress",r.stress)+"</b>、D/R <b class='mono'>"+fmtCell("dr",r.dr)+"</b>";
+    });
+  });
+}
+
+/* ================= 正向預測 + Dep_Time ================= */
+function buildSliders(){
+  var box=$("sliders");box.innerHTML="";
+  PARAMS.forEach(function(p){
+    var rg=state.settings.ranges[p.k];
+    var row=document.createElement("div");row.className="slider-row";
+    row.innerHTML='<div class="lab"><b>'+esc(p.label)+' <span class="unit">'+esc(p.unit)+'</span></b>'+
+      '<input type="number" id="num-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'"></div>'+
+      '<input type="range" id="rng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'" aria-label="'+esc(p.label)+'">';
+    box.appendChild(row);
+    var rng=row.querySelector("#rng-"+p.k),num=row.querySelector("#num-"+p.k);
+    rng.value=state.forward[p.k];num.value=state.forward[p.k];
+    rng.addEventListener("input",function(){
+      state.forward[p.k]=Number(rng.value);num.value=rng.value;save();
+      renderForward();renderChart();
+    });
+    num.addEventListener("change",function(){
+      var v=Number(num.value);if(!isFinite(v))return;
+      state.forward[p.k]=v;rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));save();
+      renderForward();renderChart();
+    });
+  });
+}
+function markHtml(ok){return '<span class="mark '+(ok?"ok":"bad")+'">'+(ok?"✓":"✗")+"</span>";}
+function renderForward(){
+  var t=targets(),pr=predict(state.forward);
+  var items=[
+    {name:"Stress",val:fmtStress(pr.stress),ok:checkStress(pr.stress),
+     tgt:"目標 "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+"<br>約 "+fmtStress(pr.stressLo)+" ～ "+fmtStress(pr.stressHi)},
+    {name:"U%",val:pr.u===null?"—":fmt(pr.u,2),ok:checkU(pr.u),
+     tgt:"目標 &lt; "+t.uMax+"<br>約 "+fmt(pr.uLo,2)+" ～ "+fmt(pr.uHi,2)},
+    {name:"RI",val:pr.ri===null?"—":pr.ri.toFixed(4),ok:checkRI(pr.ri),
+     tgt:"目標 "+t.riLo+" ～ "+t.riHi+"<br>約 "+(pr.riLo===null?"—":pr.riLo.toFixed(4))+" ～ "+(pr.riHi===null?"—":pr.riHi.toFixed(4))},
+    {name:"D/R (Å/s)",val:pr.dr===null?"—":fmt(pr.dr,2),ok:null,
+     tgt:"約 "+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"<br>Dep_Time 由此反算"}
+  ];
+  $("predGrid").innerHTML=items.map(function(it){
+    return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'"><div class="name"><span>'+it.name+'</span>'+
+      (it.ok===null?"":markHtml(it.ok))+'</div><div class="val mono">'+it.val+'</div><div class="tgt">'+it.tgt+"</div></div>";
+  }).join("");
+  var passN=[checkStress(pr.stress),checkU(pr.u),checkRI(pr.ri)].filter(Boolean).length;
+  var nearRow=pr.nearest;
+  $("forwardMeta").innerHTML=
+    '<span class="badge '+(passN===3?"pass":(passN===2?"near":"fail"))+'">預測 '+passN+' / 3 項達標</span> '+
+    (pr.extrap.length?'<span class="badge near">外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍</span>'
+                     :'<span class="badge info">內插（參數都在實測範圍內）</span>')+
+    ' <span class="badge info">可信度 '+pr.confidence+'</span>'+
+    '<div class="sub" style="margin:7px 0 0">最接近的實測：'+esc(nearRow?nearRow.date+" "+(nearRow.code||""):"—")+
+    '（距離 '+pr.dmin.toFixed(2)+'）；± 範圍是模型不確定度，離實測越遠越寬。</div>';
+  /* Dep_Time */
+  $("thickTarget").value=t.thickness;
+  $("depDR").textContent=pr.dr===null?"—":fmt(pr.dr,2)+"（約 "+fmt(pr.drLo,2)+"～"+fmt(pr.drHi,2)+"）";
+  if(pr.dr&&pr.dr>0){
+    var sec=t.thickness/pr.dr,secInt=Math.round(sec);
+    $("depSec").textContent=fmt(sec,1);
+    $("depRange").textContent="依 D/R 不確定度，約 "+fmt(t.thickness/pr.drHi,0)+" ～ "+fmt(t.thickness/pr.drLo,0)+" 秒";
+    $("depInt").textContent=secInt+" 秒";
+    var dInt=Math.round(pr.dr*secInt-t.thickness);
+    $("depIntThick").textContent=fmt(pr.dr*secInt,0)+" Å（差 "+(dInt>0?"+":"")+dInt+"）";
+  }else{
+    $("depSec").textContent="—";$("depRange").textContent="D/R 無法預測";
+    $("depInt").textContent="—";$("depIntThick").textContent="—";
+  }
+  $("depInput").value=state.depInput;
+  if(pr.dr&&pr.dr>0){
+    var th=pr.dr*state.depInput;
+    $("depInputThick").textContent=fmt(th,0)+" Å";
+    $("depInputDiff").textContent=(th-t.thickness>=0?"+":"")+fmt(th-t.thickness,0)+" Å";
+  }else{$("depInputThick").textContent="—";$("depInputDiff").textContent="—";}
+  return pr;
+}
+
+/* ================= 反向搜尋 ================= */
+function gridValues(min,max,step){
+  if(max<=min) return [min];
+  var vals=[],v=min;
+  while(v<=max+1e-9){vals.push(Math.round(v*1000)/1000);v+=step;}
+  if(vals[vals.length-1]<max) vals.push(max);
+  return vals;
+}
+function runReverse(){
+  var t=targets();
+  var wantS=parseNum($("wantStress").value),
+      wantU=parseNum($("wantU").value),
+      wantRI=parseNum($("wantRI").value);
+  var defS=-1.5e9,defU=Math.min(2,t.uMax*0.5),defRI=(t.riLo+t.riHi)/2;
+  var usedDefault=[];
+  if(wantS===null){wantS=defS;usedDefault.push("Stress 用目標內 "+fmtStress(defS));}
+  if(wantU===null){wantU=defU;usedDefault.push("U% 用 "+defU.toFixed(1));}
+  if(wantRI===null){wantRI=defRI;usedDefault.push("RI 用中心 "+defRI.toFixed(3));}
+  /* 網格，總組合太多時自動放粗 */
+  var steps={},lists={},total=1,coarsened=false;
+  PARAMS.forEach(function(p){
+    var rg=state.settings.ranges[p.k];
+    steps[p.k]=p.searchStep;
+    lists[p.k]=gridValues(rg.qMin,rg.qMax,steps[p.k]);
+    total*=lists[p.k].length;
+  });
+  var guard=0;
+  while(total>60000&&guard<12){
+    guard++;coarsened=true;
+    var widest=null;
+    PARAMS.forEach(function(p){if(lists[p.k].length>2&&(!widest||lists[p.k].length>lists[widest.k].length))widest=p;});
+    if(!widest)break;
+    steps[widest.k]*=2;
+    var rg2=state.settings.ranges[widest.k];
+    total=total/lists[widest.k].length;
+    lists[widest.k]=gridValues(rg2.qMin,rg2.qMax,steps[widest.k]);
+    total*=lists[widest.k].length;
+  }
+  var wantST=OUT_DEFS.stress.trans(wantS),wantUT=OUT_DEFS.u.trans(wantU);
+  var results=[];
+  var combo={};
+  (function rec(i){
+    if(i===PARAMS.length){
+      var pr=predict(combo);
+      if(pr.stress===null||pr.u===null||pr.ri===null) return;
+      var dist=Math.abs(OUT_DEFS.stress.trans(pr.stress)-wantST)*1.2
+              +Math.abs(OUT_DEFS.u.trans(pr.u)-wantUT)*0.8
+              +Math.abs(pr.ri-wantRI)/0.01;
+      var viol=violation(pr.stress,pr.u,pr.ri);
+      var score=dist+3*viol+0.15*pr.dmin+((checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri))?0:0.5);
+      results.push({params:Object.assign({},combo),pr:pr,score:score,viol:viol});
+      return;
+    }
+    var p=PARAMS[i];
+    lists[p.k].forEach(function(v){combo[p.k]=v;rec(i+1);});
+  })(0);
+  results.sort(function(a,b){return a.score-b.score;});
+  /* 去掉幾乎相同的組合，保留多樣性 */
+  var picked=[];
+  results.forEach(function(r){
+    if(picked.length>=8)return;
+    var dup=picked.some(function(q){
+      return PARAMS.every(function(p){return Math.abs(q.params[p.k]-r.params[p.k])<=p.searchStep*0.51;});
+    });
+    if(!dup)picked.push(r);
+  });
+  var passCount=results.filter(function(r){
+    return checkStress(r.pr.stress)&&checkU(r.pr.u)&&checkRI(r.pr.ri);}).length;
+  $("revMsg").className="msg "+(passCount?"ok":"");
+  $("revMsg").textContent="掃了 "+fmt(total)+" 組參數，其中預測三項全達標 "+fmt(passCount)+" 組"+
+    (coarsened?"（範圍太大，步距已自動放粗）":"")+
+    (usedDefault.length?"；留空欄位："+usedDefault.join("、"):"")+
+    (passCount?"。":"；沒有一組預測全達標，下面是最接近的，考慮放寬搜尋範圍或目標。");
+  $("revGrid").innerHTML=picked.map(function(r,i){
+    var pr=r.pr,p=r.params;
+    var dep=pr.dr?t.thickness/pr.dr:null;
+    return '<div class="rev'+(i===0?" top":"")+'">'+
+      '<div><span class="rank">#'+(i+1)+'</span> '+
+      (checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri)
+        ?'<span class="badge pass">預測三項全達標</span>'
+        :'<span class="badge near">未全達標</span>')+' '+
+      (pr.extrap.length?'<span class="badge near">外推 '+esc(pr.extrap.join("、"))+'</span>'
+                       :'<span class="badge info">內插</span>')+
+      ' <span class="badge info">可信度 '+pr.confidence+'</span></div>'+
+      '<div class="params mono">'+PARAMS.map(function(pp){
+        return pp.label+" <b>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b>";}).join(" · ")+'</div>'+
+      '<div class="outs">'+
+      markHtml(checkStress(pr.stress))+' Stress <b class="mono">'+fmtStress(pr.stress)+'</b><br>'+
+      markHtml(checkU(pr.u))+' U% <b class="mono">'+fmt(pr.u,2)+'</b>　'+
+      markHtml(checkRI(pr.ri))+' RI <b class="mono">'+pr.ri.toFixed(4)+'</b><br>'+
+      'D/R <b class="mono">'+fmt(pr.dr,2)+'</b> Å/s → Dep_Time <b class="mono">'+(dep?fmt(dep,1):"—")+
+      ' 秒</b>（整數 '+(dep?Math.round(dep):"—")+' 秒）</div>'+
+      '<div class="meta">最接近實測 '+(pr.nearest?esc(pr.nearest.date+" "+(pr.nearest.code||"")):"—")+
+      '，距離 '+pr.dmin.toFixed(2)+'</div>'+
+      '<div style="margin-top:9px"><button class="small" data-apply="'+i+'">套用到正向預測</button></div></div>';
+  }).join("");
+  Array.prototype.forEach.call($("revGrid").querySelectorAll("[data-apply]"),function(btn){
+    btn.addEventListener("click",function(){
+      var r=picked[Number(btn.getAttribute("data-apply"))];
+      state.forward=Object.assign({},r.params);save();
+      buildSliders();renderForward();renderChart();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+}
+
+/* ================= 資料庫 ================= */
+var dbSortKey=null,dbSortDir=1;
+function renderDB(){
+  var q=$("dbSearch").value.trim().toLowerCase();
+  var filter=$("dbFilter").value;
+  var anom=anomalies(state.rows);
+  var rows=state.rows.filter(function(r){
+    if(filter==="anom"&&!anom[r.id])return false;
+    if(filter!=="all"&&filter!=="anom"&&statusOf(r)!==filter)return false;
+    if(q){
+      var hay=FIELDS.map(function(f){return String(r[f.k]===null||r[f.k]===undefined?"":r[f.k]);}).join(" ").toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  if(dbSortKey){
+    rows=rows.slice().sort(function(a,b){
+      var va=a[dbSortKey],vb=b[dbSortKey];
+      if(va===null||va===undefined||va==="")return 1;
+      if(vb===null||vb===undefined||vb==="")return -1;
+      if(typeof va==="string")return va.localeCompare(vb)*dbSortDir;
+      return (va-vb)*dbSortDir;
+    });
+  }
+  var anomCount=Object.keys(anom).length;
+  $("dbCount").textContent="顯示 "+rows.length+" / "+state.rows.length+" 筆；疑似異常 "+anomCount+
+    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。點欄位標題可排序，點「編輯」逐筆修改。";
+  var head="<thead><tr><th class='l'>判定</th>"+FIELDS.map(function(f){
+    var arrow=dbSortKey===f.k?(dbSortDir>0?" ▲":" ▼"):"";
+    return "<th data-sort='"+f.k+"' title='點此排序'>"+esc(f.label)+arrow+"</th>";
+  }).join("")+"<th class='l'>異常</th><th></th></tr></thead>";
+  var body="<tbody>"+rows.map(function(r){
+    var st=statusOf(r);
+    var cells=FIELDS.map(function(f){
+      return "<td data-label='"+esc(f.label)+"' class='mono'>"+esc(fmtCell(f.k,r[f.k]))+"</td>";
+    }).join("");
+    var anomHtml=(anom[r.id]||[]).map(function(w){
+      return "<span class='badge anom'>"+esc(w)+"</span>";}).join("");
+    return "<tr class='"+(anom[r.id]?"anom-row":"")+"'>"+
+      "<td data-label='判定'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span></td>"+cells+
+      "<td data-label='異常' class='l'>"+(anomHtml||"—")+"</td>"+
+      "<td class='ops'><button class='small' data-edit='"+r.id+"'>編輯</button></td></tr>";
+  }).join("")+"</tbody>";
+  $("dbTable").innerHTML=head+body;
+  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-sort]"),function(th){
+    th.addEventListener("click",function(){
+      var k=th.getAttribute("data-sort");
+      if(dbSortKey===k)dbSortDir*=-1;else{dbSortKey=k;dbSortDir=1;}
+      $("dbSort").value=k;renderDB();
+    });
+  });
+  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-edit]"),function(btn){
+    btn.addEventListener("click",function(){openEditor(btn.getAttribute("data-edit"));});
+  });
+}
+/* 編輯視窗 */
+var editingId=null;
+function openEditor(id){
+  editingId=id;
+  var r=id?state.rows.filter(function(x){return x.id===id;})[0]:null;
+  $("modalTitle").textContent=r?("編輯 "+r.date+" "+(r.code||"")):"新增一筆實驗";
+  $("modalDelete").style.display=r?"":"none";
+  $("modalMsg").textContent="";
+  $("modalForm").innerHTML=FIELDS.map(function(f){
+    var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
+    if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
+    return '<div class="fld"><label>'+esc(f.label)+'</label>'+
+      '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
+  }).join("");
+  $("modalBack").classList.add("open");
+}
+function closeEditor(){$("modalBack").classList.remove("open");editingId=null;}
+function saveEditor(){
+  var r={id:editingId||newId()};
+  FIELDS.forEach(function(f){
+    var v=$("mf-"+f.k).value.trim();
+    r[f.k]=f.type==="text"?v:parseNum(v);
+  });
+  if(!r.date){$("modalMsg").textContent="Date 不能空白。";return;}
+  if(editingId){
+    var idx=state.rows.findIndex(function(x){return x.id===editingId;});
+    if(idx>=0)state.rows[idx]=r;
+  }else state.rows.push(r);
+  closeEditor();refreshAll();
+}
+/* 匯入 / 匯出 */
+var HEADER_ALIASES={
+  date:"date",code:"code",sih4:"sih4",nh3:"nh3",n2:"n2",
+  pressure:"pressure","pressure(mt)":"pressure",hf:"hf","hfrfpower":"hf","hfrfpower(w)":"hf",
+  es:"es","es(mm)":"es",temp:"temp","platentemp":"temp","platentemp(c)":"temp","platentemp(°c)":"temp",
+  dep_time:"dep",deptime:"dep",thickness:"thickness","thickness(a)":"thickness","thickness(å)":"thickness",
+  "u%":"u",u:"u","%mm":"u",ri:"ri",stress:"stress","stress(dyne/cm2)":"stress","stress(dyne/cm²)":"stress",
+  "d/r":"dr",dr:"dr"
+};
+function parseImport(text){
+  var lines=text.split(/\r?\n/).filter(function(l){return l.trim()!=="";});
+  if(!lines.length)return{rows:[],skipped:0};
+  var delim=lines[0].indexOf("\t")>=0?"\t":",";
+  var first=lines[0].split(delim).map(function(c){return c.trim().toLowerCase().replace(/\s+/g,"");});
+  var hasHeader=first.some(function(c){return HEADER_ALIASES[c];});
+  var colMap=null,start=0;
+  if(hasHeader){
+    colMap=first.map(function(c){return HEADER_ALIASES[c]||null;});
+    start=1;
+  }
+  var rows=[],skipped=0;
+  for(var i=start;i<lines.length;i++){
+    var cells=lines[i].split(delim);
+    var r={id:newId()};
+    FIELDS.forEach(function(f){r[f.k]=f.type==="text"?"":null;});
+    if(colMap){
+      colMap.forEach(function(k,idx){
+        if(!k)return;
+        var f=FIELDS.filter(function(x){return x.k===k;})[0];
+        var v=(cells[idx]||"").trim();
+        r[k]=f.type==="text"?v:parseNum(v);
+      });
+    }else{
+      r=rowFromCells(cells);
+    }
+    if(!r.date&&r.sih4===null){skipped++;continue;}
+    rows.push(r);
+  }
+  return{rows:rows,skipped:skipped};
+}
+function exportCSV(){
+  var head=FIELDS.map(function(f){return f.label;}).join(",");
+  var lines=state.rows.map(function(r){
+    return FIELDS.map(function(f){
+      var v=r[f.k];
+      return v===null||v===undefined?"":String(v);
+    }).join(",");
+  });
+  var blob=new Blob(["\ufeff"+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="pcd-recipe-data.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* ================= 設定頁 ================= */
+function renderSettings(){
+  var t=state.settings;
+  $("setStressLo").value=fmtStress(t.stressLo);
+  $("setStressHi").value=fmtStress(t.stressHi);
+  $("setUMax").value=t.uMax;$("setRILo").value=t.riLo;$("setRIHi").value=t.riHi;
+  $("setThick").value=t.thickness;$("setSmooth").value=t.smoothing;
+  $("smoothRange").value=t.smoothing;
+  $("smoothVal").textContent=Number(t.smoothing).toFixed(2);
+  $("paramSettings").innerHTML=PARAMS.map(function(p){
+    var rg=t.ranges[p.k];
+    function fld(label,key,val){
+      return '<div class="fld"><label>'+label+'</label><input type="number" step="'+p.step+
+        '" data-param="'+p.k+'" data-range="'+key+'" value="'+val+'"></div>';
+    }
+    return '<div class="param-set"><h4>'+esc(p.label)+' <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
+      '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span></h4><div class="row">'+
+      fld("滑桿最小","sMin",rg.sMin)+fld("滑桿最大","sMax",rg.sMax)+
+      fld("搜尋最小","qMin",rg.qMin)+fld("搜尋最大","qMax",rg.qMax)+"</div></div>";
+  }).join("");
+  Array.prototype.forEach.call($("paramSettings").querySelectorAll("input[data-param]"),function(inp){
+    inp.addEventListener("change",function(){
+      var v=Number(inp.value);if(!isFinite(v))return;
+      state.settings.ranges[inp.getAttribute("data-param")][inp.getAttribute("data-range")]=v;
+      save();buildSliders();renderForward();renderChart();runReverse();
+      $("setMsg").className="msg ok";$("setMsg").textContent="已儲存。";
+    });
+  });
+}
+function bindSettings(){
+  function on(id,fn){
+    $(id).addEventListener("change",function(){
+      fn($(id).value);save();refreshAll(false);
+      $("setMsg").className="msg ok";$("setMsg").textContent="已儲存並重算。";
+    });
+  }
+  on("setStressLo",function(v){var n=parseNum(v);if(n!==null)state.settings.stressLo=n;});
+  on("setStressHi",function(v){var n=parseNum(v);if(n!==null)state.settings.stressHi=n;});
+  on("setUMax",function(v){var n=parseNum(v);if(n!==null&&n>0)state.settings.uMax=n;});
+  on("setRILo",function(v){var n=parseNum(v);if(n!==null)state.settings.riLo=n;});
+  on("setRIHi",function(v){var n=parseNum(v);if(n!==null)state.settings.riHi=n;});
+  on("setThick",function(v){var n=parseNum(v);if(n!==null&&n>0)state.settings.thickness=n;});
+  on("setSmooth",function(v){var n=parseNum(v);if(n!==null)state.settings.smoothing=Math.max(0.5,Math.min(2,n));});
+  $("resetSettings").addEventListener("click",function(){
+    state.settings=defaultSettings();save();refreshAll();
+    $("setMsg").className="msg ok";$("setMsg").textContent="已還原預設設定。";
+  });
+}
+
+/* ================= 全部重算 ================= */
+function refreshAll(rebuildSliders){
+  save();
+  buildModel();
+  renderSummary();
+  if(rebuildSliders!==false)buildSliders();
+  renderChart();
+  renderForward();
+  runReverse();
+  renderDB();
+  renderSettings();
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  buildModel();
+  /* 圖表選項 */
+  $("chartX").innerHTML=PARAMS.map(function(p){
+    return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
+  $("chartY").innerHTML=YOPTS.map(function(o){
+    return '<option value="'+o.k+'">'+esc(o.label)+"</option>";}).join("");
+  $("chartX").value=state.chartX;$("chartY").value=state.chartY;
+  $("chartX").addEventListener("change",function(){state.chartX=this.value;save();renderChart();});
+  $("chartY").addEventListener("change",function(){state.chartY=this.value;save();renderChart();});
+  $("smoothRange").addEventListener("input",function(){
+    state.settings.smoothing=Number(this.value);
+    $("smoothVal").textContent=Number(this.value).toFixed(2);
+    $("setSmooth").value=this.value;save();
+    buildModel();renderChart();renderForward();
+  });
+  $("smoothRange").addEventListener("change",function(){runReverse();});
+  /* Dep_Time */
+  $("thickTarget").addEventListener("change",function(){
+    var v=Number(this.value);if(isFinite(v)&&v>0){state.settings.thickness=v;save();renderForward();renderChart();runReverse();renderSummary();}
+  });
+  $("depInput").addEventListener("change",function(){
+    var v=Number(this.value);if(isFinite(v)&&v>0){state.depInput=v;save();renderForward();renderChart();}
+  });
+  $("revRun").addEventListener("click",runReverse);
+  ["wantStress","wantU","wantRI"].forEach(function(id){
+    $(id).addEventListener("change",runReverse);
+  });
+  /* 分頁 */
+  var tabs=[["tab-main","page-main"],["tab-db","page-db"],["tab-set","page-set"]];
+  tabs.forEach(function(pair){
+    $(pair[0]).addEventListener("click",function(){
+      tabs.forEach(function(q){
+        $(q[0]).setAttribute("aria-selected",q[0]===pair[0]?"true":"false");
+        $(q[1]).classList.toggle("hidden",q[1]!==pair[1]);
+      });
+      window.scrollTo({top:0});
+    });
+  });
+  /* 資料庫 */
+  $("dbSort").innerHTML='<option value="">原始順序</option>'+FIELDS.map(function(f){
+    return '<option value="'+f.k+'">'+esc(f.label)+"</option>";}).join("");
+  $("dbSort").addEventListener("change",function(){
+    dbSortKey=this.value||null;dbSortDir=1;renderDB();
+  });
+  $("dbSearch").addEventListener("input",renderDB);
+  $("dbFilter").addEventListener("change",renderDB);
+  $("dbAdd").addEventListener("click",function(){openEditor(null);});
+  $("modalSave").addEventListener("click",saveEditor);
+  $("modalCancel").addEventListener("click",closeEditor);
+  $("modalBack").addEventListener("click",function(e){if(e.target===this)closeEditor();});
+  $("modalDelete").addEventListener("click",function(){
+    if(!editingId)return;
+    state.rows=state.rows.filter(function(r){return r.id!==editingId;});
+    closeEditor();refreshAll();
+  });
+  $("importBtn").addEventListener("click",function(){
+    var res=parseImport($("importText").value);
+    if(!res.rows.length){
+      $("importMsg").className="msg err";
+      $("importMsg").textContent="沒有解析到任何一筆，請確認貼上的格式。";
+      return;
+    }
+    var mode=document.querySelector('input[name="importMode"]:checked').value;
+    if(mode==="replace")state.rows=res.rows;
+    else state.rows=state.rows.concat(res.rows);
+    $("importText").value="";
+    refreshAll();
+    $("importMsg").className="msg ok";
+    $("importMsg").textContent="已匯入 "+res.rows.length+" 筆"+(res.skipped?"，跳過 "+res.skipped+" 行無法解析":"")+
+      "，圖表與預測已重算。";
+  });
+  $("exportBtn").addEventListener("click",exportCSV);
+  var restoreArmed=false;
+  $("restoreBtn").addEventListener("click",function(){
+    if(!restoreArmed){
+      restoreArmed=true;this.textContent="確定還原？再按一次（目前資料會被原始 53 筆取代）";
+      setTimeout(function(){restoreArmed=false;$("restoreBtn").textContent="還原原始 53 筆";},4000);
+      return;
+    }
+    restoreArmed=false;this.textContent="還原原始 53 筆";
+    state.rows=originalRows();refreshAll();
+    $("importMsg").className="msg ok";$("importMsg").textContent="已還原原始 53 筆。";
+  });
+  bindSettings();
+  refreshAll();
+}
+init();
+</script>
+</body>
+</html>
