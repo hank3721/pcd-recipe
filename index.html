@@ -159,6 +159,21 @@ textarea{width:100%;min-height:110px;font-family:"IBM Plex Mono",monospace;font-
 .msg{font-size:.9rem;margin-top:8px;line-height:1.6}
 .msg.err{color:var(--fail)} .msg.ok{color:var(--pass)}
 footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;line-height:1.7}
+.version-stamp{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem}
+.global-error{border:1.5px solid var(--fail);background:var(--fail-bg);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:.92rem;line-height:1.65;margin:0 0 12px;overflow-wrap:anywhere}
+.global-error b{color:var(--fail)}
+.rev-empty{grid-column:1/-1;border:1.5px solid var(--fail);background:var(--fail-bg);border-radius:14px;padding:14px;line-height:1.65}
+.rev-empty h3{margin:0 0 6px;color:var(--fail);font-size:1.05rem}
+.rev-empty p{margin:6px 0}
+.rev-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:11px 0}
+.rev-count{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--panel)}
+.rev-count.missing{border-color:var(--fail)}
+.rev-count .name{font-size:.84rem;font-weight:800;color:var(--muted)}
+.rev-count .n{font-size:1.45rem;font-weight:900;line-height:1.25}
+.rev-count.missing .n{color:var(--fail)}
+.rev-empty ol{margin:8px 0 8px 1.25em;padding:0}
+.rev-empty .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}
+@media(max-width:560px){.rev-counts{grid-template-columns:1fr}}
 .hidden{display:none!important}
 /* 建議實驗 */
 .sug-list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
@@ -231,6 +246,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
 </head>
 <body>
 <div class="wrap">
+  <div class="global-error hidden" id="globalError" role="alert"></div>
   <div class="topbar">
     <div class="tabs" role="tablist">
       <button id="tab-main" role="tab" aria-selected="true">分析與預測</button>
@@ -460,7 +476,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。</footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.28-empty-diagnosis（反向搜尋空結果診斷版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -478,6 +494,25 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
 
 <script>
 "use strict";
+/* 錯誤不要靜默空白：任何未攔截的 JS 錯誤都顯示在頁首橫幅 */
+function showGlobalError(message){
+  var box=document.getElementById("globalError");
+  if(!box)return;
+  box.textContent="";
+  var b=document.createElement("b");b.textContent="頁面發生錯誤：";
+  box.appendChild(b);
+  box.appendChild(document.createTextNode(
+    (message||"未知錯誤")+"。請先重新整理（GitHub 版可用 Ctrl+F5 硬重新整理）；"+
+    "若反覆出現，請記下這段訊息與頁尾版本戳記，再檢查資料庫資料是否完整。"));
+  box.classList.remove("hidden");
+}
+window.addEventListener("error",function(e){
+  showGlobalError(e&&e.message?e.message:"未知錯誤");
+});
+window.addEventListener("unhandledrejection",function(e){
+  var r=e&&e.reason;
+  showGlobalError(r&&r.message?r.message:String(r||"未知錯誤"));
+});
 /* ================= 原始 53 筆 ================= */
 var ORIGINAL_CSV = [
 "2026/11/20,,300,600,4000,1000,0,250,16,,100,1527.84,0.4693,2.0773,,15.28",
@@ -1528,7 +1563,90 @@ function gridValues(min,max,step){
   if(vals[vals.length-1]<max) vals.push(max);
   return vals;
 }
+var REV_OUTPUTS=[
+  {k:"stress",label:"Stress"},
+  {k:"u",label:"U%"},
+  {k:"ri",label:"RI"}
+];
+/* 訓練列定義與 buildModel 相同：該輸出有值、且 SiH4 有值才進模型 */
+function reverseTrainingCounts(){
+  var counts={};
+  REV_OUTPUTS.forEach(function(o){
+    counts[o.k]=state.rows.filter(function(r){
+      return r[o.k]!==null&&r[o.k]!==undefined&&r.sih4;
+    }).length;
+  });
+  return counts;
+}
+function showReverseEmpty(opts){
+  opts=opts||{};
+  var counts=reverseTrainingCounts();
+  var missing=REV_OUTPUTS.filter(function(o){return counts[o.k]===0;});
+  var total=(opts.total===null||opts.total===undefined)?null:opts.total;
+  $("revMsg").className="msg err";
+  $("revMsg").textContent="反向搜尋沒有可顯示的結果："+
+    (total!==null&&isFinite(total)?"網格共 "+fmt(total)+" 組，":"")+
+    "可預測並列入比較 0 組。"+
+    (missing.length
+      ?missing.map(function(o){return o.label;}).join("、")+" 沒有訓練資料，模型無法預測，全部組合都被跳過。"
+      :"請看下方診斷。");
+  var reasonHtml="";
+  if(opts.error){
+    reasonHtml="<p><b>搜尋時發生錯誤：</b><span class=\"mono\">"+esc(opts.error)+"</span></p>";
+  }else if(missing.length){
+    reasonHtml="<p><b>原因："+esc(missing.map(function(o){return o.label;}).join("、"))+
+      " 沒有訓練資料</b>，模型無法預測該輸出，所以每一組參數都被跳過，"+
+      "結果是 0 組可比較——不是「最接近的」沒排出來。</p>";
+  }else if(opts.invalidRange){
+    reasonHtml="<p><b>原因：搜尋範圍有異常值</b>（最小／最大不是有效數字），"+
+      "網格無法生成。請到設定頁檢查各參數的搜尋最小／最大，或還原預設設定後再搜。</p>";
+  }else{
+    reasonHtml="<p>三個輸出都有訓練資料，但這次沒有任何一組能算出有效預測值。"+
+      "請檢查設定頁的搜尋範圍是否被改成異常值，或還原預設設定後再搜一次。</p>";
+  }
+  $("revGrid").innerHTML=
+    '<div class="rev-empty" role="alert">'+
+    "<h3>反向搜尋沒有結果（0 組可比較）</h3>"+
+    reasonHtml+
+    "<p>目前資料庫共 <b>"+fmt(state.rows.length)+" 筆</b>，各輸出的訓練列如下"+
+    "（該欄有值、且 SiH4 有值，才算進模型）：</p>"+
+    '<div class="rev-counts">'+REV_OUTPUTS.map(function(o){
+      var n=counts[o.k];
+      return '<div class="rev-count'+(n===0?" missing":"")+'">'+
+        '<div class="name">'+esc(o.label)+" 訓練列</div>"+
+        '<div class="n mono">'+fmt(n)+' 筆</div>'+
+        (n===0?'<span class="badge fail">沒有訓練資料</span>'
+              :'<span class="badge pass">有訓練資料</span>')+
+        "</div>";
+    }).join("")+"</div>"+
+    "<p><b>接下來這樣檢查：</b></p><ol>"+
+    "<li>先到「資料庫」頁按「匯出 CSV」備份目前資料，再看"+
+    (missing.length?esc(missing.map(function(o){return o.label;}).join("、"))+" 那一欄":"各輸出欄位")+
+    "是不是整欄空白，或匯入時缺了該欄。</li>"+
+    "<li>補回該欄資料，或重新匯入一份欄位完整的 CSV，再回來搜尋。</li>"+
+    "<li>若確認目前資料不要了，可在資料庫頁按「還原原始 53 筆」"+
+    "（會取代目前全部資料，所以務必先匯出備份）；"+
+    "若懷疑是搜尋範圍被改壞，到設定頁按「還原預設設定」。</li></ol>"+
+    '<div class="actions">'+
+    '<button type="button" class="primary" data-rev-goto="tab-db">前往資料庫檢查</button>'+
+    '<button type="button" data-rev-goto="tab-set">前往設定檢查</button>'+
+    "</div></div>";
+  Array.prototype.forEach.call($("revGrid").querySelectorAll("[data-rev-goto]"),function(btn){
+    btn.addEventListener("click",function(){
+      var tab=$(btn.getAttribute("data-rev-goto"));
+      if(tab)tab.click();
+    });
+  });
+}
 function runReverse(){
+  try{
+    runReverseInner();
+  }catch(err){
+    if(window.console&&console.error)console.error(err);
+    showReverseEmpty({error:err&&err.message?err.message:String(err)});
+  }
+}
+function runReverseInner(){
   var t=targets();
   var wantS=parseNum($("wantStress").value),
       wantU=parseNum($("wantU").value),
@@ -1558,13 +1676,29 @@ function runReverse(){
     lists[widest.k]=gridValues(rg2.qMin,rg2.qMax,steps[widest.k]);
     total*=lists[widest.k].length;
   }
+  /* 空結果先診斷，不要掃完只留空白網格加誤導訊息 */
+  var invalidRange=PARAMS.some(function(p){
+    var rg=state.settings.ranges[p.k];
+    return !isFinite(rg.qMin)||!isFinite(rg.qMax)||
+      lists[p.k].some(function(v){return !isFinite(v);});
+  });
+  if(invalidRange||!isFinite(total)||total<=0){
+    showReverseEmpty({total:isFinite(total)?total:null,invalidRange:true});
+    return;
+  }
+  var trainCounts=reverseTrainingCounts();
+  if(REV_OUTPUTS.some(function(o){return trainCounts[o.k]===0;})){
+    showReverseEmpty({total:total});
+    return;
+  }
   var wantST=OUT_DEFS.stress.trans(wantS),wantUT=OUT_DEFS.u.trans(wantU);
   var results=[];
   var combo={};
   (function rec(i){
     if(i===PARAMS.length){
       var pr=predict(combo);
-      if(pr.stress===null||pr.u===null||pr.ri===null) return;
+      if(pr.stress===null||pr.u===null||pr.ri===null||
+         !isFinite(pr.stress)||!isFinite(pr.u)||!isFinite(pr.ri)) return;
       var dist=Math.abs(OUT_DEFS.stress.trans(pr.stress)-wantST)*1.2
               +Math.abs(OUT_DEFS.u.trans(pr.u)-wantUT)*0.8
               +Math.abs(pr.ri-wantRI)/0.01;
@@ -1586,6 +1720,10 @@ function runReverse(){
     });
     if(!dup)picked.push(r);
   });
+  if(!results.length||!picked.length){
+    showReverseEmpty({total:total});
+    return;
+  }
   var passCount=results.filter(function(r){
     return checkStress(r.pr.stress)&&checkU(r.pr.u)&&checkRI(r.pr.ri);}).length;
   $("revMsg").className="msg "+(passCount?"ok":"");
