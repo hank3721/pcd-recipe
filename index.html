@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
+<script>try{var __t=localStorage.getItem("pcd-recipe-theme");document.documentElement.setAttribute("data-theme",__t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <link rel="icon" href="data:," />
 <title>PCD Recipe 靜態版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -512,6 +513,289 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
   #chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:none!important}
   .hud-beam{display:none}
 }
+
+/* ============ 參數角色與代表色（全頁一致） ============ */
+:root{
+  --pc-sih4:#d97706;--pc-nh3:#7c3aed;--pc-n2:#0284c7;--pc-pressure:#0e7490;
+  --pc-lf:#65a30d;--pc-hf:#dc2626;--pc-es:#db2777;--pc-temp:#ea580c;
+  --pc-dep:#64748b;--pc-thickness:#0f766e;--pc-u:#16a34a;--pc-ri:#2563eb;
+  --pc-stress:#c026d3;--pc-dr:#a16207;
+}
+html[data-theme="dark"]{
+  --pc-sih4:#fbbf24;--pc-nh3:#c4b5fd;--pc-n2:#38bdf8;--pc-pressure:#22d3ee;
+  --pc-lf:#a3e635;--pc-hf:#f87171;--pc-es:#f472b6;--pc-temp:#fb923c;
+  --pc-dep:#cbd5e1;--pc-thickness:#2dd4bf;--pc-u:#4ade80;--pc-ri:#60a5fa;
+  --pc-stress:#e879f9;--pc-dr:#facc15;
+}
+.pavatar{display:inline-flex;flex:none;width:26px;height:26px;vertical-align:-7px;margin-right:6px;
+  border-radius:50%}
+.pavatar svg{width:100%;height:100%;display:block;overflow:visible}
+.pavatar.sm{width:20px;height:20px;vertical-align:-5px;margin-right:4px}
+.pavatar.lg{width:34px;height:34px;vertical-align:-11px}
+.ptag{display:inline-flex;align-items:center;gap:0;font-weight:800;color:var(--pc,var(--ink))}
+.pchar{font-size:.72rem;font-weight:700;color:var(--muted);margin-left:5px;white-space:nowrap}
+.slider-row{--pc:var(--accent)}
+.slider-row .lab b{color:var(--pc)}
+.slider-row input[type=range]::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 45%,transparent));
+  box-shadow:0 0 8px color-mix(in srgb,var(--pc) 55%,transparent)}
+.slider-row input[type=range]::-webkit-slider-thumb{border-color:var(--pc);
+  box-shadow:0 0 12px color-mix(in srgb,var(--pc) 80%,transparent)}
+.slider-row input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 45%,transparent))}
+.slider-row input[type=range]::-moz-range-thumb{border-color:var(--pc)}
+.slider-row input[type=number]{border-color:color-mix(in srgb,var(--pc) 55%,var(--line))}
+.pred{--pc:var(--accent);border-top:4px solid var(--pc)}
+.pred .name{color:var(--pc);font-size:.92rem}
+.pred .val{color:var(--ink)}
+.db-k{color:var(--pc,var(--muted));display:inline-flex;align-items:center}
+.db-k .pavatar{width:17px;height:17px;vertical-align:-4px;margin-right:3px}
+button.db-sort{--pc:var(--muted);border-color:color-mix(in srgb,var(--pc) 50%,var(--line));color:var(--pc)}
+button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-shadow:0 0 10px color-mix(in srgb,var(--pc) 55%,transparent)}
+.pdiff{--pc:var(--line);border-top:3px solid var(--pc)}
+.pdiff .pname{color:var(--pc)}
+.sug-params span,.chips span{--pc:var(--line);border-color:color-mix(in srgb,var(--pc) 55%,var(--line))}
+.sug-params .ptag,.chips .ptag{color:var(--pc)}
+.sens-row{--pc:var(--accent)}
+.sens-row .sens-bar i{background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 50%,#fff));
+  box-shadow:0 0 9px color-mix(in srgb,var(--pc) 55%,transparent)}
+.sens-row b.sens-name{color:var(--pc)}
+.diag{--pc:var(--accent);border-top:3px solid var(--pc)}
+.diag .t{color:var(--pc);font-weight:800}
+.param-set{--pc:var(--accent);border-left:4px solid var(--pc)}
+.param-set h4{color:var(--pc)}
+.cov{--pc:var(--accent);border-top:3px solid var(--pc)}
+.cov h3{color:var(--pc)}
+.legend .ptag{font-size:.9rem}
+.axis-range-grid .fld{--pc:var(--muted)}
+.axis-range-grid label{color:var(--pc)}
+.form-grid .fld{--pc:var(--ink)}
+.form-grid label{color:var(--pc);font-weight:800}
+.rev .params .ptag{font-size:.9rem}
+
+/* ============ 60fps：只用 transform / opacity 動畫 ============ */
+.hud-beam{top:0;transform:translateY(-130%);will-change:transform;animation:hudBeam60 9s linear infinite}
+@keyframes hudBeam60{0%{transform:translateY(-130%)}100%{transform:translateY(560%)}}
+.card{animation:none}
+.kpi::before{left:-60%;right:auto;width:220%;background:linear-gradient(90deg,var(--accent),var(--violet),var(--accent2),var(--accent));
+  background-size:auto;will-change:transform;animation:hudFlow60 3.4s linear infinite}
+@keyframes hudFlow60{0%{transform:translateX(0)}100%{transform:translateX(27.3%)}}
+.hud-ticker .track{will-change:transform}
+#hudCanvas{will-change:transform}
+.hud-fps{color:var(--pass);font-weight:700;letter-spacing:.08em;white-space:nowrap}
+
+/* 主題切換開關 */
+.theme-switch{display:inline-flex;border:1px solid rgba(0,229,199,.4);border-radius:999px;overflow:hidden;background:rgba(5,12,22,.85)}
+.theme-switch button{border:none;border-radius:0;background:transparent;color:#bfe6f2;min-height:34px;
+  padding:5px 13px;font-size:.82rem;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.theme-switch button+button{border-left:1px solid rgba(0,229,199,.25)}
+.theme-switch button[aria-pressed="true"]{background:linear-gradient(120deg,#00e5c7,#00b8ff);color:#02241f}
+.theme-switch button:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
+
+/* ============ 交易桌：雷達 + 排行榜 ============ */
+.desk-grid{display:grid;grid-template-columns:300px 1fr;gap:14px;margin:14px 0 0}
+.desk-grid>.card{margin:0}
+.desk-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.desk-title h2{flex:1}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pass);
+  box-shadow:0 0 10px var(--pass);animation:hudBlink 1.6s ease-in-out infinite}
+.radar{position:relative;width:min(248px,72vw);aspect-ratio:1;margin:12px auto 4px;border-radius:50%;
+  border:2px solid color-mix(in srgb,var(--pass) 65%,transparent);
+  background:
+    radial-gradient(circle,transparent 31%,color-mix(in srgb,var(--pass) 28%,transparent) 31.5%,transparent 32.5%,
+      transparent 55%,color-mix(in srgb,var(--pass) 24%,transparent) 55.5%,transparent 56.5%,
+      transparent 79%,color-mix(in srgb,var(--pass) 20%,transparent) 79.5%,transparent 80.5%),
+    linear-gradient(0deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 30%,transparent) 50%,transparent calc(50% + .5px)),
+    linear-gradient(90deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 30%,transparent) 50%,transparent calc(50% + .5px)),
+    radial-gradient(circle,color-mix(in srgb,var(--pass) 10%,transparent),transparent 72%);
+  overflow:hidden}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;will-change:transform;
+  background:conic-gradient(from 0deg,color-mix(in srgb,var(--pass) 42%,transparent) 0deg,
+    color-mix(in srgb,var(--pass) 14%,transparent) 42deg,transparent 78deg);
+  animation:radarSweep 4.2s linear infinite}
+@keyframes radarSweep{to{transform:rotate(360deg)}}
+.radar-blip{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
+  will-change:transform,opacity;animation:blipPulse 2.6s ease-in-out infinite}
+.radar-blip .pavatar{width:22px;height:22px;margin:0;vertical-align:0}
+@keyframes blipPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.22);opacity:1}}
+.radar-cap{text-align:center;color:var(--muted);font-size:.82rem;margin:6px 0 2px;line-height:1.55}
+.board{display:flex;flex-direction:column}
+.board-row{display:grid;grid-template-columns:34px 1.35fr 1fr .85fr;gap:10px;align-items:center;
+  padding:7px 8px;border-bottom:1px solid var(--line);font-size:.94rem}
+.board-row:last-child{border-bottom:none}
+.board-row.head{font-size:.76rem;font-weight:800;color:var(--muted);letter-spacing:.06em;padding:4px 8px}
+.board-rank{font-family:"Orbitron","IBM Plex Mono",monospace;font-weight:800;color:var(--muted);text-align:center}
+.board-row:nth-child(2) .board-rank{color:var(--accent2)}
+.board-name{font-weight:800;color:var(--pc,var(--ink));display:flex;align-items:center;min-width:0}
+.board-name .pchar{overflow:hidden;text-overflow:ellipsis}
+.board-val{font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:right;font-size:1.02rem}
+.board-delta{font-family:"IBM Plex Mono",monospace;font-weight:800;text-align:right;white-space:nowrap}
+.board-delta.up{color:var(--pass)} .board-delta.down{color:var(--fail)} .board-delta.flat{color:var(--muted)}
+@media(max-width:820px){
+  .desk-grid{grid-template-columns:1fr}
+  .board-row{grid-template-columns:28px 1.3fr 1fr .8fr;gap:7px;font-size:.88rem}
+  .board-name .pchar{display:none}
+}
+
+/* ============ 白色交易桌主題（Grok Bot Trading Desk 風） ============ */
+html[data-theme="light"]{color-scheme:light;background:#eef1f4;
+  --bg:#f4f6f8;--panel:#ffffff;--panel2:#eef2f5;--ink:#12202e;--muted:#5a6b7c;
+  --line:#d9e1e8;--accent:#009e6b;--accent2:#e8590c;--violet:#7c3aed;--accent-soft:#e4f5ec;
+  --pass:#009e5f;--pass-bg:#e1f6ea;--near:#b7791f;--near-bg:#fdf2da;
+  --fail:#d92d20;--fail-bg:#fdecea;--ins:#66788a;--ins-bg:#edf1f5;
+  --band:rgba(0,158,95,.15);--extra:rgba(232,89,12,.09);
+  --shadow:0 1px 3px rgba(16,24,40,.07),0 10px 28px rgba(16,24,40,.06)}
+html[data-theme="light"] body{background:
+  radial-gradient(1000px 480px at 88% -8%,rgba(0,158,107,.10),transparent 60%),
+  radial-gradient(820px 460px at -8% 16%,rgba(37,99,235,.07),transparent 60%),
+  linear-gradient(rgba(18,32,46,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(18,32,46,.045) 1px,transparent 1px),#f4f6f8;
+  background-size:auto,auto,44px 44px,44px 44px,auto}
+html[data-theme="light"] ::selection{background:rgba(0,158,107,.28);color:#12202e}
+html[data-theme="light"] #hudCanvas{opacity:.55}
+html[data-theme="light"] .hud-scanlines{background:repeating-linear-gradient(0deg,rgba(0,158,107,.035) 0 1px,transparent 1px 3px)}
+html[data-theme="light"] .hud-beam{background:linear-gradient(180deg,transparent,rgba(0,158,107,.05) 55%,rgba(0,158,107,.11) 92%,rgba(37,99,235,.07));
+  border-bottom:1px solid rgba(0,158,107,.30)}
+html[data-theme="light"] .hud-vignette{background:radial-gradient(120% 90% at 50% 40%,transparent 68%,rgba(90,107,124,.14))}
+html[data-theme="light"] .hud-strip{color:var(--muted)}
+html[data-theme="light"] .hud-strip .sys{color:var(--pass);text-shadow:none}
+html[data-theme="light"] .hud-strip .brand{color:#12202e;text-shadow:none}
+html[data-theme="light"] .hud-strip .brand em{color:var(--accent);text-shadow:none}
+html[data-theme="light"] .hud-strip .clock{color:var(--accent);text-shadow:none}
+html[data-theme="light"] .hud-fps{color:var(--pass)}
+html[data-theme="light"] .theme-switch{border-color:#c8d4de;background:#fff;box-shadow:0 1px 4px rgba(16,24,40,.08)}
+html[data-theme="light"] .theme-switch button{color:#5a6b7c}
+html[data-theme="light"] .theme-switch button+button{border-left-color:#e2e9ef}
+html[data-theme="light"] .theme-switch button[aria-pressed="true"]{background:linear-gradient(120deg,#00b377,#009e6b);color:#fff}
+html[data-theme="light"] .hud-ticker{border-color:#cfe5d8;background:linear-gradient(90deg,#e9f7ef,#eef4fb,#fdf3e7);
+  box-shadow:inset 0 0 14px rgba(0,158,107,.05)}
+html[data-theme="light"] .hud-ticker .track{color:#1d4d38}
+html[data-theme="light"] .topbar{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.88));
+  border-bottom:1px solid #d9e1e8;box-shadow:0 6px 20px rgba(16,24,40,.07)}
+html[data-theme="light"] .tabs button{background:#fff;border:1px solid #d3dde6;color:#33475c}
+html[data-theme="light"] .tabs button:hover{border-color:var(--accent);color:#12202e;box-shadow:0 2px 10px rgba(0,158,107,.16)}
+html[data-theme="light"] .tabs button[aria-selected="true"]{background:linear-gradient(120deg,#00b377,#009e6b);
+  border-color:#009e6b;color:#fff;box-shadow:0 4px 14px rgba(0,158,107,.30)}
+html[data-theme="light"] .card{background:#fff;border:1px solid #dfe6ec;border-radius:14px;box-shadow:var(--shadow)}
+html[data-theme="light"] .card::before{border-top-color:var(--accent);border-left-color:var(--accent);filter:none}
+html[data-theme="light"] .card::after{border-bottom-color:#b9c9d6;border-right-color:#b9c9d6;filter:none}
+html[data-theme="light"] .card h2{color:#12202e;text-shadow:none}
+html[data-theme="light"] .card h2::before{color:var(--accent);text-shadow:none}
+html[data-theme="light"] .card h3{color:#22364a}
+html[data-theme="light"] .sub{color:var(--muted)}
+html[data-theme="light"] .kpi{background:#fff;border:1px solid #dfe6ec;border-radius:14px;box-shadow:var(--shadow)}
+html[data-theme="light"] .kpi .n{color:#12202e;text-shadow:none;font-size:2.05rem}
+html[data-theme="light"] .kpi.pass .n{color:var(--pass);text-shadow:none}
+html[data-theme="light"] .kpi.near .n{color:var(--near);text-shadow:none}
+html[data-theme="light"] .kpi.ins .n{color:var(--ins);text-shadow:none}
+html[data-theme="light"] .targetline{background:linear-gradient(90deg,#e4f5ec,#eef4fb);border:1px solid #bfe3d2;box-shadow:none}
+html[data-theme="light"] .warn{background:linear-gradient(90deg,#fdf2da,#fdecea);border:1px solid #ecc987;box-shadow:none}
+html[data-theme="light"] button{background:#fff;border:1px solid #cfdae4;color:#22364a}
+html[data-theme="light"] button:hover{border-color:var(--accent);color:#12202e;box-shadow:0 2px 10px rgba(0,158,107,.16)}
+html[data-theme="light"] button.primary{background:linear-gradient(120deg,#00b377,#009e6b);border-color:#009e6b;color:#fff;
+  box-shadow:0 4px 14px rgba(0,158,107,.28)}
+html[data-theme="light"] button.primary:hover{color:#fff;box-shadow:0 6px 18px rgba(0,158,107,.36)}
+html[data-theme="light"] button.danger{color:var(--fail);border-color:#f0b8b3}
+html[data-theme="light"] button.danger:hover{border-color:var(--fail);color:var(--fail);box-shadow:0 2px 10px rgba(217,45,32,.16)}
+html[data-theme="light"] select,html[data-theme="light"] input[type=text],
+html[data-theme="light"] input[type=number],html[data-theme="light"] textarea{
+  background:#fff;border:1px solid #cfdae4;color:#12202e}
+html[data-theme="light"] select:focus,html[data-theme="light"] input[type=text]:focus,
+html[data-theme="light"] input[type=number]:focus,html[data-theme="light"] textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,158,107,.16)}
+html[data-theme="light"] label{color:var(--muted)}
+html[data-theme="light"] .segmented{background:#eef2f5;border:1px solid #cfdae4}
+html[data-theme="light"] .segmented button{color:#43566a;background:transparent}
+html[data-theme="light"] .segmented button+button{border-left:1px solid #d9e1e8}
+html[data-theme="light"] .segmented button[aria-pressed="true"]{background:linear-gradient(120deg,#00b377,#009e6b);
+  color:#fff;box-shadow:0 3px 10px rgba(0,158,107,.28)}
+html[data-theme="light"] input[type=range]::-webkit-slider-runnable-track{box-shadow:none}
+html[data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 1px 6px rgba(16,24,40,.22)}
+html[data-theme="light"] input[type=range]::-moz-range-thumb{background:#fff}
+html[data-theme="light"] .baseline-info,html[data-theme="light"] .point-detail{background:#f2f7f4;border:1px solid #cfe5d8}
+html[data-theme="light"] .legend,html[data-theme="light"] .legend-note{color:var(--muted)}
+html[data-theme="light"] .dot{border-color:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.14)}
+html[data-theme="light"] #chartBox,html[data-theme="light"] #relChartBox,html[data-theme="light"] #uncMapBox{
+  border:1px solid #d9e1e8;border-radius:12px;box-shadow:inset 0 0 20px rgba(0,158,107,.04);
+  background:linear-gradient(rgba(18,32,46,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(18,32,46,.05) 1px,transparent 1px),
+    radial-gradient(700px 320px at 50% 0%,rgba(0,158,107,.07),transparent 65%),#fbfcfd;
+  background-size:38px 38px,38px 38px,auto,auto}
+html[data-theme="light"] #chartBox svg path.fit-line,html[data-theme="light"] #relChartBox svg path.fit-line{
+  filter:drop-shadow(0 1px 2px rgba(16,24,40,.18))}
+html[data-theme="dark"] #chartBox svg path.fit-line,html[data-theme="dark"] #relChartBox svg path.fit-line{
+  filter:drop-shadow(0 0 5px rgba(0,229,199,.55)) drop-shadow(0 0 13px rgba(0,184,255,.35))}
+html[data-theme="light"] #chartBox .pt,html[data-theme="light"] #relChartBox .pt{filter:none}
+html[data-theme="light"] .pred,html[data-theme="light"] .rev,html[data-theme="light"] .sug,
+html[data-theme="light"] .diag,html[data-theme="light"] .cov,html[data-theme="light"] .todo-item,
+html[data-theme="light"] .param-set,html[data-theme="light"] .pdiff{background:#fbfcfd;border-color:#dfe6ec}
+html[data-theme="light"] .pred{border-top:4px solid var(--pc)}
+html[data-theme="light"] .pred .val{text-shadow:none;font-size:1.5rem}
+html[data-theme="light"] .pred.ok{border-color:#8fd6b4;background:#eefaf3;box-shadow:none}
+html[data-theme="light"] .pred.bad{border-color:#f0b8b3;background:#fdf1f0;box-shadow:none}
+html[data-theme="light"] .big-sec{color:var(--accent);text-shadow:none}
+html[data-theme="light"] .badge{box-shadow:none}
+html[data-theme="light"] .badge.pass{background:var(--pass-bg)} html[data-theme="light"] .badge.near{background:var(--near-bg)}
+html[data-theme="light"] .badge.fail,html[data-theme="light"] .badge.anom{background:var(--fail-bg)}
+html[data-theme="light"] .badge.ins{background:var(--ins-bg)} html[data-theme="light"] .badge.info{background:var(--accent-soft)}
+html[data-theme="light"] .badge.p1{background:linear-gradient(120deg,#00b377,#009e6b);color:#fff;border-color:#009e6b;box-shadow:none}
+html[data-theme="light"] .rev.top,html[data-theme="light"] .sug.p1{border-color:#8fd6b4;box-shadow:0 4px 16px rgba(0,158,107,.14)}
+html[data-theme="light"] .rev .rank,html[data-theme="light"] .sug-head .rank{color:var(--accent);text-shadow:none}
+html[data-theme="light"] .unc-bar,html[data-theme="light"] .sens-bar,html[data-theme="light"] .progress{
+  background:#e8eef3;border:1px solid #d9e1e8}
+html[data-theme="light"] .unc-bar i{box-shadow:none} html[data-theme="light"] .sens-bar i{box-shadow:none}
+html[data-theme="light"] .progress i{background:linear-gradient(90deg,#00b377,var(--pass));box-shadow:none}
+html[data-theme="light"] .chips span,html[data-theme="light"] .sug-params span{background:#fff}
+html[data-theme="light"] .chips span.gapv{background:var(--near-bg)}
+html[data-theme="light"] .slider-row{border-bottom:1px dashed #d9e1e8}
+html[data-theme="light"] .kv{border-bottom:1px dashed #d9e1e8}
+html[data-theme="light"] .db-scroll{border:1.5px solid #cfdae4;background:#fff;box-shadow:var(--shadow)}
+html[data-theme="light"] table.db th,html[data-theme="light"] table.db td{border-right:1px solid #e2e9ef;border-bottom:1px solid #e2e9ef}
+html[data-theme="light"] table.db thead th{background:#eef2f5;color:#12202e;box-shadow:inset 0 -1.5px 0 #b9c9d6}
+html[data-theme="light"] table.db tbody td{background:#fff}
+html[data-theme="light"] table.db tbody tr:nth-child(even) td{background:#f4f7f9}
+html[data-theme="light"] table.db tbody tr.anom-row td{background:#fdf1f0}
+html[data-theme="light"] table.db tbody tr:nth-child(even).anom-row td{background:#fbe7e5}
+html[data-theme="light"] table.db tbody tr:hover td,html[data-theme="light"] table.db tbody tr:focus-within td{background:#e9f7ef}
+html[data-theme="light"] table.db th:first-child,html[data-theme="light"] table.db td:first-child{box-shadow:inset -1.5px 0 0 #cfdae4}
+html[data-theme="light"] .db-v{color:#12202e} html[data-theme="light"] .db-gu{color:var(--muted)}
+html[data-theme="light"] button.db-sort{background:#fff}
+html[data-theme="light"] button.db-sort.on{color:#fff;box-shadow:none}
+@media(max-width:820px){
+  html[data-theme="light"] table.db tr{background:#fff;border-color:#cfdae4;box-shadow:var(--shadow)}
+  html[data-theme="light"] table.db tbody td{background:#f4f7f9;border-color:#dfe6ec}
+  html[data-theme="light"] table.db tbody tr:nth-child(even) td,html[data-theme="light"] table.db tbody tr.anom-row td,
+  html[data-theme="light"] table.db tbody tr:nth-child(even).anom-row td{background:#f4f7f9}
+  html[data-theme="light"] table.db tbody tr:hover td,html[data-theme="light"] table.db tbody tr:focus-within td{background:#f4f7f9}
+}
+html[data-theme="light"] .modal-back{background:rgba(18,32,46,.45)}
+html[data-theme="light"] .modal{background:#fff;border:1px solid #cfdae4;box-shadow:0 24px 60px rgba(16,24,40,.22)}
+html[data-theme="light"] .form-grid input{background:#fbfcfd;border-color:#cfdae4;color:#12202e}
+html[data-theme="light"] .form-grid input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(0,158,107,.16)}
+html[data-theme="light"] .form-group-title{color:var(--accent);border-bottom-color:#d9e1e8;text-shadow:none}
+html[data-theme="light"] footer{color:var(--muted)}
+html[data-theme="light"] .global-error{background:#fdf1f0;border-color:var(--fail);box-shadow:none}
+html[data-theme="light"] .rev-empty{background:#fdf1f0}
+html[data-theme="light"] .rev-count{background:#fff}
+html[data-theme="light"] ::-webkit-scrollbar-track{background:#e8eef3}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9fc9b5,#b9c9d6);border-color:#e8eef3}
+html[data-theme="light"] .radar{background:
+  radial-gradient(circle,transparent 31%,rgba(0,158,107,.30) 31.5%,transparent 32.5%,
+    transparent 55%,rgba(0,158,107,.26) 55.5%,transparent 56.5%,
+    transparent 79%,rgba(0,158,107,.22) 79.5%,transparent 80.5%),
+  linear-gradient(0deg,transparent calc(50% - .5px),rgba(0,158,107,.32) 50%,transparent calc(50% + .5px)),
+  linear-gradient(90deg,transparent calc(50% - .5px),rgba(0,158,107,.32) 50%,transparent calc(50% + .5px)),
+  radial-gradient(circle,rgba(0,158,107,.09),#f4fbf7 72%)}
+.db-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:4px;flex:none}
+.topbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+.card::before,.card::after{filter:none}
+#chartBox .pt,#relChartBox .pt{filter:none}
+html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{display:none}
+#chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:none}
+.kpi .n,.big-sec{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .hud-beam,.radar-sweep,.radar-blip,.live-dot,.kpi::before{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -520,11 +804,16 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
 <div class="hud-beam" aria-hidden="true"></div>
 <div class="hud-scanlines" aria-hidden="true"></div>
 <div class="wrap">
-  <div class="hud-strip" aria-hidden="true">
-    <span class="sys"><i></i>SYS.ONLINE</span>
-    <span class="brand">PCD<em>//</em>RECIPE&nbsp;HUD</span>
-    <span id="hudMethod">FIT: —</span>
-    <span class="clock" id="hudClock">--:--:--</span>
+  <div class="hud-strip">
+    <span class="sys" aria-hidden="true"><i></i>SYS.ONLINE</span>
+    <span class="brand" id="hudBrand" aria-hidden="true">PCD<em>//</em>TRADING&nbsp;DESK</span>
+    <span id="hudMethod" aria-hidden="true">FIT: —</span>
+    <span class="hud-fps" id="hudFps" aria-hidden="true" title="動畫以 60Hz 為目標，依裝置效能自動降載保流暢">60Hz</span>
+    <span class="theme-switch" role="group" aria-label="主題切換">
+      <button type="button" id="themeLight" aria-pressed="true">☀ 白色交易桌</button>
+      <button type="button" id="themeDark" aria-pressed="false">● 深色 HUD</button>
+    </span>
+    <span class="clock" id="hudClock" aria-hidden="true">--:--:--</span>
   </div>
   <div class="hud-ticker" aria-hidden="true"><span class="track" id="hudTicker">DATA STREAM CONNECTING…</span></div>
   <div class="global-error hidden" id="globalError" role="alert"></div>
@@ -547,6 +836,20 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
     </div>
     <div class="targetline" id="targetLine"></div>
     <div class="warn" id="dataWarn"></div>
+
+    <div class="desk-grid">
+      <section class="card" aria-label="參數雷達">
+        <div class="desk-title"><h2>參數雷達</h2><span class="live-dot" aria-hidden="true"></span></div>
+        <p class="sub" style="margin:0">每個參數都有自己的顏色與小角色，整頁找它都靠這個色。</p>
+        <div class="radar" aria-hidden="true"><div class="radar-sweep"></div><div id="radarBlips"></div></div>
+        <p class="radar-cap" id="radarCap"></p>
+      </section>
+      <section class="card" aria-label="參數排行榜">
+        <div class="desk-title"><h2>參數排行榜</h2><span class="live-dot" aria-hidden="true"></span></div>
+        <p class="sub" style="margin:0">目前配方／預測值 vs 歷史中位數，<b style="color:var(--pass)">▲ 綠漲</b> <b style="color:var(--fail)">▼ 紅跌</b>，依偏離幅度排序，拉滑桿即時更新。</p>
+        <div class="board" id="boardRows"></div>
+      </section>
+    </div>
 
     <section class="card">
       <h2>擬合方法</h2>
@@ -587,7 +890,7 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
         <span><span class="dot" style="background:var(--accent)"></span><span id="legendSameText">對齊基準點（全部實色）</span></span>
         <span><span class="dot faded-dot" style="background:var(--accent)"></span><span id="legendFadedText">開啟切換後其他組合淡化</span></span>
         <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點）</span>
-        <span id="chartNote"></span>
+        <span id="chartParamTag"></span><span id="chartNote"></span>
       </div>
       <p class="legend-note" id="legendNote"></p>
       <div id="chartBox"></div>
@@ -622,7 +925,7 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
         <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
         <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
         <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
-        <span id="relNote"></span>
+        <span id="relParamTag"></span><span id="relNote"></span>
       </div>
       <div id="relChartBox"></div>
       <div class="point-detail" id="relDetail">點圖上的點，這裡會列出該筆 X／Y 值與全部參數，並可標記為雜訊排除擬合或恢復。</div>
@@ -639,7 +942,7 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
       </section>
 
       <section class="card">
-        <h2>Dep_Time 預測</h2>
+        <h2><span data-pavatar="dep"></span>Dep_Time 預測</h2>
         <p class="sub">依左邊參數預測的 D/R，反算長到目標厚度要設幾秒。</p>
         <div class="kv"><span class="k">厚度目標 (Å)</span><span class="v"><input class="inline-num" type="number" id="thickTarget" step="10" min="100"></span></div>
         <div class="kv"><span class="k">預測 D/R (Å/s)</span><span class="v mono" id="depDR">–</span></div>
@@ -661,9 +964,9 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
       <h2>反向搜尋</h2>
       <p class="sub">填你想要的結果（可只填一個，留空的用目標中心值），在設定頁的搜尋範圍內網格搜尋，列最接近的前 8 組。逐項 ✓／✗ 是對三目標的判定，Dep_Time 是長到厚度目標的秒數。</p>
       <div class="controls">
-        <div class="fld"><label for="wantStress">想要的 Stress (dyne/cm²)</label><input type="text" id="wantStress" placeholder="例 -1.5E9" style="width:150px"></div>
-        <div class="fld"><label for="wantU">想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
-        <div class="fld"><label for="wantRI">想要的 RI</label><input type="number" id="wantRI" step="0.001" placeholder="例 1.925" style="width:110px"></div>
+        <div class="fld"><label for="wantStress"><span data-pavatar="stress"></span>想要的 Stress (dyne/cm²)</label><input type="text" id="wantStress" placeholder="例 -1.5E9" style="width:150px"></div>
+        <div class="fld"><label for="wantU"><span data-pavatar="u"></span>想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
+        <div class="fld"><label for="wantRI"><span data-pavatar="ri"></span>想要的 RI</label><input type="number" id="wantRI" step="0.001" placeholder="例 1.925" style="width:110px"></div>
         <button class="primary" id="revRun">搜尋</button>
       </div>
       <div class="msg" id="revMsg"></div>
@@ -805,7 +1108,7 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法與雜訊點排除狀態存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-hud-style（三種擬合＋參數關係圖＋雜訊點排除＋HUD 科技風版）</span></footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-white-desk-60fps（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋參數小角色＋60fps 版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -959,6 +1262,136 @@ function axisName(k){
   if(k==="ri")return "RI（無單位）";
   return v.label+" ("+v.unit+")";
 }
+
+/* ===== 每個參數的固定代表色與小小角色（全頁一致：標籤／滑桿／圖例／資料庫／關係圖） ===== */
+var PARAM_META={
+  sih4:{color:"#d97706",rgb:"217,119,6",name:"矽烷小黃",glyph:"Si",acc:"flame"},
+  nh3:{color:"#7c3aed",rgb:"124,58,237",name:"氨氣小紫",glyph:"NH",acc:"drop"},
+  n2:{color:"#0284c7",rgb:"2,132,199",name:"氮氣小藍",glyph:"N2",acc:"bubble"},
+  pressure:{color:"#0e7490",rgb:"14,116,144",name:"壓力小青",glyph:"P",acc:"gauge"},
+  lf:{color:"#65a30d",rgb:"101,163,13",name:"低頻小芽",glyph:"LF",acc:"leaf"},
+  hf:{color:"#dc2626",rgb:"220,38,38",name:"高頻小閃",glyph:"HF",acc:"bolt"},
+  es:{color:"#db2777",rgb:"219,39,119",name:"間距小粉",glyph:"ES",acc:"ruler"},
+  temp:{color:"#ea580c",rgb:"234,88,12",name:"溫度小橘",glyph:"T°",acc:"flame"},
+  dep:{color:"#64748b",rgb:"100,116,139",name:"時間小灰",glyph:"t",acc:"clock"},
+  thickness:{color:"#0f766e",rgb:"15,118,110",name:"厚度小綠",glyph:"Å",acc:"layer"},
+  u:{color:"#16a34a",rgb:"22,163,74",name:"均勻小圓",glyph:"U%",acc:"target"},
+  ri:{color:"#2563eb",rgb:"37,99,235",name:"折射小晶",glyph:"RI",acc:"gem"},
+  stress:{color:"#c026d3",rgb:"192,38,211",name:"應力小莓",glyph:"σ",acc:"wave"},
+  dr:{color:"#a16207",rgb:"161,98,7",name:"速率小金",glyph:"D/R",acc:"bolt"}
+};
+function paramMeta(k){return PARAM_META[k]||{color:"#64748b",rgb:"100,116,139",name:"",glyph:"?",acc:"bubble"};}
+function paramColorVar(k){return "var(--pc-"+k+")";}
+function paramAvatar(k,cls){
+  var m=paramMeta(k);
+  var acc="";
+  if(m.acc==="flame")acc='<path d="M20 1.5c2.6 3.4 4.6 5.4 4.6 8a4.6 4.6 0 1 1-9.2 0c0-2.6 2-4.6 4.6-8z" fill="'+m.color+'" stroke="#fff" stroke-width="1.4"/>';
+  else if(m.acc==="bolt")acc='<path d="M22.5 1 15 11h4.4L17 19l8.6-10.6h-4.5z" fill="#facc15" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>';
+  else if(m.acc==="drop")acc='<path d="M20 1.5c3 4.2 5 6.8 5 9.4a5 5 0 1 1-10 0c0-2.6 2-5.2 5-9.4z" fill="'+m.color+'" stroke="#fff" stroke-width="1.4"/>';
+  else if(m.acc==="leaf")acc='<path d="M27 2C20 2.6 15.4 7 14.8 13.6 21.4 13 26 8.6 27 2z" fill="#84cc16" stroke="#fff" stroke-width="1.3"/>';
+  else if(m.acc==="gem")acc='<path d="M20 1l6 6-6 8-6-8z" fill="#93c5fd" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>';
+  else if(m.acc==="clock")acc='<circle cx="20" cy="7.5" r="6" fill="#fff" stroke="'+m.color+'" stroke-width="2"/><path d="M20 4.5v3l2.4 1.6" stroke="'+m.color+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+  else if(m.acc==="target")acc='<circle cx="20" cy="7.5" r="6" fill="#fff" stroke="'+m.color+'" stroke-width="2"/><circle cx="20" cy="7.5" r="2.4" fill="'+m.color+'"/>';
+  else if(m.acc==="gauge")acc='<path d="M13.5 12a7 7 0 0 1 13 0" fill="none" stroke="'+m.color+'" stroke-width="2.4" stroke-linecap="round"/><path d="M20 12l3.6-4" stroke="'+m.color+'" stroke-width="2" stroke-linecap="round"/>';
+  else if(m.acc==="ruler")acc='<rect x="12" y="3" width="16" height="6" rx="1.6" fill="#fde68a" stroke="#fff" stroke-width="1.3"/><path d="M16 3v3M20 3v3M24 3v3" stroke="#92400e" stroke-width="1.2"/>';
+  else if(m.acc==="layer")acc='<path d="M20 2l9 4.5-9 4.5-9-4.5z" fill="'+m.color+'" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><path d="M11 11l9 4.5 9-4.5" fill="none" stroke="'+m.color+'" stroke-width="2"/>';
+  else if(m.acc==="wave")acc='<path d="M11 8c3-4.4 6 4.4 9 0s6 4.4 9 0" fill="none" stroke="'+m.color+'" stroke-width="2.6" stroke-linecap="round"/>';
+  else acc='<circle cx="15" cy="6" r="3.4" fill="'+m.color+'" fill-opacity=".55" stroke="#fff" stroke-width="1.2"/><circle cx="24.5" cy="4.5" r="2.4" fill="'+m.color+'" fill-opacity=".4" stroke="#fff" stroke-width="1.1"/>';
+  var fs=m.glyph.length>2?6.2:(m.glyph.length>1?7.4:8.6);
+  return '<span class="pavatar '+(cls||"")+'" style="--pc:'+paramColorVar(k)+'" title="'+esc(m.name)+'" aria-hidden="true">'+
+    '<svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="14.5" fill="'+m.color+'" stroke="#fff" stroke-width="1.8"/>'+
+    '<ellipse cx="20" cy="27.5" rx="8.6" ry="6.8" fill="#fff" fill-opacity=".92"/>'+
+    '<circle cx="15.4" cy="21.5" r="2" fill="#12202e"/><circle cx="24.6" cy="21.5" r="2" fill="#12202e"/>'+
+    '<path d="M17.4 26.2c.8 1.1 4.4 1.1 5.2 0" fill="none" stroke="#12202e" stroke-width="1.5" stroke-linecap="round"/>'+
+    acc+
+    '<circle cx="32.5" cy="33" r="6.6" fill="#12202e" stroke="#fff" stroke-width="1.5"/>'+
+    '<text x="32.5" y="'+(33+fs*0.36)+'" font-size="'+fs+'" font-weight="800" fill="#fff" text-anchor="middle" font-family="IBM Plex Mono,monospace">'+esc(m.glyph)+'</text>'+
+    '</svg></span>';
+}
+function paramTag(k,label,cls){
+  var m=paramMeta(k);
+  return '<span class="ptag" style="--pc:'+paramColorVar(k)+'">'+paramAvatar(k,cls||"sm")+
+    esc(label||k)+'<span class="pchar">'+esc(m.name)+'</span></span>';
+}
+/* 主題：深色 HUD／白色交易桌，選擇存 localStorage，切換不動任何數據 */
+var THEME_KEY="pcd-recipe-theme";
+function applyTheme(theme,persist){
+  theme=(theme==="light")?"light":"dark";
+  document.documentElement.setAttribute("data-theme",theme);
+  var meta=document.querySelector('meta[name="color-scheme"]');
+  if(meta)meta.setAttribute("content",theme);
+  ["themeDark","themeLight"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b)b.setAttribute("aria-pressed",
+      ((id==="themeLight")===(theme==="light"))?"true":"false");
+  });
+  var brand=document.getElementById("hudBrand");
+  if(brand)brand.innerHTML=(theme==="light")
+    ?'PCD<em>//</em>TRADING&nbsp;DESK':'PCD<em>//</em>RECIPE&nbsp;HUD';
+  if(persist!==false){
+    try{localStorage.setItem(THEME_KEY,theme);}catch(e){}
+    if(typeof state!=="undefined"&&state){state.theme=theme;save();}
+  }
+  if(typeof window.__hudSetTheme==="function")window.__hudSetTheme(theme);
+  return theme;
+}
+function currentTheme(){
+  return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";
+}
+/* 交易桌排行榜：目前配方／預測 vs 歷史中位數，綠漲紅跌，依偏離幅度排序 */
+function renderLeaderboard(pr){
+  var box=$("boardRows");if(!box)return;
+  pr=pr||predict(state.forward);
+  var cur={};
+  PARAMS.forEach(function(p){cur[p.k]=Number(state.forward[p.k]);});
+  cur.dep=Number(state.depInput);
+  cur.thickness=(pr.dr===null||pr.dr===undefined)?null:pr.dr*state.depInput;
+  cur.u=pr.u;cur.ri=pr.ri;cur.stress=pr.stress;cur.dr=pr.dr;
+  var rows=ALL_VARS.map(function(v){
+    var vals=state.rows.map(function(r){return r[v.k];})
+      .filter(function(x){return x!==null&&x!==undefined&&isFinite(x);});
+    var med=vals.length?median(vals):null;
+    var val=cur[v.k];
+    var delta=(val!==null&&val!==undefined&&med!==null&&med!==0)
+      ?(val-med)/Math.abs(med)*100:null;
+    return {v:v,val:val,med:med,delta:delta};
+  }).filter(function(r){return r.val!==null&&r.val!==undefined&&isFinite(r.val);});
+  rows.sort(function(a,b){
+    return Math.abs(b.delta||0)-Math.abs(a.delta||0);
+  });
+  box.innerHTML='<div class="board-row head"><span>名次</span><span>參數／角色</span>'+
+    '<span style="text-align:right">目前值</span><span style="text-align:right">vs 中位數</span></div>'+
+    rows.slice(0,10).map(function(r,i){
+      var d=r.delta;
+      var cls=(d===null||Math.abs(d)<0.05)?"flat":(d>0?"up":"down");
+      var arrow=cls==="up"?"▲ ":cls==="down"?"▼ ":"— ";
+      var dTxt=d===null?"—":arrow+(d>0?"+":"")+d.toFixed(1)+"%";
+      return '<div class="board-row" style="--pc:'+paramColorVar(r.v.k)+'">'+
+        '<span class="board-rank">'+(i+1)+'</span>'+
+        '<span class="board-name">'+paramAvatar(r.v.k,"sm")+esc(r.v.label)+
+        '<span class="pchar">'+esc(paramMeta(r.v.k).name)+'</span></span>'+
+        '<span class="board-val">'+esc(fmtCell(r.v.k,r.val))+
+        ' <small style="color:var(--muted)">'+esc(r.v.unit)+'</small></span>'+
+        '<span class="board-delta '+cls+'">'+esc(dTxt)+'</span></div>';
+    }).join("");
+}
+function renderRadar(){
+  var box=$("radarBlips");if(!box||box.childNodes.length)return;
+  var pos=[[50,16],[72,28],[84,52],[70,76],[50,86],[28,76],[16,52],[28,28],
+           [62,42],[38,62],[58,64],[42,38],[78,66],[22,66]];
+  box.innerHTML=ALL_VARS.map(function(v,i){
+    var p=pos[i%pos.length];
+    return '<span class="radar-blip" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*0.19).toFixed(2)+'s" title="'+
+      esc(v.label+"・"+paramMeta(v.k).name)+'">'+paramAvatar(v.k)+'</span>';
+  }).join("");
+}
+/* 滑桿連續輸入時，圖表重繪以 rAF 合併到下一幀（60fps，不卡頓） */
+var __rafPending={};
+function rafCoalesce(key,fn){
+  if(__rafPending[key])return;
+  __rafPending[key]=true;
+  requestAnimationFrame(function(){__rafPending[key]=false;fn();});
+}
 var FIT_METHODS={
   gp:{label:"Gaussian Process",
     desc:"<b>Gaussian Process（高斯過程）</b>：RBF 核＋量測噪聲，每個輸出各自以邊際似然自動選長度尺度與噪聲比（平滑滑桿再乘上長度尺度）。預測不確定度由後驗變異數給出、離實測越遠自然越寬，並以留一誤差校準，避免區間假性過窄。"},
@@ -997,7 +1430,7 @@ function loadState(){
   var fallback={rows:originalRows(),settings:defaultSettings(),
     forward:{},chartX:"sih4",chartY:"ri",depInput:140,sameBaselineOnly:false,
     chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false},
-    fitMethod:"krr",excludedIds:[],
+    fitMethod:"krr",excludedIds:[],theme:"light",
     rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null},
     todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf"};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
@@ -1051,6 +1484,7 @@ function loadState(){
     if(!PARAMS.some(function(p){return p.k===s.mapY;}))s.mapY="hf";
     if(s.mapX===s.mapY)s.mapY=(s.mapX==="hf"?"sih4":"hf");
     if(!FIT_METHODS[s.fitMethod])s.fitMethod="krr";
+    s.theme=(s.theme==="dark")?"dark":"light";
     if(!Array.isArray(s.excludedIds))s.excludedIds=[];
     var rowIds={};s.rows.forEach(function(r){rowIds[r.id]=1;});
     s.excludedIds=s.excludedIds.filter(function(id){return rowIds[id];});
@@ -1580,9 +2014,9 @@ function renderMethod(){
     " 目前排除雜訊點 <b>"+state.excludedIds.length+" 筆</b>，參與擬合 <b>"+includedRows().length+" / "+state.rows.length+" 筆</b>。";
   function diag(key,label){
     var o=model.outs[key];
-    if(!o)return '<div class="diag"><div class="v">—</div><div class="t">'+label+' 無訓練資料</div></div>';
-    return '<div class="diag"><div class="v mono">'+looText(key)+
-      '</div><div class="t">'+label+' 留一誤差（n='+o.n+'）<br>'+esc(o.hyperText||"")+'</div></div>';
+    if(!o)return '<div class="diag" style="--pc:'+paramColorVar(key)+'"><div class="v">—</div><div class="t">'+paramAvatar(key,"sm")+label+' 無訓練資料</div></div>';
+    return '<div class="diag" style="--pc:'+paramColorVar(key)+'"><div class="v mono">'+looText(key)+
+      '</div><div class="t">'+paramAvatar(key,"sm")+label+' 留一誤差（n='+o.n+'）<br>'+esc(o.hyperText||"")+'</div></div>';
   }
   $("methodDiag").innerHTML='<div class="diag-grid">'+
     diag("stress","Stress")+diag("u","U%")+diag("ri","RI")+diag("dr","D/R")+
@@ -1729,11 +2163,11 @@ function showPointDetail(r,opts){
   var missingParams=PARAMS.filter(function(p){return r[p.k]===null||r[p.k]===undefined;});
   var alignSummary=
     '<div class="align-grid">'+
-    '<div class="pdiff"><span class="pname">'+esc(yLabel)+' 原始值（實測）</span>'+
+    '<div class="pdiff" style="--pc:'+paramColorVar(yk)+'"><span class="pname">'+paramAvatar(yk,"sm")+esc(yLabel)+' 原始值（實測）</span>'+
       '<span class="pval mono">'+fmtCell(yk,al.raw)+'</span><small>實際量到的值，達標判定與點的顏色以此為準</small></div>'+
-    '<div class="pdiff"><span class="pname">'+esc(yLabel)+' 對齊後值（模型計算，非實測）</span>'+
+    '<div class="pdiff" style="--pc:'+paramColorVar(yk)+'"><span class="pname">'+paramAvatar(yk,"sm")+esc(yLabel)+' 對齊後值（模型計算，非實測）</span>'+
       '<span class="pval mono">'+fmtCell(yk,al.aligned)+'</span><small>其他參數換成基準組合後的位置</small></div>'+
-    '<div class="pdiff"><span class="pname">調整量（對齊後 − 原始）</span>'+
+    '<div class="pdiff" style="--pc:'+paramColorVar(yk)+'"><span class="pname">'+paramAvatar(yk,"sm")+'調整量（對齊後 − 原始）</span>'+
       '<span class="pval mono">'+fmtSignedY(yk,al.adjustment)+
       (al.factor!==null?' <small style="display:inline">（×'+al.factor.toFixed(3)+'）</small>':"")+
       '</span><small>'+(cls.same?"與基準相同組合，調整量應約為 0":"模型估計其他參數造成的差")+"</small></div>"+
@@ -1755,7 +2189,7 @@ function showPointDetail(r,opts){
     var note=missing
       ?baselineLabel+" "+fmtCell(p.k,baseline[p.k])+"，未記錄，不能算同基準"
       :baselineLabel+" "+fmtCell(p.k,baseline[p.k])+"，"+fmtDiff(d)+(isX?"（X 軸，不列入判定）":"");
-    return '<div class="pdiff '+kind+'"><span class="pname">'+esc(p.label)+
+    return '<div class="pdiff '+kind+'" style="--pc:'+paramColorVar(p.k)+'"><span class="pname">'+paramAvatar(p.k,"sm")+esc(p.label)+
       (isX?"（X 軸）":"")+' <span>'+esc(p.unit)+'</span></span>'+
       '<span class="pval mono">'+(missing?"未記錄":fmtCell(p.k,r[p.k]))+'</span>'+
       '<small>'+esc(note)+"</small></div>";
@@ -1837,7 +2271,7 @@ function renderChart(opts){
     "<b>擬合方法："+esc(FIT_METHODS[state.fitMethod].label)+"</b>；"+
     "<b>"+(alignedMode?"對齊基準":"曲線基準")+"（正向預測目前 recipe）：</b>"+
     PARAMS.map(function(p){
-      return esc(p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
+      return paramTag(p.k,p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
     }).join(" · ")+
     (alignedMode
       ?"<br>"+esc(formulaText)+"。改下方預測區參數，基準與所有對齊點即跟著重算。"
@@ -1957,10 +2391,10 @@ function renderChart(opts){
     s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
   });
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
-     esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
-  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
-     esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+     esc(paramMeta(xk).name)+'・'+esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+     esc(paramMeta(yk).name)+'・'+esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
   /* 擬合曲線：內插實線、外推虛線 */
   function pathOf(seg){
     return seg.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
@@ -1972,21 +2406,21 @@ function renderChart(opts){
     var clampY=function(v){return Math.max(mT,Math.min(mT+ih,v));};
     var bandPath=bandPts.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+clampY(Y(c.hi)).toFixed(1);}).join(" ")+
       bandPts.slice().reverse().map(function(c){return "L"+X(c.x).toFixed(1)+" "+clampY(Y(c.lo)).toFixed(1);}).join(" ")+" Z";
-    s+='<path d="'+bandPath+'" fill="var(--accent)" fill-opacity="0.13" stroke="none"><title>±1σ 不確定度（'+
+    s+='<path d="'+bandPath+'" fill="'+paramColorVar(yk)+'" fill-opacity="0.15" stroke="none"><title>±1σ 不確定度（'+
       esc(FIT_METHODS[state.fitMethod].label)+'）</title></path>';
   }
   var inner=curve.filter(function(c){return !c.extra;});
   var leftE=curve.filter(function(c){return c.x<=ob.min;});
   var rightE=curve.filter(function(c){return c.x>=ob.max;});
-  if(leftE.length>1)s+='<path d="'+pathOf(leftE)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
-  if(rightE.length>1)s+='<path d="'+pathOf(rightE)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
-  if(inner.length>1)s+='<path d="'+pathOf(inner)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  if(leftE.length>1)s+='<path class="fit-line" d="'+pathOf(leftE)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
+  if(rightE.length>1)s+='<path class="fit-line" d="'+pathOf(rightE)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.75"/>';
+  if(inner.length>1)s+='<path class="fit-line" d="'+pathOf(inner)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="3"/>';
   /* 目前正向預測位置 */
   var curP=Object.assign({},state.forward),curPr=predict(curP);
   var curY= yk==="thickness"?(curPr.dr!==null?curPr.dr*state.depInput:null):curPr[yk];
   if(curY!==null&&curP[xk]>=xLo&&curP[xk]<=xHi){
-    s+='<line x1="'+X(curP[xk])+'" y1="'+mT+'" x2="'+X(curP[xk])+'" y2="'+(mT+ih)+'" stroke="var(--accent2)" stroke-width="1.6" stroke-dasharray="4 4"/>';
-    s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>';
+    s+='<line x1="'+X(curP[xk])+'" y1="'+mT+'" x2="'+X(curP[xk])+'" y2="'+(mT+ih)+'" stroke="'+paramColorVar(xk)+'" stroke-width="1.8" stroke-dasharray="4 4"/>';
+    s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.8"/>';
     s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="11.5" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
   }
   /* 點（同 X 值微錯開避免完全重疊）；淡化點先畫，同基準實色點在上層。
@@ -2046,6 +2480,7 @@ function renderChart(opts){
   s+='</g>';
   s+='</svg>';
   $("chartBox").innerHTML=s;
+  $("chartParamTag").innerHTML=paramTag(xk,xParam.label)+" vs "+paramTag(yk,yLabel);
   $("chartNote").textContent=pts.length+" 個"+(alignedMode?"對齊基準點（模型計算）":"原始實測點")+
     "；"+FIT_METHODS[state.fitMethod].label+
     (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"")+
@@ -2145,15 +2580,15 @@ function showRelDetail(r,ctx){
   var st=statusOf(r),excluded=isExcluded(r.id);
   var cells=ALL_VARS.map(function(v){
     var isAxis=v.k===xk||v.k===yk;
-    return '<div class="pdiff'+(isAxis?" mismatch":"")+'"><span class="pname">'+esc(v.label)+
+    return '<div class="pdiff'+(isAxis?" mismatch":"")+'" style="--pc:'+paramColorVar(v.k)+'"><span class="pname">'+paramAvatar(v.k,"sm")+esc(v.label)+
       (v.k===xk?"（X 軸）":(v.k===yk?"（Y 軸）":""))+' <span>'+esc(v.unit)+'</span></span>'+
       '<span class="pval mono">'+(r[v.k]===null||r[v.k]===undefined?"未記錄":fmtCell(v.k,r[v.k]))+'</span></div>';
   }).join("");
   $("relDetail").innerHTML=
     "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+
     (excluded?'<span class="badge excluded">✕ 已排除擬合（雜訊點）</span> ':'<span class="badge info">參與擬合</span> ')+
-    "<b>"+esc(axisName(xk))+"</b> 原始值 <b class='mono'>"+relValueText(xk,r[xk])+"</b>；"+
-    "<b>"+esc(axisName(yk))+"</b> 原始值 <b class='mono'>"+relValueText(yk,r[yk])+"</b>"+
+    paramTag(xk,axisName(xk))+" 原始值 <b class='mono'>"+relValueText(xk,r[xk])+"</b>；"+
+    paramTag(yk,axisName(yk))+" 原始值 <b class='mono'>"+relValueText(yk,r[yk])+"</b>"+
     (ctx&&ctx.alignedText?"<br>"+esc(ctx.alignedText):"")+
     '<div class="param-diff-grid">'+cells+"</div>"+
     '<div class="point-actions">'+
@@ -2183,10 +2618,14 @@ function renderRelation(){
   if($("relY").options.length&&document.activeElement!==$("relY"))$("relY").value=yk;
   $("relModeRaw").setAttribute("aria-pressed",rel.mode==="raw"?"true":"false");
   $("relModeAligned").setAttribute("aria-pressed",rel.mode==="aligned"?"true":"false");
-  $("relXMinLabel").textContent="X 最小（"+axisName(xk)+"）";
-  $("relXMaxLabel").textContent="X 最大（"+axisName(xk)+"）";
-  $("relYMinLabel").textContent="Y 最小（"+axisName(yk)+"）";
-  $("relYMaxLabel").textContent="Y 最大（"+axisName(yk)+"）";
+  $("relXMinLabel").innerHTML=paramAvatar(xk,"sm")+"X 最小（"+esc(axisName(xk))+"）";
+  $("relXMaxLabel").innerHTML=paramAvatar(xk,"sm")+"X 最大（"+esc(axisName(xk))+"）";
+  $("relYMinLabel").innerHTML=paramAvatar(yk,"sm")+"Y 最小（"+esc(axisName(yk))+"）";
+  $("relYMaxLabel").innerHTML=paramAvatar(yk,"sm")+"Y 最大（"+esc(axisName(yk))+"）";
+  $("relXMinLabel").style.setProperty("--pc",paramColorVar(xk));
+  $("relXMaxLabel").style.setProperty("--pc",paramColorVar(xk));
+  $("relYMinLabel").style.setProperty("--pc",paramColorVar(yk));
+  $("relYMaxLabel").style.setProperty("--pc",paramColorVar(yk));
   [["relXMin",rel.xMin,xk],["relXMax",rel.xMax,xk],["relYMin",rel.yMin,yk],["relYMax",rel.yMax,yk]].forEach(function(pair){
     var inp=$(pair[0]);
     if(document.activeElement!==inp)
@@ -2422,10 +2861,10 @@ function renderRelation(){
   });
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
   function chartAxis(k){return k==="ri"?"RI":(k==="u"?"U%":axisName(k));}
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
-     esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
-  s+='<text x="20" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
-     esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+     esc(paramMeta(xk).name)+'・'+esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
+  s+='<text x="20" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
+     esc(paramMeta(yk).name)+'・'+esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
   s+='<g clip-path="url(#relClip)">';
   /* ±1σ 帶 */
   var bandPts=curve.filter(function(c){
@@ -2440,7 +2879,7 @@ function renderRelation(){
       upper=bandPts.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.hi).toFixed(1);}).join(" ");
       lower=bandPts.slice().reverse().map(function(c){return "L"+X(c.x).toFixed(1)+" "+Y(c.lo).toFixed(1);}).join(" ");
     }
-    s+='<path d="'+upper+" "+lower+' Z" fill="var(--accent)" fill-opacity="0.13" stroke="none"><title>±1σ 不確定度（'+
+    s+='<path d="'+upper+" "+lower+' Z" fill="'+paramColorVar(yk)+'" fill-opacity="0.15" stroke="none"><title>±1σ 不確定度（'+
       esc(FIT_METHODS[state.fitMethod].label)+'）</title></path>';
   }
   /* 曲線：內插實線、外推虛線 */
@@ -2449,9 +2888,9 @@ function renderRelation(){
   }
   var innerC=curve.filter(function(c){return !c.extra;});
   var extraC=curve.filter(function(c){return c.extra;});
-  if(extraC.length>1)s+='<path d="'+relPath(curve)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>';
-  if(innerC.length>1)s+='<path d="'+relPath(innerC)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
-  else if(curve.length>1&&!extraC.length)s+='<path d="'+relPath(curve)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  if(extraC.length>1)s+='<path class="fit-line" d="'+relPath(curve)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>';
+  if(innerC.length>1)s+='<path class="fit-line" d="'+relPath(innerC)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="3"/>';
+  else if(curve.length>1&&!extraC.length)s+='<path class="fit-line" d="'+relPath(curve)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="3"/>';
   /* 目前預測區配方位置 */
   var curPr=predict(baseline);
   function curVal(k){
@@ -2462,7 +2901,7 @@ function renderRelation(){
   }
   var curX=curVal(xk),curY=curVal(yk);
   if(curX!==null&&curY!==null&&isFinite(curX)&&isFinite(curY)){
-    s+='<circle cx="'+X(curX).toFixed(1)+'" cy="'+Y(curY).toFixed(1)+'" r="7.5" fill="none" stroke="var(--accent2)" stroke-width="2.6">'+
+    s+='<circle cx="'+X(curX).toFixed(1)+'" cy="'+Y(curY).toFixed(1)+'" r="7.5" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.8">'+
        '<title>目前預測區配方：'+esc(axisName(xk))+" "+esc(relValueText(xk,curX))+"、"+esc(axisName(yk))+" "+esc(relValueText(yk,curY))+"</title></circle>";
   }
   /* 實測點 */
@@ -2500,17 +2939,18 @@ function renderRelation(){
   s+='<g id="relSelectedLink">'+ghostSvg(selRow)+"</g>";
   s+="</g></svg>";
   box.innerHTML=s;
+  $("relParamTag").innerHTML=paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk));
   $("relInfo").innerHTML=
-    "<b>"+esc(axisName(xk))+" vs "+esc(axisName(yk))+"</b>；擬合方法 <b>"+
+    paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk))+"；擬合方法 <b>"+
     esc(FIT_METHODS[state.fitMethod].label)+"</b>。"+esc(curveNote)+"。"+
     "固定配方（預測區）："+PARAMS.map(function(p){
-      return esc(p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
-    }).join(" · ")+" · Dep_Time <b class='mono'>"+state.depInput+"</b> s。"+
+      return paramTag(p.k,p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
+    }).join(" · ")+" · "+paramTag("dep","Dep_Time")+" <b class='mono'>"+state.depInput+"</b> s。"+
     (canAlign
       ?(alignedMode?"目前顯示對齊基準點（模型計算、非實測，選取點虛線連回原始位置）；切「原始點」看實測散佈。"
                    :"目前顯示原始實測點，其他參數未固定，散佈含其他參數影響；切「對齊基準點」可看模型換成固定配方後的位置。")
       :"此軸組合無法對齊，顯示原始實測點。")+
-    "橙圈是目前預測區配方位置。";
+    "彩圈（X 軸參數色）是目前預測區配方位置。";
   $("relNote").textContent=pts.length+" 筆有 X／Y 值"+
     (hiddenN?"；"+hiddenN+" 筆在目前軸範圍外（調軸範圍或按自動可看回）":"")+
     (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"");
@@ -2547,7 +2987,9 @@ function buildSliders(){
   PARAMS.forEach(function(p){
     var rg=state.settings.ranges[p.k];
     var row=document.createElement("div");row.className="slider-row";
-    row.innerHTML='<div class="lab"><b>'+esc(p.label)+' <span class="unit">'+esc(p.unit)+'</span></b>'+
+    row.style.setProperty("--pc",paramColorVar(p.k));
+    row.innerHTML='<div class="lab"><b>'+paramAvatar(p.k)+esc(p.label)+
+      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span class="unit">'+esc(p.unit)+'</span></b>'+
       '<input type="number" id="num-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'"></div>'+
       '<input type="range" id="rng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'" aria-label="'+esc(p.label)+'">';
     box.appendChild(row);
@@ -2555,7 +2997,8 @@ function buildSliders(){
     rng.value=state.forward[p.k];num.value=state.forward[p.k];
     rng.addEventListener("input",function(){
       state.forward[p.k]=Number(rng.value);num.value=rng.value;save();
-      renderForward();renderChart();renderRelation();
+      renderForward();
+      rafCoalesce("charts",function(){renderChart();renderRelation();});
     });
     num.addEventListener("change",function(){
       var v=Number(num.value);if(!isFinite(v))return;
@@ -2568,17 +3011,17 @@ function markHtml(ok){return '<span class="mark '+(ok?"ok":"bad")+'">'+(ok?"✓"
 function renderForward(){
   var t=targets(),pr=predict(state.forward);
   var items=[
-    {name:"Stress",val:fmtStress(pr.stress),ok:checkStress(pr.stress),
+    {k:"stress",name:"Stress",val:fmtStress(pr.stress),ok:checkStress(pr.stress),
      tgt:"目標 "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+"<br>約 "+fmtStress(pr.stressLo)+" ～ "+fmtStress(pr.stressHi)},
-    {name:"U%",val:pr.u===null?"—":fmt(pr.u,2),ok:checkU(pr.u),
+    {k:"u",name:"U%",val:pr.u===null?"—":fmt(pr.u,2),ok:checkU(pr.u),
      tgt:"目標 &lt; "+t.uMax+"<br>約 "+fmt(pr.uLo,2)+" ～ "+fmt(pr.uHi,2)},
-    {name:"RI",val:pr.ri===null?"—":pr.ri.toFixed(4),ok:checkRI(pr.ri),
+    {k:"ri",name:"RI",val:pr.ri===null?"—":pr.ri.toFixed(4),ok:checkRI(pr.ri),
      tgt:"目標 "+t.riLo+" ～ "+t.riHi+"<br>約 "+(pr.riLo===null?"—":pr.riLo.toFixed(4))+" ～ "+(pr.riHi===null?"—":pr.riHi.toFixed(4))},
-    {name:"D/R (Å/s)",val:pr.dr===null?"—":fmt(pr.dr,2),ok:null,
+    {k:"dr",name:"D/R (Å/s)",val:pr.dr===null?"—":fmt(pr.dr,2),ok:null,
      tgt:"約 "+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"<br>Dep_Time 由此反算"}
   ];
   $("predGrid").innerHTML=items.map(function(it){
-    return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'"><div class="name"><span>'+it.name+'</span>'+
+    return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'" style="--pc:'+paramColorVar(it.k)+'"><div class="name"><span>'+paramAvatar(it.k,"sm")+it.name+'<span class="pchar">'+esc(paramMeta(it.k).name)+'</span></span>'+
       (it.ok===null?"":markHtml(it.ok))+'</div><div class="val mono">'+it.val+'</div><div class="tgt">'+it.tgt+"</div></div>";
   }).join("");
   var passN=[checkStress(pr.stress),checkU(pr.u),checkRI(pr.ri)].filter(Boolean).length;
@@ -2613,6 +3056,7 @@ function renderForward(){
     $("depInputThick").textContent=fmt(th,0)+" Å";
     $("depInputDiff").textContent=(th-t.thickness>=0?"+":"")+fmt(th-t.thickness,0)+" Å";
   }else{$("depInputThick").textContent="—";$("depInputDiff").textContent="—";}
+  renderLeaderboard(pr);
   return pr;
 }
 
@@ -2804,8 +3248,8 @@ function runReverseInner(){
       (pr.extrap.length?'<span class="badge near">外推 '+esc(pr.extrap.join("、"))+'</span>'
                        :'<span class="badge info">內插</span>')+
       ' <span class="badge info">可信度 '+pr.confidence+'</span></div>'+
-      '<div class="params mono">'+PARAMS.map(function(pp){
-        return pp.label+" <b>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b>";}).join(" · ")+'</div>'+
+      '<div class="params">'+PARAMS.map(function(pp){
+        return paramTag(pp.k,pp.label)+" <b class='mono'>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b>";}).join(" · ")+'</div>'+
       '<div class="outs">'+
       markHtml(checkStress(pr.stress))+' Stress <b class="mono">'+fmtStress(pr.stress)+'</b><br>'+
       markHtml(checkU(pr.u))+' U% <b class="mono">'+fmt(pr.u,2)+'</b>　'+
@@ -3137,7 +3581,7 @@ function shownSuggestions(){
 }
 function paramsChipsHtml(p){
   return PARAMS.map(function(pp){
-    return "<span>"+esc(pp.label)+" <b>"+fmtCell(pp.k,p[pp.k])+"</b> "+esc(pp.unit)+"</span>";
+    return '<span style="--pc:'+paramColorVar(pp.k)+'">'+paramTag(pp.k,pp.label)+" <b>"+fmtCell(pp.k,p[pp.k])+"</b> "+esc(pp.unit)+"</span>";
   }).join("");
 }
 function paramsText(p){
@@ -3152,8 +3596,8 @@ function renderSuggestionDiag(){
   function diag(key,label,fmtFn){
     var o=model.outs[key];
     if(!o)return '<div class="diag"><div class="v">—</div><div class="t">'+label+'</div></div>';
-    return '<div class="diag"><div class="v mono">'+fmtFn(o.looRmse)+
-      '</div><div class="t">'+label+' 留一誤差（n='+o.n+'）</div></div>';
+    return '<div class="diag" style="--pc:'+paramColorVar(key)+'"><div class="v mono">'+fmtFn(o.looRmse)+
+      '</div><div class="t">'+paramAvatar(key,"sm")+label+' 留一誤差（n='+o.n+'）</div></div>';
   }
   $("sugDiag").innerHTML='<div class="diag-grid">'+
     diag("stress","Stress",function(v){return v.toFixed(3);})+
@@ -3361,7 +3805,7 @@ function renderSensitivity(){
   $("sensBox").innerHTML=rows.map(function(r){
     var arrow=!r.estimable?"":(r.effect>1e-9?" ↑":(r.effect<-1e-9?" ↓":" →"));
     var width=r.estimable?Math.max(2,Math.abs(r.effect)/maxEffect*100):100;
-    return '<div class="sens-row"><div><b>'+esc(r.p.label)+'</b>'+
+    return '<div class="sens-row" style="--pc:'+paramColorVar(r.p.k)+'"><div><b class="sens-name">'+paramAvatar(r.p.k,"sm")+esc(r.p.label)+'<span class="pchar">'+esc(paramMeta(r.p.k).name)+'</span></b>'+
       '<div class="sug-meta">'+fmtCell(r.p.k,r.minusVal)+' → '+fmtCell(r.p.k,r.plusVal)+' '+esc(r.p.unit)+'</div></div>'+
       '<div class="sens-bar"><i class="'+(r.estimable?"":"na")+'" style="width:'+width+'%"></i></div>'+
       '<div class="sug-meta">'+(r.estimable
@@ -3435,10 +3879,10 @@ function renderUncertaintyMap(){
       fmt(yv,Number.isInteger(yv)?0:1)+'</text>';
   }
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
-    esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
-  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
-    esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+    esc(paramMeta(xk).name)+'・'+esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+    esc(paramMeta(yk).name)+'・'+esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
   state.rows.forEach(function(r){
     if(r[xk]===null||r[xk]===undefined||r[yk]===null||r[yk]===undefined)return;
     if(r[xk]<xr[0]||r[xk]>xr[1]||r[yk]<yr[0]||r[yk]>yr[1])return;
@@ -3486,7 +3930,8 @@ function renderCoverage(){
     var suggested=(SUGGESTED_VALUES[p.k]||[]).filter(function(v){
       return !vals.some(function(x){return x===v;});
     });
-    return '<div class="cov"><h3>'+esc(p.label)+' <span style="color:var(--muted);font-weight:400">'+
+    return '<div class="cov" style="--pc:'+paramColorVar(p.k)+'"><h3>'+paramAvatar(p.k,"sm")+esc(p.label)+
+      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span style="color:var(--muted);font-weight:400">'+
       esc(p.unit)+'</span> '+
       (vals.length<=1?'<span class="badge near">從未變過</span>':"")+'</h3>'+
       '<div class="sug-meta">做過 '+vals.length+' 個不同值'+
@@ -3566,8 +4011,9 @@ function renderDB(){
   function sortBtn(k,label){
     var on=dbSortKey===k;
     var arrow=on?(dbSortDir>0?" ▲":" ▼"):"";
-    return "<button type='button' class='db-sort"+(on?" on":"")+"' data-sort='"+k+
-      "' title='點此依 "+esc(label)+" 排序'>"+esc(label)+arrow+"</button>";
+    var pc=PARAM_META[k]?" style='--pc:"+paramColorVar(k)+"'":"";
+    return "<button type='button' class='db-sort"+(on?" on":"")+"' data-sort='"+k+"'"+pc+
+      " title='點此依 "+esc(label)+" 排序'>"+(PARAM_META[k]?paramAvatar(k,"sm"):"")+esc(label)+arrow+"</button>";
   }
   function kv(r,k){
     var v=r[k],miss=(v===null||v===undefined||v==="");
@@ -3575,7 +4021,7 @@ function renderDB(){
     if(!miss&&k==="u")cls+=checkU(v)?" ok":" bad";
     if(!miss&&k==="ri")cls+=checkRI(v)?" ok":" bad";
     if(!miss&&k==="stress")cls+=checkStress(v)?" ok":" bad";
-    return "<span class='db-kv'><span class='db-k'>"+esc(SHORT[k])+"</span>"+
+    return "<span class='db-kv'><span class='db-k' style='--pc:"+paramColorVar(k)+"'><i class='db-dot'></i>"+esc(SHORT[k])+"</span>"+
       "<span class='"+cls+"'>"+esc(fmtCell(k,v))+"</span></span>";
   }
   var head="<colgroup><col style='width:12%'><col style='width:12.5%'><col style='width:13.5%'>"+
@@ -3639,7 +4085,9 @@ function openEditor(id,opts){
     if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
     if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
     return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
-      '<div class="fld"><label for="mf-'+f.k+'">'+esc(f.label)+'</label>'+
+      '<div class="fld" style="--pc:'+(PARAM_META[f.k]?paramColorVar(f.k):"var(--ink)")+'"><label for="mf-'+f.k+'">'+
+      (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label)+
+      (PARAM_META[f.k]?'<span class="pchar">'+esc(paramMeta(f.k).name)+'</span>':"")+'</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
   }).join("");
   $("modalBack").classList.add("open");
@@ -3739,7 +4187,8 @@ function renderSettings(){
       return '<div class="fld"><label>'+label+'</label><input type="number" step="'+p.step+
         '" data-param="'+p.k+'" data-range="'+key+'" value="'+val+'"></div>';
     }
-    return '<div class="param-set"><h4>'+esc(p.label)+' <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
+    return '<div class="param-set" style="--pc:'+paramColorVar(p.k)+'"><h4>'+paramAvatar(p.k,"sm")+esc(p.label)+
+      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
       '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span></h4><div class="row">'+
       fld("滑桿最小","sMin",rg.sMin)+fld("滑桿最大","sMax",rg.sMax)+
       fld("搜尋最小","qMin",rg.qMin)+fld("搜尋最大","qMax",rg.qMax)+"</div></div>";
@@ -3792,6 +4241,17 @@ function refreshAll(rebuildSliders){
 
 /* ================= 初始化 ================= */
 function init(){
+  applyTheme(state.theme||"light",false);
+  try{localStorage.setItem(THEME_KEY,currentTheme());}catch(e){}
+  $("themeLight").addEventListener("click",function(){applyTheme("light");});
+  $("themeDark").addEventListener("click",function(){applyTheme("dark");});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pavatar]"),function(el){
+    el.innerHTML=paramAvatar(el.getAttribute("data-pavatar"),"sm");
+  });
+  renderRadar();
+  $("radarCap").innerHTML=ALL_VARS.map(function(v){
+    return paramTag(v.k,v.label);
+  }).join("　");
   buildModel();
   /* 圖表選項 */
   $("chartX").innerHTML=PARAMS.map(function(p){
@@ -3900,7 +4360,7 @@ function init(){
     state.settings.smoothing=Number(this.value);
     $("smoothVal").textContent=Number(this.value).toFixed(2);
     $("setSmooth").value=this.value;save();
-    buildModel();renderMethod();renderChart();renderRelation();renderForward();
+    rafCoalesce("smooth",function(){buildModel();renderMethod();renderChart();renderRelation();renderForward();});
   });
   $("smoothRange").addEventListener("change",function(){runReverse();renderSuggest();});
   /* Dep_Time */
@@ -4036,19 +4496,14 @@ function updateHud(){
     var mEl=document.getElementById("hudMethod");
     if(mEl)mEl.textContent="FIT: "+method.toUpperCase();
     var parts=[
-      "DATA STREAM ▸ 實驗總筆數 "+state.rows.length,
-      "參與擬合 "+includedRows().length+" 筆",
-      "三目標同時達標 "+counts.pass,
-      "接近達標 "+counts.near,
-      "未達標 "+counts.fail,
-      "資料不足 "+counts.ins,
+      "實驗 "+state.rows.length+" 筆",
+      "擬合中 "+includedRows().length+" 筆",
+      "達標 "+counts.pass+" ◆ 接近 "+counts.near+" ◆ 未達 "+counts.fail,
       "雜訊排除 "+state.excludedIds.length+" 筆",
-      "擬合方法 "+method,
-      "目標 Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+" dyne/cm²",
-      "U% < "+t.uMax,
-      "RI "+t.riLo+" ～ "+t.riHi,
+      method,
+      "RI "+t.riLo+"～"+t.riHi+" ◆ U% < "+t.uMax,
       "厚度目標 "+fmt(t.thickness)+" Å",
-      "SYS.ONLINE ▸ MODEL SYNCED"
+      "MODEL SYNCED"
     ];
     var line=parts.join("　◆　")+"　◆　";
     var tk=document.getElementById("hudTicker");
@@ -4060,92 +4515,151 @@ setInterval(hudClockTick,1000);
 updateHud();
 
 (function(){
+  /* 60fps 粒子引擎：rAF + delta-time 位移、無 shadowBlur 熱路徑、
+     FPS 監測自動降載（粒子數／連線距離／DPR），背景分頁自動暫停。 */
   var canvas=document.getElementById("hudCanvas");
   if(!canvas||!canvas.getContext)return;
-  var ctx=canvas.getContext("2d");
+  var ctx=canvas.getContext("2d",{alpha:true});
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var COLORS=["0,229,199","167,139,250","255,159,28","0,184,255"];
-  var W=0,H=0,nodes=[],pulses=[],raf=null;
+  var PALETTES={
+    dark:["0,229,199","167,139,250","255,159,28","0,184,255","46,255,143"],
+    light:["0,158,107","37,99,235","217,119,6","124,58,237","219,39,119"]
+  };
+  /* 參數角色色也進粒子，整頁顏色一致 */
+  try{
+    Object.keys(PARAM_META).forEach(function(k){PALETTES.dark.push(PARAM_META[k].rgb);});
+    Object.keys(PARAM_META).forEach(function(k){PALETTES.light.push(PARAM_META[k].rgb);});
+  }catch(e){}
+  var theme=(document.documentElement.getAttribute("data-theme")==="light")?"light":"dark";
+  var COLORS=PALETTES[theme];
+  var W=0,H=0,nodes=[],pulses=[],raf=null,lastTs=0,fpsEma=60,qualityTimer=0,frameCount=0,frameWindowStart=0;
+  var quality=(navigator.hardwareConcurrency>=8)?2:((navigator.hardwareConcurrency>=4)?1:0);
+  var fpsEl=document.getElementById("hudFps"),fpsShownAt=0;
+  /* quality 2=全效 1=中 0=低：粒子比例、連線距離、DPR 上限 */
+  var Q=[{ratio:.4,dist:.7,dpr:1},{ratio:.65,dist:.85,dpr:1.15},{ratio:1,dist:1,dpr:1.5}];
+  function targetCount(){
+    var base=Math.max(20,Math.min(46,Math.round(W*H/42000)));
+    return Math.max(14,Math.round(base*Q[quality].ratio));
+  }
+  function makeNode(i){
+    return {x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*22,vy:(Math.random()-.5)*22,
+      r:Math.random()*1.7+.9,c:COLORS[i%COLORS.length]};
+  }
   function resize(){
-    var dpr=Math.min(window.devicePixelRatio||1,1.75);
+    var dpr=Math.min(window.devicePixelRatio||1,Q[quality].dpr);
     W=window.innerWidth;H=window.innerHeight;
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
     canvas.style.width=W+"px";canvas.style.height=H+"px";
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    var count=Math.max(26,Math.min(72,Math.round(W*H/26000)));
-    nodes=[];
-    for(var i=0;i<count;i++){
-      nodes.push({
-        x:Math.random()*W,y:Math.random()*H,
-        vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,
-        r:Math.random()*1.7+.8,c:COLORS[i%COLORS.length]
-      });
-    }
-    if(reduced)draw(0);
+    var count=targetCount();
+    while(nodes.length<count)nodes.push(makeNode(nodes.length));
+    if(nodes.length>count)nodes.length=count;
+    nodes.forEach(function(n,i){n.c=COLORS[i%COLORS.length];
+      if(n.x>W)n.x=Math.random()*W;if(n.y>H)n.y=Math.random()*H;});
+    if(reduced)draw(0,0);
   }
-  function draw(now){
+  function draw(now,dt){
     ctx.clearRect(0,0,W,H);
-    var maxDist=W<640?118:152,i,j,a,b,dx,dy,d,alpha;
-    /* 連線 */
+    var maxDist=(W<640?112:148)*Q[quality].dist,i,j,a,b,dx,dy,d2,md2=maxDist*maxDist;
+    var step=dt/1000; /* 秒，位移與幀率無關，60Hz/120Hz 都同速 */
     for(i=0;i<nodes.length;i++){
       a=nodes[i];
+      if(step>0){
+        a.x+=a.vx*step;a.y+=a.vy*step;
+        if(a.x<-12)a.x=W+12;else if(a.x>W+12)a.x=-12;
+        if(a.y<-12)a.y=H+12;else if(a.y>H+12)a.y=-12;
+      }
+    }
+    ctx.lineWidth=1;
+    for(i=0;quality>0&&i<nodes.length;i++){
+      a=nodes[i];
       for(j=i+1;j<nodes.length;j++){
-        b=nodes[j];dx=a.x-b.x;dy=a.y-b.y;
-        if(Math.abs(dx)>maxDist||Math.abs(dy)>maxDist)continue;
-        d=Math.sqrt(dx*dx+dy*dy);
-        if(d<maxDist){
-          alpha=(1-d/maxDist)*.30;
+        b=nodes[j];dx=a.x-b.x;if(dx>maxDist||dx<-maxDist)continue;
+        dy=a.y-b.y;if(dy>maxDist||dy<-maxDist)continue;
+        d2=dx*dx+dy*dy;
+        if(d2<md2){
+          var alpha=(1-Math.sqrt(d2)/maxDist)*(theme==="light"?.34:.30);
           ctx.strokeStyle="rgba("+a.c+","+alpha.toFixed(3)+")";
-          ctx.lineWidth=1;
           ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
         }
       }
     }
-    /* 沿連線傳輸的數據脈衝 */
     for(i=pulses.length-1;i>=0;i--){
       var p=pulses[i];
-      p.t+=p.speed;
+      p.t+=p.speed*step;
       if(p.t>=1){pulses.splice(i,1);continue;}
-      var x=p.a.x+(p.b.x-p.a.x)*p.t, y=p.a.y+(p.b.y-p.a.y)*p.t;
+      var x=p.a.x+(p.b.x-p.a.x)*p.t,y=p.a.y+(p.b.y-p.a.y)*p.t;
       var fade=Math.sin(p.t*Math.PI);
-      ctx.fillStyle="rgba("+p.c+","+(0.85*fade).toFixed(3)+")";
-      ctx.shadowColor="rgba("+p.c+",.9)";ctx.shadowBlur=9;
-      ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();
-      ctx.shadowBlur=0;
+      ctx.fillStyle="rgba("+p.c+","+(0.16*fade).toFixed(3)+")";
+      ctx.beginPath();ctx.arc(x,y,6,0,6.2832);ctx.fill();
+      ctx.fillStyle="rgba("+p.c+","+(0.9*fade).toFixed(3)+")";
+      ctx.beginPath();ctx.arc(x,y,2.1,0,6.2832);ctx.fill();
     }
-    if(!reduced&&pulses.length<16&&Math.random()<.30&&nodes.length>1){
-      a=nodes[Math.floor(Math.random()*nodes.length)];
+    if(step>0&&pulses.length<(quality===0?6:14)&&Math.random()<.35&&nodes.length>1){
+      a=nodes[(Math.random()*nodes.length)|0];
       var best=null,bestD=1e12;
       for(j=0;j<nodes.length;j++){
         b=nodes[j];if(b===a)continue;
-        dx=a.x-b.x;dy=a.y-b.y;d=dx*dx+dy*dy;
-        if(d<bestD){bestD=d;best=b;}
+        dx=a.x-b.x;dy=a.y-b.y;d2=dx*dx+dy*dy;
+        if(d2<bestD){bestD=d2;best=b;}
       }
-      if(best&&bestD<maxDist*maxDist*1.7){
-        pulses.push({a:a,b:best,t:0,speed:.006+Math.random()*.012,c:a.c});
-      }
+      if(best&&bestD<md2*1.7)pulses.push({a:a,b:best,t:0,speed:.35+Math.random()*.7,c:a.c});
     }
-    /* 節點 */
     for(i=0;i<nodes.length;i++){
       a=nodes[i];
-      if(!reduced){
-        a.x+=a.vx;a.y+=a.vy;
-        if(a.x<-12)a.x=W+12;if(a.x>W+12)a.x=-12;
-        if(a.y<-12)a.y=H+12;if(a.y>H+12)a.y=-12;
-      }
-      ctx.fillStyle="rgba("+a.c+",.75)";
-      ctx.shadowColor="rgba("+a.c+",.85)";ctx.shadowBlur=7;
-      ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fill();
-      ctx.shadowBlur=0;
+      ctx.fillStyle="rgba("+a.c+","+(theme==="light"?.8:.85)+")";
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.2832);ctx.fill();
     }
   }
-  function loop(now){draw(now);raf=requestAnimationFrame(loop);}
+  function loop(ts){
+    raf=requestAnimationFrame(loop);
+    if(!lastTs){lastTs=ts;draw(ts,16.7);return;}
+    var dt=ts-lastTs;lastTs=ts;
+    if(dt>250)dt=250; /* 切回分頁不跳幀爆衝 */
+    if(dt>0){
+      var fps=1000/dt;
+      fpsEma=fpsEma*0.85+Math.min(fps,240)*0.15;
+      qualityTimer+=dt;
+      if(qualityTimer>1200){
+        qualityTimer=0;
+        if(fpsEma<52&&quality>0){quality--;resize();showQuality();}
+        else if(fpsEma>57&&quality<2){quality++;resize();showQuality();}
+      }
+      frameCount++;
+      if(!frameWindowStart)frameWindowStart=ts;
+      if(ts-frameWindowStart>=500){frameCount=0;frameWindowStart=ts;}
+    }
+    draw(ts,dt);
+  }
+  function start(){
+    if(reduced||raf!==null)return;
+    lastTs=0;raf=requestAnimationFrame(loop);
+  }
+  function stop(){
+    if(raf!==null)cancelAnimationFrame(raf);
+    raf=null;lastTs=0;
+  }
+  window.__hudSetTheme=function(t){
+    theme=(t==="light")?"light":"dark";
+    COLORS=PALETTES[theme];
+    nodes.forEach(function(n,i){n.c=COLORS[i%COLORS.length];});
+    pulses.forEach(function(p){p.c=p.a.c;});
+    if(reduced)draw(0,0);
+  };
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)stop();else start();
+  });
   var resizeTimer=null;
   window.addEventListener("resize",function(){
-    clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,160);
-  });
-  resize();
-  if(!reduced)raf=requestAnimationFrame(loop);
+    clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,140);
+  },{passive:true});
+  function showQuality(){
+    if(fpsEl)fpsEl.textContent="60Hz・"+["省電","平衡","全效"][quality];
+  }
+  resize();showQuality();
+  if(reduced){if(fpsEl)fpsEl.textContent="靜態模式";}
+  else start();
 })();
 </script>
 </body>
