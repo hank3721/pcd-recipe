@@ -514,7 +514,7 @@ footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
   .hud-beam{display:none}
 }
 
-/* ============ 參數角色與代表色（全頁一致） ============ */
+/* ============ 參數火柴人與代表色（全頁一致：彩色圓頭＋兩顆黑眼睛＋黑色火柴身體） ============ */
 :root{
   --pc-sih4:#d97706;--pc-nh3:#7c3aed;--pc-n2:#0284c7;--pc-pressure:#0e7490;
   --pc-lf:#65a30d;--pc-hf:#dc2626;--pc-es:#db2777;--pc-temp:#ea580c;
@@ -527,13 +527,29 @@ html[data-theme="dark"]{
   --pc-dep:#cbd5e1;--pc-thickness:#2dd4bf;--pc-u:#4ade80;--pc-ri:#60a5fa;
   --pc-stress:#e879f9;--pc-dr:#facc15;
 }
-.pavatar{display:inline-flex;flex:none;width:26px;height:26px;vertical-align:-7px;margin-right:6px;
-  border-radius:50%}
+.pavatar{display:inline-flex;flex:none;width:21px;height:27px;vertical-align:-8px;margin-right:5px}
 .pavatar svg{width:100%;height:100%;display:block;overflow:visible}
-.pavatar.sm{width:20px;height:20px;vertical-align:-5px;margin-right:4px}
-.pavatar.lg{width:34px;height:34px;vertical-align:-11px}
+.pavatar.sm{width:17px;height:22px;vertical-align:-6px;margin-right:4px}
+.pavatar.lg{width:27px;height:34px;vertical-align:-10px}
 .ptag{display:inline-flex;align-items:center;gap:0;font-weight:800;color:var(--pc,var(--ink))}
-.pchar{font-size:.72rem;font-weight:700;color:var(--muted);margin-left:5px;white-space:nowrap}
+/* 火柴人：頭是參數代表色、兩顆黑眼睛，身體統一黑色細線（跑步姿勢）；
+   深色版在黑色身體外加一圈淺色細邊，免得融進深底看不見 */
+.stick-head{fill:var(--pc);stroke:#141414;stroke-width:1.25}
+.stick-eye{fill:#111}
+.stick-limb path,.stick-torso path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.stick-halo{stroke:rgba(255,255,255,.9);stroke-width:4.7}
+.stick-body{stroke:#111;stroke-width:2.35}
+html[data-theme="dark"] .stick-halo{stroke:rgba(226,246,255,.95)}
+html[data-theme="dark"] .stick-head{stroke:rgba(255,255,255,.92)}
+/* 雷達上的小人跑步擺手擺腳（標籤裡的小人維持靜態跑姿） */
+.pavatar.run .stick-arm-a,.pavatar.run .stick-arm-b{transform-box:view-box;transform-origin:16px 20.5px}
+.pavatar.run .stick-leg-a,.pavatar.run .stick-leg-b{transform-box:view-box;transform-origin:15px 27px}
+.pavatar.run .stick-arm-a,.pavatar.run .stick-leg-b{animation:stickSwing .42s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
+.pavatar.run .stick-arm-b,.pavatar.run .stick-leg-a{animation:stickSwingR .42s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
+.pavatar.run .stick-headgrp{animation:stickBob .21s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
+@keyframes stickSwing{from{transform:rotate(-24deg)}to{transform:rotate(26deg)}}
+@keyframes stickSwingR{from{transform:rotate(26deg)}to{transform:rotate(-24deg)}}
+@keyframes stickBob{from{transform:translateY(0)}to{transform:translateY(-1.1px)}}
 .slider-row{--pc:var(--accent)}
 .slider-row .lab b{color:var(--pc)}
 .slider-row input[type=range]::-webkit-slider-runnable-track{
@@ -548,7 +564,7 @@ html[data-theme="dark"]{
 .pred .name{color:var(--pc);font-size:.92rem}
 .pred .val{color:var(--ink)}
 .db-k{color:var(--pc,var(--muted));display:inline-flex;align-items:center}
-.db-k .pavatar{width:17px;height:17px;vertical-align:-4px;margin-right:3px}
+.db-k .pavatar{width:14px;height:18px;vertical-align:-5px;margin-right:3px}
 button.db-sort{--pc:var(--muted);border-color:color-mix(in srgb,var(--pc) 50%,var(--line));color:var(--pc)}
 button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-shadow:0 0 10px color-mix(in srgb,var(--pc) 55%,transparent)}
 .pdiff{--pc:var(--line);border-top:3px solid var(--pc)}
@@ -613,10 +629,18 @@ button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-sha
     color-mix(in srgb,var(--pass) 14%,transparent) 42deg,transparent 78deg);
   animation:radarSweep 4.2s linear infinite}
 @keyframes radarSweep{to{transform:rotate(360deg)}}
-.radar-blip{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
-  will-change:transform,opacity;animation:blipPulse 2.6s ease-in-out infinite}
-.radar-blip .pavatar{width:22px;height:22px;margin:0;vertical-align:0}
-@keyframes blipPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.22);opacity:1}}
+#radarBlips{position:absolute;inset:0;z-index:2}
+.radar-center{position:absolute;left:50%;top:50%;z-index:1;width:36px;height:36px;margin:-18px 0 0 -18px;
+  border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--pass) 55%,transparent);
+  display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;
+  color:var(--muted);letter-spacing:.04em;pointer-events:none;
+  background:color-mix(in srgb,var(--panel) 55%,transparent)}
+/* 小人繞中心公轉：位置由 JS 以 transform 更新（60fps），下半圈跑向左邊時翻面 */
+.radar-blip{position:absolute;left:50%;top:50%;width:25px;height:32px;margin:-16px 0 0 -12.5px;
+  will-change:transform}
+.radar-blip .pavatar{width:25px;height:32px;margin:0;vertical-align:0;
+  transition:transform .22s ease;will-change:transform}
+.radar-blip.flip .pavatar{transform:scaleX(-1)}
 .radar-cap{text-align:center;color:var(--muted);font-size:.82rem;margin:6px 0 2px;line-height:1.55}
 .board{display:flex;flex-direction:column}
 .board-row{display:grid;grid-template-columns:34px 1.35fr 1fr .85fr;gap:10px;align-items:center;
@@ -626,14 +650,12 @@ button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-sha
 .board-rank{font-family:"Orbitron","IBM Plex Mono",monospace;font-weight:800;color:var(--muted);text-align:center}
 .board-row:nth-child(2) .board-rank{color:var(--accent2)}
 .board-name{font-weight:800;color:var(--pc,var(--ink));display:flex;align-items:center;min-width:0}
-.board-name .pchar{overflow:hidden;text-overflow:ellipsis}
 .board-val{font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:right;font-size:1.02rem}
 .board-delta{font-family:"IBM Plex Mono",monospace;font-weight:800;text-align:right;white-space:nowrap}
 .board-delta.up{color:var(--pass)} .board-delta.down{color:var(--fail)} .board-delta.flat{color:var(--muted)}
 @media(max-width:820px){
   .desk-grid{grid-template-columns:1fr}
   .board-row{grid-template-columns:28px 1.3fr 1fr .8fr;gap:7px;font-size:.88rem}
-  .board-name .pchar{display:none}
 }
 
 /* ============ 白色交易桌主題（Grok Bot Trading Desk 風） ============ */
@@ -793,7 +815,11 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 #chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:none}
 .kpi .n,.big-sec{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .hud-beam,.radar-sweep,.radar-blip,.live-dot,.kpi::before{animation:none!important}
+  .hud-beam,.radar-sweep,.live-dot,.kpi::before,
+  .pavatar.run .stick-arm-a,.pavatar.run .stick-arm-b,
+  .pavatar.run .stick-leg-a,.pavatar.run .stick-leg-b,
+  .pavatar.run .stick-headgrp{animation:none!important}
+  .radar-blip .pavatar{transition:none}
 }
 
 </style>
@@ -840,8 +866,8 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
     <div class="desk-grid">
       <section class="card" aria-label="參數雷達">
         <div class="desk-title"><h2>參數雷達</h2><span class="live-dot" aria-hidden="true"></span></div>
-        <p class="sub" style="margin:0">每個參數都有自己的顏色與小角色，整頁找它都靠這個色。</p>
-        <div class="radar" aria-hidden="true"><div class="radar-sweep"></div><div id="radarBlips"></div></div>
+        <p class="sub" style="margin:0">14 個小人繞著中心跑：越靠近歷史中位數越靠中間，離中位數越遠越靠外圈，拉滑桿半徑跟著變。頭的顏色就是該參數的代表色。</p>
+        <div class="radar" aria-hidden="true"><div class="radar-sweep"></div><div class="radar-center">中位數</div><div id="radarBlips"></div></div>
         <p class="radar-cap" id="radarCap"></p>
       </section>
       <section class="card" aria-label="參數排行榜">
@@ -1108,7 +1134,7 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-white-desk-60fps（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋參數小角色＋60fps 版）</span></footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-stick-orbit（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋火柴人小人繞中心跑＋60fps 版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -1263,55 +1289,49 @@ function axisName(k){
   return v.label+" ("+v.unit+")";
 }
 
-/* ===== 每個參數的固定代表色與小小角色（全頁一致：標籤／滑桿／圖例／資料庫／關係圖） ===== */
+/* ===== 每個參數的固定代表色（全頁一致：標籤／滑桿／圖例／資料庫／關係圖） =====
+   小人造型統一：彩色圓頭（代表色）＋兩顆黑眼睛＋黑色火柴人身體，不再有名字 */
 var PARAM_META={
-  sih4:{color:"#d97706",rgb:"217,119,6",name:"矽烷小黃",glyph:"Si",acc:"flame"},
-  nh3:{color:"#7c3aed",rgb:"124,58,237",name:"氨氣小紫",glyph:"NH",acc:"drop"},
-  n2:{color:"#0284c7",rgb:"2,132,199",name:"氮氣小藍",glyph:"N2",acc:"bubble"},
-  pressure:{color:"#0e7490",rgb:"14,116,144",name:"壓力小青",glyph:"P",acc:"gauge"},
-  lf:{color:"#65a30d",rgb:"101,163,13",name:"低頻小芽",glyph:"LF",acc:"leaf"},
-  hf:{color:"#dc2626",rgb:"220,38,38",name:"高頻小閃",glyph:"HF",acc:"bolt"},
-  es:{color:"#db2777",rgb:"219,39,119",name:"間距小粉",glyph:"ES",acc:"ruler"},
-  temp:{color:"#ea580c",rgb:"234,88,12",name:"溫度小橘",glyph:"T°",acc:"flame"},
-  dep:{color:"#64748b",rgb:"100,116,139",name:"時間小灰",glyph:"t",acc:"clock"},
-  thickness:{color:"#0f766e",rgb:"15,118,110",name:"厚度小綠",glyph:"Å",acc:"layer"},
-  u:{color:"#16a34a",rgb:"22,163,74",name:"均勻小圓",glyph:"U%",acc:"target"},
-  ri:{color:"#2563eb",rgb:"37,99,235",name:"折射小晶",glyph:"RI",acc:"gem"},
-  stress:{color:"#c026d3",rgb:"192,38,211",name:"應力小莓",glyph:"σ",acc:"wave"},
-  dr:{color:"#a16207",rgb:"161,98,7",name:"速率小金",glyph:"D/R",acc:"bolt"}
+  sih4:{color:"#d97706",rgb:"217,119,6"},
+  nh3:{color:"#7c3aed",rgb:"124,58,237"},
+  n2:{color:"#0284c7",rgb:"2,132,199"},
+  pressure:{color:"#0e7490",rgb:"14,116,144"},
+  lf:{color:"#65a30d",rgb:"101,163,13"},
+  hf:{color:"#dc2626",rgb:"220,38,38"},
+  es:{color:"#db2777",rgb:"219,39,119"},
+  temp:{color:"#ea580c",rgb:"234,88,12"},
+  dep:{color:"#64748b",rgb:"100,116,139"},
+  thickness:{color:"#0f766e",rgb:"15,118,110"},
+  u:{color:"#16a34a",rgb:"22,163,74"},
+  ri:{color:"#2563eb",rgb:"37,99,235"},
+  stress:{color:"#c026d3",rgb:"192,38,211"},
+  dr:{color:"#a16207",rgb:"161,98,7"}
 };
-function paramMeta(k){return PARAM_META[k]||{color:"#64748b",rgb:"100,116,139",name:"",glyph:"?",acc:"bubble"};}
+function paramMeta(k){return PARAM_META[k]||{color:"#64748b",rgb:"100,116,139"};}
 function paramColorVar(k){return "var(--pc-"+k+")";}
 function paramAvatar(k,cls){
   var m=paramMeta(k);
-  var acc="";
-  if(m.acc==="flame")acc='<path d="M20 1.5c2.6 3.4 4.6 5.4 4.6 8a4.6 4.6 0 1 1-9.2 0c0-2.6 2-4.6 4.6-8z" fill="'+m.color+'" stroke="#fff" stroke-width="1.4"/>';
-  else if(m.acc==="bolt")acc='<path d="M22.5 1 15 11h4.4L17 19l8.6-10.6h-4.5z" fill="#facc15" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>';
-  else if(m.acc==="drop")acc='<path d="M20 1.5c3 4.2 5 6.8 5 9.4a5 5 0 1 1-10 0c0-2.6 2-5.2 5-9.4z" fill="'+m.color+'" stroke="#fff" stroke-width="1.4"/>';
-  else if(m.acc==="leaf")acc='<path d="M27 2C20 2.6 15.4 7 14.8 13.6 21.4 13 26 8.6 27 2z" fill="#84cc16" stroke="#fff" stroke-width="1.3"/>';
-  else if(m.acc==="gem")acc='<path d="M20 1l6 6-6 8-6-8z" fill="#93c5fd" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>';
-  else if(m.acc==="clock")acc='<circle cx="20" cy="7.5" r="6" fill="#fff" stroke="'+m.color+'" stroke-width="2"/><path d="M20 4.5v3l2.4 1.6" stroke="'+m.color+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  else if(m.acc==="target")acc='<circle cx="20" cy="7.5" r="6" fill="#fff" stroke="'+m.color+'" stroke-width="2"/><circle cx="20" cy="7.5" r="2.4" fill="'+m.color+'"/>';
-  else if(m.acc==="gauge")acc='<path d="M13.5 12a7 7 0 0 1 13 0" fill="none" stroke="'+m.color+'" stroke-width="2.4" stroke-linecap="round"/><path d="M20 12l3.6-4" stroke="'+m.color+'" stroke-width="2" stroke-linecap="round"/>';
-  else if(m.acc==="ruler")acc='<rect x="12" y="3" width="16" height="6" rx="1.6" fill="#fde68a" stroke="#fff" stroke-width="1.3"/><path d="M16 3v3M20 3v3M24 3v3" stroke="#92400e" stroke-width="1.2"/>';
-  else if(m.acc==="layer")acc='<path d="M20 2l9 4.5-9 4.5-9-4.5z" fill="'+m.color+'" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><path d="M11 11l9 4.5 9-4.5" fill="none" stroke="'+m.color+'" stroke-width="2"/>';
-  else if(m.acc==="wave")acc='<path d="M11 8c3-4.4 6 4.4 9 0s6 4.4 9 0" fill="none" stroke="'+m.color+'" stroke-width="2.6" stroke-linecap="round"/>';
-  else acc='<circle cx="15" cy="6" r="3.4" fill="'+m.color+'" fill-opacity=".55" stroke="#fff" stroke-width="1.2"/><circle cx="24.5" cy="4.5" r="2.4" fill="'+m.color+'" fill-opacity=".4" stroke="#fff" stroke-width="1.1"/>';
-  var fs=m.glyph.length>2?6.2:(m.glyph.length>1?7.4:8.6);
-  return '<span class="pavatar '+(cls||"")+'" style="--pc:'+paramColorVar(k)+'" title="'+esc(m.name)+'" aria-hidden="true">'+
-    '<svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="14.5" fill="'+m.color+'" stroke="#fff" stroke-width="1.8"/>'+
-    '<ellipse cx="20" cy="27.5" rx="8.6" ry="6.8" fill="#fff" fill-opacity=".92"/>'+
-    '<circle cx="15.4" cy="21.5" r="2" fill="#12202e"/><circle cx="24.6" cy="21.5" r="2" fill="#12202e"/>'+
-    '<path d="M17.4 26.2c.8 1.1 4.4 1.1 5.2 0" fill="none" stroke="#12202e" stroke-width="1.5" stroke-linecap="round"/>'+
-    acc+
-    '<circle cx="32.5" cy="33" r="6.6" fill="#12202e" stroke="#fff" stroke-width="1.5"/>'+
-    '<text x="32.5" y="'+(33+fs*0.36)+'" font-size="'+fs+'" font-weight="800" fill="#fff" text-anchor="middle" font-family="IBM Plex Mono,monospace">'+esc(m.glyph)+'</text>'+
+  var pc=PARAM_META[k]?paramColorVar(k):m.color;
+  function limb(clsName,d){
+    return '<g class="stick-limb '+clsName+'"><path class="stick-halo" d="'+d+
+      '"/><path class="stick-body" d="'+d+'"/></g>';
+  }
+  return '<span class="pavatar '+(cls||"")+'" style="--pc:'+pc+'" aria-hidden="true">'+
+    '<svg viewBox="0 0 32 40" focusable="false">'+
+    limb("stick-arm-b","M16 20.5 L10.8 23.8 L7.8 20.8")+
+    limb("stick-leg-b","M15 27 L9.8 30.8 L5.8 29.6")+
+    '<g class="stick-torso"><path class="stick-halo" d="M16.6 17.4 L15 27"/>'+
+    '<path class="stick-body" d="M16.6 17.4 L15 27"/></g>'+
+    limb("stick-leg-a","M15 27 L20.4 30.2 L22.2 36")+
+    limb("stick-arm-a","M16 20.5 L21.2 23.2 L24.2 20.2")+
+    '<g class="stick-headgrp"><circle class="stick-head" cx="17" cy="9.6" r="8.1"/>'+
+    '<circle class="stick-eye" cx="14.2" cy="9.6" r="1.45"/>'+
+    '<circle class="stick-eye" cx="19.8" cy="9.6" r="1.45"/></g>'+
     '</svg></span>';
 }
 function paramTag(k,label,cls){
-  var m=paramMeta(k);
   return '<span class="ptag" style="--pc:'+paramColorVar(k)+'">'+paramAvatar(k,cls||"sm")+
-    esc(label||k)+'<span class="pchar">'+esc(m.name)+'</span></span>';
+    esc(label||k)+'</span>';
 }
 /* 主題：深色 HUD／白色交易桌，選擇存 localStorage，切換不動任何數據 */
 var THEME_KEY="pcd-recipe-theme";
@@ -1338,28 +1358,48 @@ function applyTheme(theme,persist){
 function currentTheme(){
   return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";
 }
-/* 交易桌排行榜：目前配方／預測 vs 歷史中位數，綠漲紅跌，依偏離幅度排序 */
-function renderLeaderboard(pr){
-  var box=$("boardRows");if(!box)return;
+/* 目前配方／預測 vs 歷史中位數：排行榜與雷達公轉半徑共用同一份計算 */
+function quantileSorted(a,q){
+  if(!a.length)return null;
+  var pos=(a.length-1)*q,base=Math.floor(pos),rest=pos-base;
+  return a[base+1]!==undefined?a[base]+rest*(a[base+1]-a[base]):a[base];
+}
+function currentVarRows(pr){
   pr=pr||predict(state.forward);
   var cur={};
   PARAMS.forEach(function(p){cur[p.k]=Number(state.forward[p.k]);});
   cur.dep=Number(state.depInput);
   cur.thickness=(pr.dr===null||pr.dr===undefined)?null:pr.dr*state.depInput;
   cur.u=pr.u;cur.ri=pr.ri;cur.stress=pr.stress;cur.dr=pr.dr;
-  var rows=ALL_VARS.map(function(v){
+  return ALL_VARS.map(function(v){
     var vals=state.rows.map(function(r){return r[v.k];})
-      .filter(function(x){return x!==null&&x!==undefined&&isFinite(x);});
+      .filter(function(x){return x!==null&&x!==undefined&&isFinite(x);})
+      .sort(function(a,b){return a-b;});
     var med=vals.length?median(vals):null;
     var val=cur[v.k];
     var delta=(val!==null&&val!==undefined&&med!==null&&med!==0)
       ?(val-med)/Math.abs(med)*100:null;
-    return {v:v,val:val,med:med,delta:delta};
-  }).filter(function(r){return r.val!==null&&r.val!==undefined&&isFinite(r.val);});
+    /* 公轉半徑的距離尺度：以歷史四分位距為單位，各參數才可比；
+       歷史幾乎沒變過的參數（N2／LF／Temp 等）改用滑桿範圍當尺度 */
+    var scale=vals.length?(quantileSorted(vals,.75)-quantileSorted(vals,.25)):0;
+    if(!(scale>0)){
+      var p=PARAMS.filter(function(pp){return pp.k===v.k;})[0];
+      if(p)scale=(p.slider[1]-p.slider[0])/8;
+      else if(vals.length)scale=(vals[vals.length-1]-vals[0])/4;
+      if(!(scale>0))scale=Math.max(Math.abs(med||0)*0.1,1);
+    }
+    return {v:v,val:val,med:med,delta:delta,scale:scale};
+  });
+}
+/* 交易桌排行榜：綠漲紅跌，依偏離中位數幅度排序 */
+function renderLeaderboard(pr){
+  var box=$("boardRows");if(!box)return;
+  var rows=currentVarRows(pr)
+    .filter(function(r){return r.val!==null&&r.val!==undefined&&isFinite(r.val);});
   rows.sort(function(a,b){
     return Math.abs(b.delta||0)-Math.abs(a.delta||0);
   });
-  box.innerHTML='<div class="board-row head"><span>名次</span><span>參數／角色</span>'+
+  box.innerHTML='<div class="board-row head"><span>名次</span><span>參數</span>'+
     '<span style="text-align:right">目前值</span><span style="text-align:right">vs 中位數</span></div>'+
     rows.slice(0,10).map(function(r,i){
       var d=r.delta;
@@ -1368,22 +1408,96 @@ function renderLeaderboard(pr){
       var dTxt=d===null?"—":arrow+(d>0?"+":"")+d.toFixed(1)+"%";
       return '<div class="board-row" style="--pc:'+paramColorVar(r.v.k)+'">'+
         '<span class="board-rank">'+(i+1)+'</span>'+
-        '<span class="board-name">'+paramAvatar(r.v.k,"sm")+esc(r.v.label)+
-        '<span class="pchar">'+esc(paramMeta(r.v.k).name)+'</span></span>'+
+        '<span class="board-name">'+paramAvatar(r.v.k,"sm")+esc(r.v.label)+'</span>'+
         '<span class="board-val">'+esc(fmtCell(r.v.k,r.val))+
         ' <small style="color:var(--muted)">'+esc(r.v.unit)+'</small></span>'+
         '<span class="board-delta '+cls+'">'+esc(dTxt)+'</span></div>';
     }).join("");
 }
-function renderRadar(){
-  var box=$("radarBlips");if(!box||box.childNodes.length)return;
-  var pos=[[50,16],[72,28],[84,52],[70,76],[50,86],[28,76],[16,52],[28,28],
-           [62,42],[38,62],[58,64],[42,38],[78,66],[22,66]];
+/* 雷達公轉：14 個小人各自繞中心跑，半徑由目前值離歷史中位數多遠決定
+   （越靠近中位數越靠中間、越遠越靠外圈），拉滑桿時半徑平滑跟著變 */
+var radarOrbit={items:[],raf:null,last:0,visible:true,
+  reduced:!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)};
+function radarRadiusFraction(row){
+  if(!row||row.val===null||row.val===undefined||!isFinite(row.val)||row.med===null)return .86;
+  var d=Math.abs(row.val-row.med)/(row.scale||1);
+  /* d 以四分位距為單位：落在歷史中間一半（d≤0.5）在內圈，
+     離中位數一個四分位距就到外圈附近，極端值貼近最外圈 */
+  return .17+.69*(1-Math.exp(-d/0.6));
+}
+function buildRadar(box){
   box.innerHTML=ALL_VARS.map(function(v,i){
-    var p=pos[i%pos.length];
-    return '<span class="radar-blip" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*0.19).toFixed(2)+'s" title="'+
-      esc(v.label+"・"+paramMeta(v.k).name)+'">'+paramAvatar(v.k)+'</span>';
+    return '<span class="radar-blip" style="--run-delay:-'+(i*0.07).toFixed(2)+'s" title="'+
+      esc(v.label)+'">'+paramAvatar(v.k,"run")+'</span>';
   }).join("");
+  radarOrbit.items=ALL_VARS.map(function(v,i){
+    return {k:v.k,el:box.children[i],phase:i,
+      angle:-Math.PI/2+i*(Math.PI*2/ALL_VARS.length),
+      radius:.45,target:.45,speed:.92+((i*37)%5)*.07,flip:false};
+  });
+  if(window.IntersectionObserver&&box.parentNode){
+    new IntersectionObserver(function(entries){
+      radarOrbit.visible=entries[0].isIntersecting;
+      if(radarOrbit.visible)startRadarOrbit();
+    },{threshold:.05}).observe(box.parentNode);
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)startRadarOrbit();
+  });
+}
+function radarFrame(ts){
+  radarOrbit.raf=null;
+  var box=$("radarBlips");
+  if(!box||!radarOrbit.items.length)return;
+  var size=box.clientWidth||248;
+  var dt=radarOrbit.last?Math.min(.05,(ts-radarOrbit.last)/1000):0;
+  radarOrbit.last=ts;
+  var ease=radarOrbit.reduced?1:(1-Math.exp(-dt*5.5));
+  radarOrbit.items.forEach(function(it){
+    it.radius+=(it.target-it.radius)*ease;
+    if(!radarOrbit.reduced&&radarOrbit.visible){
+      /* 越靠中間繞越快、越外圈越慢，每個小人再帶一點自己的速度差 */
+      it.angle+=(.52/(.6+it.radius))*it.speed*dt;
+    }
+    var r=it.radius*size/2;
+    var x=Math.cos(it.angle)*r;
+    var y=Math.sin(it.angle)*r+
+      (radarOrbit.reduced?0:Math.sin(ts/170+it.phase*1.7)*1.1);
+    it.el.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0)";
+    /* 順時針公轉：下半圈往左跑，小人翻面朝左 */
+    var flip=Math.sin(it.angle)>0;
+    if(flip!==it.flip){it.flip=flip;it.el.classList.toggle("flip",flip);}
+  });
+  if(!radarOrbit.reduced&&radarOrbit.visible&&!document.hidden){
+    radarOrbit.raf=requestAnimationFrame(radarFrame);
+  }
+}
+function startRadarOrbit(){
+  if(radarOrbit.raf!==null||!radarOrbit.items.length||radarOrbit.reduced)return;
+  radarOrbit.last=0;
+  radarOrbit.raf=requestAnimationFrame(radarFrame);
+}
+function renderRadar(pr){
+  var box=$("radarBlips");if(!box)return;
+  if(!radarOrbit.items.length)buildRadar(box);
+  if(pr){
+    currentVarRows(pr).forEach(function(row){
+      var it=radarOrbit.items.filter(function(x){return x.k===row.v.k;})[0];
+      if(!it)return;
+      it.target=radarRadiusFraction(row);
+      if(!radarOrbit.placed)it.radius=it.target;
+      var ok=row.val!==null&&row.val!==undefined&&isFinite(row.val);
+      it.el.style.opacity=ok?"1":".45";
+      it.el.title=row.v.label+"：目前 "+(ok?fmtCell(row.v.k,row.val)+" "+row.v.unit:"—")+
+        "／中位數 "+(row.med===null?"—":fmtCell(row.v.k,row.med)+" "+row.v.unit)+
+        (row.delta===null?"":"（"+(row.delta>0?"+":"")+row.delta.toFixed(1)+"%）");
+    });
+    radarOrbit.placed=true;
+  }
+  if(radarOrbit.reduced){
+    radarOrbit.items.forEach(function(it){it.radius=it.target;});
+    radarFrame(window.performance?performance.now():0);
+  }else startRadarOrbit();
 }
 /* 滑桿連續輸入時，圖表重繪以 rAF 合併到下一幀（60fps，不卡頓） */
 var __rafPending={};
@@ -2392,9 +2506,9 @@ function renderChart(opts){
   });
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
-     esc(paramMeta(xk).name)+'・'+esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+     esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
   s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
-     esc(paramMeta(yk).name)+'・'+esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
+     esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
   /* 擬合曲線：內插實線、外推虛線 */
   function pathOf(seg){
     return seg.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
@@ -2862,9 +2976,9 @@ function renderRelation(){
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
   function chartAxis(k){return k==="ri"?"RI":(k==="u"?"U%":axisName(k));}
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
-     esc(paramMeta(xk).name)+'・'+esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
+     esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
   s+='<text x="20" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
-     esc(paramMeta(yk).name)+'・'+esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
+     esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
   s+='<g clip-path="url(#relClip)">';
   /* ±1σ 帶 */
   var bandPts=curve.filter(function(c){
@@ -2989,7 +3103,7 @@ function buildSliders(){
     var row=document.createElement("div");row.className="slider-row";
     row.style.setProperty("--pc",paramColorVar(p.k));
     row.innerHTML='<div class="lab"><b>'+paramAvatar(p.k)+esc(p.label)+
-      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span class="unit">'+esc(p.unit)+'</span></b>'+
+      ' <span class="unit">'+esc(p.unit)+'</span></b>'+
       '<input type="number" id="num-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'"></div>'+
       '<input type="range" id="rng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'" aria-label="'+esc(p.label)+'">';
     box.appendChild(row);
@@ -3021,7 +3135,7 @@ function renderForward(){
      tgt:"約 "+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"<br>Dep_Time 由此反算"}
   ];
   $("predGrid").innerHTML=items.map(function(it){
-    return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'" style="--pc:'+paramColorVar(it.k)+'"><div class="name"><span>'+paramAvatar(it.k,"sm")+it.name+'<span class="pchar">'+esc(paramMeta(it.k).name)+'</span></span>'+
+    return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'" style="--pc:'+paramColorVar(it.k)+'"><div class="name"><span>'+paramAvatar(it.k,"sm")+it.name+'</span>'+
       (it.ok===null?"":markHtml(it.ok))+'</div><div class="val mono">'+it.val+'</div><div class="tgt">'+it.tgt+"</div></div>";
   }).join("");
   var passN=[checkStress(pr.stress),checkU(pr.u),checkRI(pr.ri)].filter(Boolean).length;
@@ -3057,6 +3171,7 @@ function renderForward(){
     $("depInputDiff").textContent=(th-t.thickness>=0?"+":"")+fmt(th-t.thickness,0)+" Å";
   }else{$("depInputThick").textContent="—";$("depInputDiff").textContent="—";}
   renderLeaderboard(pr);
+  renderRadar(pr);
   return pr;
 }
 
@@ -3805,7 +3920,7 @@ function renderSensitivity(){
   $("sensBox").innerHTML=rows.map(function(r){
     var arrow=!r.estimable?"":(r.effect>1e-9?" ↑":(r.effect<-1e-9?" ↓":" →"));
     var width=r.estimable?Math.max(2,Math.abs(r.effect)/maxEffect*100):100;
-    return '<div class="sens-row" style="--pc:'+paramColorVar(r.p.k)+'"><div><b class="sens-name">'+paramAvatar(r.p.k,"sm")+esc(r.p.label)+'<span class="pchar">'+esc(paramMeta(r.p.k).name)+'</span></b>'+
+    return '<div class="sens-row" style="--pc:'+paramColorVar(r.p.k)+'"><div><b class="sens-name">'+paramAvatar(r.p.k,"sm")+esc(r.p.label)+'</b>'+
       '<div class="sug-meta">'+fmtCell(r.p.k,r.minusVal)+' → '+fmtCell(r.p.k,r.plusVal)+' '+esc(r.p.unit)+'</div></div>'+
       '<div class="sens-bar"><i class="'+(r.estimable?"":"na")+'" style="width:'+width+'%"></i></div>'+
       '<div class="sug-meta">'+(r.estimable
@@ -3880,9 +3995,9 @@ function renderUncertaintyMap(){
   }
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
-    esc(paramMeta(xk).name)+'・'+esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
+    esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
   s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
-    esc(paramMeta(yk).name)+'・'+esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
+    esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
   state.rows.forEach(function(r){
     if(r[xk]===null||r[xk]===undefined||r[yk]===null||r[yk]===undefined)return;
     if(r[xk]<xr[0]||r[xk]>xr[1]||r[yk]<yr[0]||r[yk]>yr[1])return;
@@ -3931,7 +4046,7 @@ function renderCoverage(){
       return !vals.some(function(x){return x===v;});
     });
     return '<div class="cov" style="--pc:'+paramColorVar(p.k)+'"><h3>'+paramAvatar(p.k,"sm")+esc(p.label)+
-      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span style="color:var(--muted);font-weight:400">'+
+      ' <span style="color:var(--muted);font-weight:400">'+
       esc(p.unit)+'</span> '+
       (vals.length<=1?'<span class="badge near">從未變過</span>':"")+'</h3>'+
       '<div class="sug-meta">做過 '+vals.length+' 個不同值'+
@@ -4087,7 +4202,7 @@ function openEditor(id,opts){
     return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
       '<div class="fld" style="--pc:'+(PARAM_META[f.k]?paramColorVar(f.k):"var(--ink)")+'"><label for="mf-'+f.k+'">'+
       (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label)+
-      (PARAM_META[f.k]?'<span class="pchar">'+esc(paramMeta(f.k).name)+'</span>':"")+'</label>'+
+      '</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
   }).join("");
   $("modalBack").classList.add("open");
@@ -4188,7 +4303,7 @@ function renderSettings(){
         '" data-param="'+p.k+'" data-range="'+key+'" value="'+val+'"></div>';
     }
     return '<div class="param-set" style="--pc:'+paramColorVar(p.k)+'"><h4>'+paramAvatar(p.k,"sm")+esc(p.label)+
-      '<span class="pchar">'+esc(paramMeta(p.k).name)+'</span> <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
+      ' <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
       '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span></h4><div class="row">'+
       fld("滑桿最小","sMin",rg.sMin)+fld("滑桿最大","sMax",rg.sMax)+
       fld("搜尋最小","qMin",rg.qMin)+fld("搜尋最大","qMax",rg.qMax)+"</div></div>";
@@ -4525,7 +4640,7 @@ updateHud();
     dark:["0,229,199","167,139,250","255,159,28","0,184,255","46,255,143"],
     light:["0,158,107","37,99,235","217,119,6","124,58,237","219,39,119"]
   };
-  /* 參數角色色也進粒子，整頁顏色一致 */
+  /* 參數代表色也進粒子，整頁顏色一致 */
   try{
     Object.keys(PARAM_META).forEach(function(k){PALETTES.dark.push(PARAM_META[k].rgb);});
     Object.keys(PARAM_META).forEach(function(k){PALETTES.light.push(PARAM_META[k].rgb);});
