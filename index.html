@@ -132,21 +132,75 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .rev .params{font-size:.92rem;line-height:1.7;margin:6px 0}
 .rev .outs{font-size:.92rem;line-height:1.75}
 .rev .meta{font-size:.83rem;color:var(--muted);line-height:1.6;margin-top:6px}
-table.db{width:100%;border-collapse:collapse;font-size:.8rem}
-table.db th,table.db td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:right;white-space:nowrap;vertical-align:top}
-table.db th{background:var(--panel2);position:sticky;top:0;cursor:pointer;user-select:none;font-size:.76rem}
-table.db td.l,table.db th.l{text-align:left}
-table.db tr.anom-row td{background:color-mix(in srgb,var(--fail-bg) 45%,transparent)}
-.db-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+/* 資料庫：欄位分組堆疊成 9 欄，寬度固定比例，不需要左右捲動 */
+.db-controls input,.db-controls select,.db-controls button{font-size:1rem}
+.db-controls input[type=text],.db-controls select,.db-controls button{min-height:46px}
+.db-controls button{padding:8px 18px}
+/* overflow 保持 visible，sticky 表頭才會相對視窗固定；表格寬度固定 100%，不需要捲動容器 */
+.db-scroll{overflow:visible;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
+table.db{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.86rem}
+table.db th,table.db td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:8px 9px;vertical-align:top;overflow-wrap:anywhere}
+table.db th:last-child,table.db td:last-child{border-right:none}
+table.db tbody tr:last-child td{border-bottom:none}
+table.db thead th{background:var(--panel2);position:sticky;top:62px;z-index:5;text-align:left;
+  border-top:none;box-shadow:inset 0 -1.5px 0 var(--line)}
+table.db th:first-child,table.db td:first-child{position:sticky;left:0;z-index:4;
+  box-shadow:inset -1.5px 0 0 var(--line)}
+table.db thead th:first-child{z-index:6}
+table.db tbody td{background:var(--panel)}
+table.db tbody tr:nth-child(even) td{background:var(--panel2)}
+table.db tbody tr.anom-row td{background:color-mix(in srgb,var(--fail-bg) 42%,var(--panel))}
+table.db tbody tr:nth-child(even).anom-row td{background:color-mix(in srgb,var(--fail-bg) 42%,var(--panel2))}
+table.db tbody tr:hover td,table.db tbody tr:focus-within td{background:var(--accent-soft)}
+.db-gt{display:block;font-size:.86rem;font-weight:800;line-height:1.3}
+.db-gu{display:block;font-size:.7rem;color:var(--muted);font-weight:600;margin:1px 0 5px}
+.db-sorts{display:flex;flex-wrap:wrap;gap:3px}
+button.db-sort{min-height:26px;padding:2px 7px;font-size:.72rem;font-weight:700;border-radius:999px;
+  background:var(--panel);color:var(--muted);white-space:nowrap}
+button.db-sort:hover{color:var(--accent);border-color:var(--accent)}
+button.db-sort.on{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.db-sort.on{color:#06202e}}
+.db-id-date{display:block;font-weight:800;font-size:.92rem;margin-top:5px;white-space:nowrap}
+.db-id-code{display:block;color:var(--muted);font-size:.8rem;font-weight:700;min-height:1em}
+.db-kv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1px 8px;
+  padding:2.5px 0;border-bottom:1px dotted var(--line)}
+.db-kv:last-child{border-bottom:none}
+.db-k{font-size:.74rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.db-v{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9rem;font-weight:600;text-align:right;margin-left:auto}
+.db-v.big{font-size:.98rem;font-weight:800}
+.db-v.miss{color:var(--muted);font-weight:400}
+.db-v.ok{color:var(--pass)} .db-v.bad{color:var(--fail)}
+table.db td.anom-cell .badge.anom{white-space:normal;text-align:left;line-height:1.4;font-size:.74rem;
+  border-radius:8px;padding:3px 7px}
+table.db thead th:first-child{border-top-left-radius:11px}
+table.db thead th:last-child{border-top-right-radius:11px}
+table.db tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
+table.db tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
+table.db td.ops{vertical-align:middle;text-align:center}
+table.db td.ops button{width:100%;min-height:46px;padding:6px 2px;font-size:.92rem;white-space:nowrap}
+@media(max-width:980px){
+  table.db{font-size:.8rem}
+  table.db th,table.db td{padding:7px 6px}
+  .db-v{font-size:.84rem} .db-v.big{font-size:.88rem}
+  .db-id-date{font-size:.86rem}
+}
 textarea{width:100%;min-height:110px;font-family:"IBM Plex Mono",monospace;font-size:.82rem}
 .modal-back{position:fixed;inset:0;background:rgba(8,18,26,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .modal-back.open{display:flex}
-.modal{background:var(--panel);width:min(680px,100%);max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+.modal{background:var(--panel);width:min(780px,100%);max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px}
 @media(min-width:700px){.modal-back{align-items:center}.modal{border-radius:18px}}
-.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.form-grid .fld{display:flex;flex-direction:column;gap:4px}
-.form-grid input{width:100%}
-.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px}
+.form-grid .fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.form-grid label{font-size:.9rem;color:var(--ink)}
+.form-grid input{width:100%;min-height:54px;font-size:1.08rem;padding:11px 13px;
+  border:1.5px solid var(--line);border-radius:11px;background:var(--panel2)}
+.form-grid input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);background:var(--panel)}
+.form-group-title{grid-column:1/-1;font-weight:900;font-size:.98rem;color:var(--accent);
+  border-bottom:1.5px solid var(--line);padding:8px 0 5px;margin-top:4px}
+.form-group-title:first-child{margin-top:0;padding-top:0}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modal-actions button{min-height:52px;font-size:1.02rem}
 .modal-actions button{flex:1}
 .set-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .set-grid .fld{display:flex;flex-direction:column;gap:4px}
@@ -233,14 +287,27 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
   .set-grid{grid-template-columns:1fr 1fr}
   .form-grid{grid-template-columns:1fr 1fr}
   .param-set .row{grid-template-columns:1fr 1fr}
-  .db-scroll{overflow:visible;border:none}
-  table.db,table.db tbody,table.db tr,table.db td{display:block;width:100%}
-  table.db thead{display:none}
-  table.db tr{border:1px solid var(--line);border-radius:13px;margin:0 0 10px;padding:9px 12px;background:var(--panel)}
-  table.db td{border:none;padding:3px 0;text-align:right;display:flex;justify-content:space-between;gap:14px;white-space:normal}
-  table.db td::before{content:attr(data-label);color:var(--muted);font-weight:700;text-align:left}
-  table.db td.ops{justify-content:flex-end;gap:8px;padding-top:8px}
-  table.db td.ops::before{content:""}
+  .db-scroll{overflow:visible;border:none;background:transparent}
+  table.db,table.db tbody{display:block;width:100%}
+  table.db thead,table.db colgroup{display:none}
+  table.db tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px;padding:10px;background:var(--panel)}
+  table.db tr.anom-row{border-color:var(--fail)}
+  table.db tbody td{position:static;border:1px solid var(--line);border-radius:10px;
+    padding:8px 10px;background:var(--panel2);min-width:0}
+  table.db tbody tr:nth-child(even) td,table.db tbody tr.anom-row td,
+  table.db tbody tr:nth-child(even).anom-row td{background:var(--panel2)}
+  table.db tbody tr:hover td,table.db tbody tr:focus-within td{background:var(--panel2)}
+  table.db td::before{content:attr(data-label);display:block;color:var(--muted);
+    font-size:.74rem;font-weight:800;margin-bottom:4px}
+  table.db td.db-id{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  table.db td.db-id::before{content:"";margin:0}
+  table.db .db-id-date{margin-top:0;font-size:1rem}
+  table.db .db-id-code{display:inline;min-height:0}
+  table.db td.anom-cell{grid-column:1/-1}
+  table.db td.ops{grid-column:1/-1;padding:0;border:none;background:transparent}
+  table.db td.ops::before{content:"";margin:0}
+  table.db td.ops button{min-height:50px;font-size:1rem}
 }
 </style>
 </head>
@@ -422,8 +489,8 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
   <main id="page-db" class="hidden">
     <section class="card">
       <h2>資料庫</h2>
-      <p class="sub">核對轉錄數據、加入新 data 都在這裡。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄；LF RF Power 已是正式欄位，原始 53 筆存 0，之後變 LF 的新結果會進入模型。</p>
-      <div class="controls">
+      <p class="sub">核對轉錄數據、加入新 data 都在這裡，表格不用左右捲動。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄；LF RF Power 已是正式欄位，原始 53 筆存 0，之後變 LF 的新結果會進入模型。</p>
+      <div class="controls db-controls">
         <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／CODE／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
         <div class="fld"><label for="dbFilter">篩選</label>
           <select id="dbFilter">
@@ -476,7 +543,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.28-empty-diagnosis（反向搜尋空結果診斷版）</span></footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-db-table（資料庫表格免左右捲版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -2484,22 +2551,58 @@ function renderDB(){
   }
   var anomCount=Object.keys(anom).length;
   $("dbCount").textContent="顯示 "+rows.length+" / "+state.rows.length+" 筆；疑似異常 "+anomCount+
-    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。點欄位標題可排序，點「編輯」逐筆修改。";
-  var head="<thead><tr><th class='l'>判定</th>"+FIELDS.map(function(f){
-    var arrow=dbSortKey===f.k?(dbSortDir>0?" ▲":" ▼"):"";
-    return "<th data-sort='"+f.k+"' title='點此排序'>"+esc(f.label)+arrow+"</th>";
-  }).join("")+"<th class='l'>異常</th><th></th></tr></thead>";
+    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。點表頭的小標籤可依該欄排序，點「編輯」逐筆修改，U%／RI／Stress 綠字＝該項達標、紅字＝未達標。";
+  /* 欄位分組堆疊：一列只剩 9 欄，視窗不用左右拉 */
+  var SHORT={sih4:"SiH4",nh3:"NH3",n2:"N2",pressure:"Press",lf:"LF",hf:"HF",es:"ES",
+    temp:"Temp",dep:"Dep_Time",thickness:"Thick",dr:"D/R",u:"U%",ri:"RI",stress:"Stress"};
+  var GROUPS=[
+    {title:"氣體流量",unit:"sccm",keys:["sih4","nh3","n2"]},
+    {title:"壓力・功率",unit:"mT／W",keys:["pressure","lf","hf"]},
+    {title:"間距・溫度・時間",unit:"mm／°C／s",keys:["es","temp","dep"]},
+    {title:"厚度",unit:"Å／Å/s",keys:["thickness","dr"]},
+    {title:"均勻度・折射率",unit:"U%／RI",keys:["u","ri"]},
+    {title:"應力",unit:"dyne/cm²",keys:["stress"]}
+  ];
+  function sortBtn(k,label){
+    var on=dbSortKey===k;
+    var arrow=on?(dbSortDir>0?" ▲":" ▼"):"";
+    return "<button type='button' class='db-sort"+(on?" on":"")+"' data-sort='"+k+
+      "' title='點此依 "+esc(label)+" 排序'>"+esc(label)+arrow+"</button>";
+  }
+  function kv(r,k){
+    var v=r[k],miss=(v===null||v===undefined||v==="");
+    var cls="db-v"+(k==="stress"?" big":"")+(miss?" miss":"");
+    if(!miss&&k==="u")cls+=checkU(v)?" ok":" bad";
+    if(!miss&&k==="ri")cls+=checkRI(v)?" ok":" bad";
+    if(!miss&&k==="stress")cls+=checkStress(v)?" ok":" bad";
+    return "<span class='db-kv'><span class='db-k'>"+esc(SHORT[k])+"</span>"+
+      "<span class='"+cls+"'>"+esc(fmtCell(k,v))+"</span></span>";
+  }
+  var head="<colgroup><col style='width:12%'><col style='width:12.5%'><col style='width:13.5%'>"+
+    "<col style='width:12%'><col style='width:11.5%'><col style='width:10.5%'>"+
+    "<col style='width:12%'><col style='width:9.5%'><col style='width:6.5%'></colgroup>"+
+    "<thead><tr><th><span class='db-gt'>判定・日期</span><span class='db-gu'>Date／CODE</span>"+
+    "<span class='db-sorts'>"+sortBtn("date","Date")+sortBtn("code","CODE")+"</span></th>"+
+    GROUPS.map(function(g){
+      return "<th><span class='db-gt'>"+esc(g.title)+"</span><span class='db-gu'>"+esc(g.unit)+"</span>"+
+        "<span class='db-sorts'>"+g.keys.map(function(k){return sortBtn(k,SHORT[k]);}).join("")+"</span></th>";
+    }).join("")+
+    "<th><span class='db-gt'>異常</span><span class='db-gu'>疑似問題</span></th>"+
+    "<th><span class='db-gt'>操作</span></th></tr></thead>";
   var body="<tbody>"+rows.map(function(r){
     var st=statusOf(r);
-    var cells=FIELDS.map(function(f){
-      return "<td data-label='"+esc(f.label)+"' class='mono'>"+esc(fmtCell(f.k,r[f.k]))+"</td>";
+    var cells=GROUPS.map(function(g){
+      return "<td data-label='"+esc(g.title)+"（"+esc(g.unit)+"）'>"+
+        g.keys.map(function(k){return kv(r,k);}).join("")+"</td>";
     }).join("");
     var anomHtml=(anom[r.id]||[]).map(function(w){
       return "<span class='badge anom'>"+esc(w)+"</span>";}).join("");
     return "<tr class='"+(anom[r.id]?"anom-row":"")+"'>"+
-      "<td data-label='判定'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span></td>"+cells+
-      "<td data-label='異常' class='l'>"+(anomHtml||"—")+"</td>"+
-      "<td class='ops'><button class='small' data-edit='"+r.id+"'>編輯</button></td></tr>";
+      "<td class='db-id' data-label='判定・日期'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span>"+
+      "<span class='db-id-date'>"+esc(r.date||"—")+"</span>"+
+      "<span class='db-id-code'>"+(r.code?"CODE "+esc(r.code):"")+"</span></td>"+cells+
+      "<td data-label='異常' class='anom-cell'>"+(anomHtml||"<span class='db-v miss'>—</span>")+"</td>"+
+      "<td class='ops'><button type='button' data-edit='"+r.id+"'>編輯</button></td></tr>";
   }).join("")+"</tbody>";
   $("dbTable").innerHTML=head+body;
   Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-sort]"),function(th){
@@ -2525,11 +2628,13 @@ function openEditor(id,opts){
   $("modalMsg").className="msg";
   $("modalMsg").textContent=pendingTodoId
     ?"參數與建議 Dep_Time 已帶入，填 Thickness／U%／RI／Stress／D/R 後儲存，該待做項目會自動標記完成並重算模型與建議。":"";
+  var GROUP_BEFORE={date:"基本",sih4:"製程參數",dep:"時間與量測結果"};
   $("modalForm").innerHTML=FIELDS.map(function(f){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
     if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
     if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
-    return '<div class="fld"><label for="mf-'+f.k+'">'+esc(f.label)+'</label>'+
+    return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
+      '<div class="fld"><label for="mf-'+f.k+'">'+esc(f.label)+'</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
   }).join("");
   $("modalBack").classList.add("open");
