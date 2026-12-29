@@ -544,9 +544,10 @@ html[data-theme="dark"] .stick-head{stroke:rgba(255,255,255,.92)}
 /* 雷達上的小人跑步擺手擺腳（標籤裡的小人維持靜態跑姿） */
 .pavatar.run .stick-arm-a,.pavatar.run .stick-arm-b{transform-box:view-box;transform-origin:16px 20.5px}
 .pavatar.run .stick-leg-a,.pavatar.run .stick-leg-b{transform-box:view-box;transform-origin:15px 27px}
-.pavatar.run .stick-arm-a,.pavatar.run .stick-leg-b{animation:stickSwing .42s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
-.pavatar.run .stick-arm-b,.pavatar.run .stick-leg-a{animation:stickSwingR .42s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
-.pavatar.run .stick-headgrp{animation:stickBob .21s ease-in-out infinite alternate;animation-delay:var(--run-delay,0s)}
+/* 擺手擺腳比上一版快約一倍，緩動曲線接近正弦，轉向不頓挫、不殘影 */
+.pavatar.run .stick-arm-a,.pavatar.run .stick-leg-b{animation:stickSwing .24s cubic-bezier(.45,.05,.55,.95) infinite alternate;animation-delay:var(--run-delay,0s)}
+.pavatar.run .stick-arm-b,.pavatar.run .stick-leg-a{animation:stickSwingR .24s cubic-bezier(.45,.05,.55,.95) infinite alternate;animation-delay:var(--run-delay,0s)}
+.pavatar.run .stick-headgrp{animation:stickBob .12s cubic-bezier(.45,.05,.55,.95) infinite alternate;animation-delay:var(--run-delay,0s)}
 @keyframes stickSwing{from{transform:rotate(-24deg)}to{transform:rotate(26deg)}}
 @keyframes stickSwingR{from{transform:rotate(26deg)}to{transform:rotate(-24deg)}}
 @keyframes stickBob{from{transform:translateY(0)}to{transform:translateY(-1.1px)}}
@@ -589,13 +590,26 @@ button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-sha
 .rev .params .ptag{font-size:.9rem}
 
 /* ============ 60fps：只用 transform / opacity 動畫 ============ */
-.hud-beam{top:0;transform:translateY(-130%);will-change:transform;animation:hudBeam60 9s linear infinite}
-@keyframes hudBeam60{0%{transform:translateY(-130%)}100%{transform:translateY(560%)}}
-.card{animation:none}
+.hud-beam{top:0;transform:translateY(-130%);will-change:transform,opacity;animation:hudBeam60 10s cubic-bezier(.42,0,.58,1) infinite}
+@keyframes hudBeam60{0%{transform:translateY(-130%);opacity:0}14%{opacity:1}86%{opacity:1}100%{transform:translateY(560%);opacity:0}}
+.card{animation:none;transition:background-color .4s ease,border-color .4s ease,color .4s ease}
+/* 呼吸光只動角落括號的透明度（合成器動畫，不重繪面板、不掉幀） */
+.card::before,.card::after{animation:cornerBreathe 4.8s ease-in-out infinite alternate}
+@keyframes cornerBreathe{from{opacity:.55}to{opacity:1}}
+body,.kpi,.topbar{transition:background-color .4s ease,border-color .4s ease,color .4s ease}
+.pred{transition:border-color .35s ease,background-color .35s ease}
+.board-row{transition:background-color .3s ease}
+.badge{transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+.sens-bar i,.unc-bar i,.progress i{transition:width .5s cubic-bezier(.22,1,.36,1)}
+input[type=range]::-webkit-slider-thumb{transition:transform .15s ease,box-shadow .2s ease}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
+input[type=range]::-moz-range-thumb{transition:transform .15s ease,box-shadow .2s ease}
+input[type=range]:active::-moz-range-thumb{transform:scale(1.16)}
 .kpi::before{left:-60%;right:auto;width:220%;background:linear-gradient(90deg,var(--accent),var(--violet),var(--accent2),var(--accent));
   background-size:auto;will-change:transform;animation:hudFlow60 3.4s linear infinite}
 @keyframes hudFlow60{0%{transform:translateX(0)}100%{transform:translateX(27.3%)}}
-.hud-ticker .track{will-change:transform}
+/* 跑馬燈改由 JS 以 rAF＋速度緩升驅動，內容更新時保留位移不跳格 */
+.hud-ticker .track{animation:none;will-change:transform}
 #hudCanvas{will-change:transform}
 .hud-fps{color:var(--pass);font-weight:700;letter-spacing:.08em;white-space:nowrap}
 
@@ -608,38 +622,45 @@ button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-sha
 .theme-switch button:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px}
 
 /* ============ 交易桌：雷達 + 排行榜 ============ */
-.desk-grid{display:grid;grid-template-columns:300px 1fr;gap:14px;margin:14px 0 0}
+.desk-grid{display:grid;grid-template-columns:minmax(380px,420px) 1fr;gap:14px;margin:14px 0 0}
 .desk-grid>.card{margin:0}
 .desk-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .desk-title h2{flex:1}
 .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pass);
   box-shadow:0 0 10px var(--pass);animation:hudBlink 1.6s ease-in-out infinite}
-.radar{position:relative;width:min(248px,72vw);aspect-ratio:1;margin:12px auto 4px;border-radius:50%;
+/* 雷達放大到 368px，軌道間距拉開，小人不擠在一起；圓心就是軸心 */
+.radar{position:relative;width:min(368px,100%);aspect-ratio:1;margin:14px auto 6px;border-radius:50%;
   border:2px solid color-mix(in srgb,var(--pass) 65%,transparent);
   background:
-    radial-gradient(circle,transparent 31%,color-mix(in srgb,var(--pass) 28%,transparent) 31.5%,transparent 32.5%,
-      transparent 55%,color-mix(in srgb,var(--pass) 24%,transparent) 55.5%,transparent 56.5%,
-      transparent 79%,color-mix(in srgb,var(--pass) 20%,transparent) 79.5%,transparent 80.5%),
-    linear-gradient(0deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 30%,transparent) 50%,transparent calc(50% + .5px)),
-    linear-gradient(90deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 30%,transparent) 50%,transparent calc(50% + .5px)),
+    linear-gradient(0deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 26%,transparent) 50%,transparent calc(50% + .5px)),
+    linear-gradient(90deg,transparent calc(50% - .5px),color-mix(in srgb,var(--pass) 26%,transparent) 50%,transparent calc(50% + .5px)),
     radial-gradient(circle,color-mix(in srgb,var(--pass) 10%,transparent),transparent 72%);
   overflow:hidden}
-.radar-sweep{position:absolute;inset:0;border-radius:50%;will-change:transform;
-  background:conic-gradient(from 0deg,color-mix(in srgb,var(--pass) 42%,transparent) 0deg,
-    color-mix(in srgb,var(--pass) 14%,transparent) 42deg,transparent 78deg);
-  animation:radarSweep 4.2s linear infinite}
-@keyframes radarSweep{to{transform:rotate(360deg)}}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;will-change:transform,opacity;
+  background:conic-gradient(from 0deg,color-mix(in srgb,var(--pass) 34%,transparent) 0deg,
+    color-mix(in srgb,var(--pass) 15%,transparent) 30deg,
+    color-mix(in srgb,var(--pass) 6%,transparent) 62deg,transparent 94deg);
+  animation:radarSweep 4.6s linear infinite}
+@keyframes radarSweep{0%{transform:rotate(0deg);opacity:.85}50%{opacity:1}100%{transform:rotate(360deg);opacity:.85}}
+/* 同心圓軌道：淡色參考圈＋每個小人自己的一條軌道（半徑由 JS 平滑插值） */
+#radarOrbits{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#radarOrbits .orbit-guide{fill:none;stroke:color-mix(in srgb,var(--pass) 24%,transparent);
+  stroke-width:.3;stroke-dasharray:1.2 1.7}
+#radarOrbits .orbit-runner{fill:none;stroke-width:.42;opacity:.42}
 #radarBlips{position:absolute;inset:0;z-index:2}
-.radar-center{position:absolute;left:50%;top:50%;z-index:1;width:36px;height:36px;margin:-18px 0 0 -18px;
+.radar-center{position:absolute;left:50%;top:50%;z-index:1;width:44px;height:44px;margin:-22px 0 0 -22px;
   border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--pass) 55%,transparent);
-  display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:.58rem;font-weight:800;line-height:1;
   color:var(--muted);letter-spacing:.04em;pointer-events:none;
   background:color-mix(in srgb,var(--panel) 55%,transparent)}
-/* 小人繞中心公轉：位置由 JS 以 transform 更新（60fps），下半圈跑向左邊時翻面 */
-.radar-blip{position:absolute;left:50%;top:50%;width:25px;height:32px;margin:-16px 0 0 -12.5px;
+.radar-axis{width:6px;height:6px;border-radius:50%;background:var(--pass);
+  box-shadow:0 0 8px color-mix(in srgb,var(--pass) 80%,transparent)}
+/* 小人沿自己的同心圓軌道繞軸心公轉：位置由 JS 以 transform 更新（60fps），下半圈跑向左邊時平滑翻面 */
+.radar-blip{position:absolute;left:50%;top:50%;width:27px;height:34px;margin:-17px 0 0 -13.5px;
   will-change:transform}
-.radar-blip .pavatar{width:25px;height:32px;margin:0;vertical-align:0;
-  transition:transform .22s ease;will-change:transform}
+.radar-blip .pavatar{width:27px;height:34px;margin:0;vertical-align:0;
+  transition:transform .3s cubic-bezier(.45,0,.2,1);will-change:transform}
 .radar-blip.flip .pavatar{transform:scaleX(-1)}
 .radar-cap{text-align:center;color:var(--muted);font-size:.82rem;margin:6px 0 2px;line-height:1.55}
 .board{display:flex;flex-direction:column}
@@ -653,8 +674,10 @@ button.db-sort.on{background:var(--pc);border-color:var(--pc);color:#fff;box-sha
 .board-val{font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:right;font-size:1.02rem}
 .board-delta{font-family:"IBM Plex Mono",monospace;font-weight:800;text-align:right;white-space:nowrap}
 .board-delta.up{color:var(--pass)} .board-delta.down{color:var(--fail)} .board-delta.flat{color:var(--muted)}
-@media(max-width:820px){
+@media(max-width:980px){
   .desk-grid{grid-template-columns:1fr}
+}
+@media(max-width:820px){
   .board-row{grid-template-columns:28px 1.3fr 1fr .8fr;gap:7px;font-size:.88rem}
 }
 
@@ -801,12 +824,10 @@ html[data-theme="light"] .rev-count{background:#fff}
 html[data-theme="light"] ::-webkit-scrollbar-track{background:#e8eef3}
 html[data-theme="light"] ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9fc9b5,#b9c9d6);border-color:#e8eef3}
 html[data-theme="light"] .radar{background:
-  radial-gradient(circle,transparent 31%,rgba(0,158,107,.30) 31.5%,transparent 32.5%,
-    transparent 55%,rgba(0,158,107,.26) 55.5%,transparent 56.5%,
-    transparent 79%,rgba(0,158,107,.22) 79.5%,transparent 80.5%),
-  linear-gradient(0deg,transparent calc(50% - .5px),rgba(0,158,107,.32) 50%,transparent calc(50% + .5px)),
-  linear-gradient(90deg,transparent calc(50% - .5px),rgba(0,158,107,.32) 50%,transparent calc(50% + .5px)),
+  linear-gradient(0deg,transparent calc(50% - .5px),rgba(0,158,107,.28) 50%,transparent calc(50% + .5px)),
+  linear-gradient(90deg,transparent calc(50% - .5px),rgba(0,158,107,.28) 50%,transparent calc(50% + .5px)),
   radial-gradient(circle,rgba(0,158,107,.09),#f4fbf7 72%)}
+html[data-theme="light"] #radarOrbits .orbit-runner{opacity:.36}
 .db-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:4px;flex:none}
 .topbar{backdrop-filter:none;-webkit-backdrop-filter:none}
 .card::before,.card::after{filter:none}
@@ -815,11 +836,13 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 #chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:none}
 .kpi .n,.big-sec{animation:none}
 @media (prefers-reduced-motion:reduce){
-  .hud-beam,.radar-sweep,.live-dot,.kpi::before,
+  .hud-beam,.radar-sweep,.live-dot,.kpi::before,.hud-strip .sys i,
+  .card::before,.card::after,
   .pavatar.run .stick-arm-a,.pavatar.run .stick-arm-b,
   .pavatar.run .stick-leg-a,.pavatar.run .stick-leg-b,
   .pavatar.run .stick-headgrp{animation:none!important}
   .radar-blip .pavatar{transition:none}
+  .pred,.board-row,.badge,.sens-bar i,.unc-bar i,.progress i{transition:none}
 }
 
 </style>
@@ -866,8 +889,8 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
     <div class="desk-grid">
       <section class="card" aria-label="參數雷達">
         <div class="desk-title"><h2>參數雷達</h2><span class="live-dot" aria-hidden="true"></span></div>
-        <p class="sub" style="margin:0">14 個小人繞著中心跑：越靠近歷史中位數越靠中間，離中位數越遠越靠外圈，拉滑桿半徑跟著變。頭的顏色就是該參數的代表色。</p>
-        <div class="radar" aria-hidden="true"><div class="radar-sweep"></div><div class="radar-center">中位數</div><div id="radarBlips"></div></div>
+        <p class="sub" style="margin:0">14 個小人各沿一條同心圓軌道繞中心軸心跑：越靠近歷史中位數軌道越小、越靠中間，離中位數越遠軌道越大，拉滑桿軌道半徑平滑跟著變。淡色圓圈是每個小人自己的軌道，頭的顏色就是該參數的代表色。</p>
+        <div class="radar" aria-hidden="true"><div class="radar-sweep"></div><svg id="radarOrbits" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="radar-center"><span class="radar-axis"></span>中位數</div><div id="radarBlips"></div></div>
         <p class="radar-cap" id="radarCap"></p>
       </section>
       <section class="card" aria-label="參數排行榜">
@@ -1134,7 +1157,7 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-stick-orbit（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋火柴人小人繞中心跑＋60fps 版）</span></footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-orbit-smooth（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋火柴人沿同心圓軌道繞軸心加速跑＋雷達放大＋全動畫平滑化 60fps 版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -1414,26 +1437,48 @@ function renderLeaderboard(pr){
         '<span class="board-delta '+cls+'">'+esc(dTxt)+'</span></div>';
     }).join("");
 }
-/* 雷達公轉：14 個小人各自繞中心跑，半徑由目前值離歷史中位數多遠決定
-   （越靠近中位數越靠中間、越遠越靠外圈），拉滑桿時半徑平滑跟著變 */
+/* 雷達公轉：14 個小人各沿一條同心圓軌道繞中心軸心跑，軌道半徑由目前值
+   離歷史中位數多遠決定（越靠近中位數軌道越小、越靠中間，越遠越大），
+   每人再帶一點自己的軌道間隔避免同半徑時擠在一起；拉滑桿時半徑以
+   指數緩動平滑跟著變，公轉角速度約為上一版兩倍，仍看得清楚、不殘影 */
 var radarOrbit={items:[],raf:null,last:0,visible:true,
   reduced:!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)};
-function radarRadiusFraction(row){
-  if(!row||row.val===null||row.val===undefined||!isFinite(row.val)||row.med===null)return .86;
-  var d=Math.abs(row.val-row.med)/(row.scale||1);
-  /* d 以四分位距為單位：落在歷史中間一半（d≤0.5）在內圈，
-     離中位數一個四分位距就到外圈附近，極端值貼近最外圈 */
-  return .17+.69*(1-Math.exp(-d/0.6));
+function radarRadiusFraction(row,lane){
+  var base;
+  if(!row||row.val===null||row.val===undefined||!isFinite(row.val)||row.med===null)base=.84;
+  else{
+    var d=Math.abs(row.val-row.med)/(row.scale||1);
+    /* d 以四分位距為單位：中位數附近在內圈（半徑約 .28），
+       離中位數一個四分位距到 .73 附近，極端值貼近最外圈 .84 */
+    base=.28+.56*(1-Math.exp(-d/0.62));
+  }
+  return Math.max(.20,Math.min(.90,base+(lane||0)));
 }
 function buildRadar(box){
   box.innerHTML=ALL_VARS.map(function(v,i){
-    return '<span class="radar-blip" style="--run-delay:-'+(i*0.07).toFixed(2)+'s" title="'+
+    return '<span class="radar-blip" style="--run-delay:-'+(i*0.045).toFixed(3)+'s" title="'+
       esc(v.label)+'">'+paramAvatar(v.k,"run")+'</span>';
   }).join("");
+  /* 同心圓軌道層：淡色參考圈＋每個小人自己的一條軌道圈 */
+  var orbits=$("radarOrbits"),orbitEls=[];
+  if(orbits){
+    var guideR=[14,23,32,41,45];
+    orbits.innerHTML=guideR.map(function(r){
+      return '<circle class="orbit-guide" cx="50" cy="50" r="'+r+'"/>';
+    }).join("")+ALL_VARS.map(function(v){
+      return '<circle class="orbit-runner" cx="50" cy="50" r="22" style="stroke:'+
+        paramColorVar(v.k)+'"/>';
+    }).join("");
+    orbitEls=Array.prototype.slice.call(
+      orbits.querySelectorAll(".orbit-runner"));
+  }
   radarOrbit.items=ALL_VARS.map(function(v,i){
-    return {k:v.k,el:box.children[i],phase:i,
+    /* 軌道間隔錯開排：相鄰角度的小人半徑差拉大，平面上不擠 */
+    var laneRank=(i*5)%ALL_VARS.length;
+    return {k:v.k,el:box.children[i],orbitEl:orbitEls[i]||null,phase:i,
+      lane:(laneRank-(ALL_VARS.length-1)/2)*0.0092,
       angle:-Math.PI/2+i*(Math.PI*2/ALL_VARS.length),
-      radius:.45,target:.45,speed:.92+((i*37)%5)*.07,flip:false};
+      radius:.45,target:.45,speed:.94+((i*37)%5)*.05,flip:false};
   });
   if(window.IntersectionObserver&&box.parentNode){
     new IntersectionObserver(function(entries){
@@ -1449,21 +1494,26 @@ function radarFrame(ts){
   radarOrbit.raf=null;
   var box=$("radarBlips");
   if(!box||!radarOrbit.items.length)return;
-  var size=box.clientWidth||248;
-  var dt=radarOrbit.last?Math.min(.05,(ts-radarOrbit.last)/1000):0;
+  var size=box.clientWidth||368;
+  /* dt 上限壓住：掉幀或切回分頁時寧可慢一瞬間，也不瞬移跳格 */
+  var dt=radarOrbit.last?Math.min(.04,(ts-radarOrbit.last)/1000):0;
   radarOrbit.last=ts;
-  var ease=radarOrbit.reduced?1:(1-Math.exp(-dt*5.5));
+  /* 半徑指數緩動：目標再怎麼跳，軌道都平滑滑過去、無過衝抖動 */
+  var ease=radarOrbit.reduced?1:(1-Math.exp(-dt*6));
   radarOrbit.items.forEach(function(it){
     it.radius+=(it.target-it.radius)*ease;
+    if(Math.abs(it.target-it.radius)<.0004)it.radius=it.target;
     if(!radarOrbit.reduced&&radarOrbit.visible){
-      /* 越靠中間繞越快、越外圈越慢，每個小人再帶一點自己的速度差 */
-      it.angle+=(.52/(.6+it.radius))*it.speed*dt;
+      /* 角速度約上一版兩倍；越靠中間繞越快、越外圈越慢，
+         每個小人再帶一點自己的速度差，半徑變化時速度也跟著平滑變 */
+      it.angle+=(1.04/(.6+it.radius))*it.speed*dt;
     }
+    /* 嚴格沿同心圓軌道跑（圓心＝軸心），不再加垂直浮動偏離軌道 */
     var r=it.radius*size/2;
     var x=Math.cos(it.angle)*r;
-    var y=Math.sin(it.angle)*r+
-      (radarOrbit.reduced?0:Math.sin(ts/170+it.phase*1.7)*1.1);
-    it.el.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0)";
+    var y=Math.sin(it.angle)*r;
+    it.el.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0)";
+    if(it.orbitEl)it.orbitEl.setAttribute("r",(it.radius*50).toFixed(2));
     /* 順時針公轉：下半圈往左跑，小人翻面朝左 */
     var flip=Math.sin(it.angle)>0;
     if(flip!==it.flip){it.flip=flip;it.el.classList.toggle("flip",flip);}
@@ -1484,10 +1534,11 @@ function renderRadar(pr){
     currentVarRows(pr).forEach(function(row){
       var it=radarOrbit.items.filter(function(x){return x.k===row.v.k;})[0];
       if(!it)return;
-      it.target=radarRadiusFraction(row);
+      it.target=radarRadiusFraction(row,it.lane);
       if(!radarOrbit.placed)it.radius=it.target;
       var ok=row.val!==null&&row.val!==undefined&&isFinite(row.val);
       it.el.style.opacity=ok?"1":".45";
+      if(it.orbitEl)it.orbitEl.style.opacity=ok?"":"0.15";
       it.el.title=row.v.label+"：目前 "+(ok?fmtCell(row.v.k,row.val)+" "+row.v.unit:"—")+
         "／中位數 "+(row.med===null?"—":fmtCell(row.v.k,row.med)+" "+row.v.unit)+
         (row.delta===null?"":"（"+(row.delta>0?"+":"")+row.delta.toFixed(1)+"%）");
@@ -3122,18 +3173,71 @@ function buildSliders(){
   });
 }
 function markHtml(ok){return '<span class="mark '+(ok?"ok":"bad")+'">'+(ok?"✓":"✗")+"</span>";}
+/* 數字平滑：顯示值以指數緩動追目標值（滑桿拖動時不跳格），
+   夠接近就吸附到精確值；第一次出現直接顯示真值，不做假數數。
+   系統開「減少動態」時直接顯示真值。 */
+var smoothNums={},smoothRaf=null,smoothLast=0;
+var SMOOTH_PRED_KEYS=["stress","u","ri","dr"];
+function smoothSetTarget(key,val){
+  if(val===null||val===undefined||!isFinite(val)){delete smoothNums[key];return null;}
+  var e=smoothNums[key];
+  if(!e||radarOrbit.reduced)e=smoothNums[key]={cur:val,target:val};
+  else e.target=val;
+  return e.cur;
+}
+function smoothFormat(key,v){
+  if(key==="stress")return fmtStress(v);
+  if(key==="ri")return v.toFixed(4);
+  if(key==="depSec")return fmt(v,1);
+  return fmt(v,2);
+}
+function smoothKick(){
+  if(smoothRaf!==null||radarOrbit.reduced)return;
+  var pending=Object.keys(smoothNums).some(function(k){
+    return smoothNums[k].cur!==smoothNums[k].target;});
+  if(!pending)return;
+  smoothLast=0;
+  smoothRaf=requestAnimationFrame(smoothFrame);
+}
+function smoothFrame(ts){
+  smoothRaf=null;
+  var dt=smoothLast?Math.min(.04,(ts-smoothLast)/1000):0;
+  smoothLast=ts;
+  var k=1-Math.exp(-dt*9),still=false;
+  Object.keys(smoothNums).forEach(function(key){
+    var e=smoothNums[key];
+    e.cur+=(e.target-e.cur)*k;
+    if(Math.abs(e.target-e.cur)<=Math.max(1e-9,Math.abs(e.target)*1e-5))
+      e.cur=e.target;
+    else still=true;
+  });
+  var vals=document.querySelectorAll("#predGrid .pred .val");
+  SMOOTH_PRED_KEYS.forEach(function(key,i){
+    if(vals[i]&&smoothNums[key])
+      vals[i].textContent=smoothFormat(key,smoothNums[key].cur);
+  });
+  var depEl=$("depSec");
+  if(depEl&&smoothNums.depSec)
+    depEl.textContent=smoothFormat("depSec",smoothNums.depSec.cur);
+  if(still&&!document.hidden)smoothRaf=requestAnimationFrame(smoothFrame);
+  else if(still)smoothKick();
+}
 function renderForward(){
   var t=targets(),pr=predict(state.forward);
   var items=[
-    {k:"stress",name:"Stress",val:fmtStress(pr.stress),ok:checkStress(pr.stress),
+    {k:"stress",name:"Stress",raw:pr.stress,ok:checkStress(pr.stress),
      tgt:"目標 "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+"<br>約 "+fmtStress(pr.stressLo)+" ～ "+fmtStress(pr.stressHi)},
-    {k:"u",name:"U%",val:pr.u===null?"—":fmt(pr.u,2),ok:checkU(pr.u),
+    {k:"u",name:"U%",raw:pr.u,ok:checkU(pr.u),
      tgt:"目標 &lt; "+t.uMax+"<br>約 "+fmt(pr.uLo,2)+" ～ "+fmt(pr.uHi,2)},
-    {k:"ri",name:"RI",val:pr.ri===null?"—":pr.ri.toFixed(4),ok:checkRI(pr.ri),
+    {k:"ri",name:"RI",raw:pr.ri,ok:checkRI(pr.ri),
      tgt:"目標 "+t.riLo+" ～ "+t.riHi+"<br>約 "+(pr.riLo===null?"—":pr.riLo.toFixed(4))+" ～ "+(pr.riHi===null?"—":pr.riHi.toFixed(4))},
-    {k:"dr",name:"D/R (Å/s)",val:pr.dr===null?"—":fmt(pr.dr,2),ok:null,
+    {k:"dr",name:"D/R (Å/s)",raw:pr.dr,ok:null,
      tgt:"約 "+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"<br>Dep_Time 由此反算"}
   ];
+  items.forEach(function(it){
+    var cur=smoothSetTarget(it.k,it.raw);
+    it.val=cur===null?"—":smoothFormat(it.k,cur);
+  });
   $("predGrid").innerHTML=items.map(function(it){
     return '<div class="pred '+(it.ok===null?"":(it.ok?"ok":"bad"))+'" style="--pc:'+paramColorVar(it.k)+'"><div class="name"><span>'+paramAvatar(it.k,"sm")+it.name+'</span>'+
       (it.ok===null?"":markHtml(it.ok))+'</div><div class="val mono">'+it.val+'</div><div class="tgt">'+it.tgt+"</div></div>";
@@ -3155,12 +3259,13 @@ function renderForward(){
   $("depDR").textContent=pr.dr===null?"—":fmt(pr.dr,2)+"（約 "+fmt(pr.drLo,2)+"～"+fmt(pr.drHi,2)+"）";
   if(pr.dr&&pr.dr>0){
     var sec=t.thickness/pr.dr,secInt=Math.round(sec);
-    $("depSec").textContent=fmt(sec,1);
+    $("depSec").textContent=smoothFormat("depSec",smoothSetTarget("depSec",sec));
     $("depRange").textContent="依 D/R 不確定度，約 "+fmt(t.thickness/pr.drHi,0)+" ～ "+fmt(t.thickness/pr.drLo,0)+" 秒";
     $("depInt").textContent=secInt+" 秒";
     var dInt=Math.round(pr.dr*secInt-t.thickness);
     $("depIntThick").textContent=fmt(pr.dr*secInt,0)+" Å（差 "+(dInt>0?"+":"")+dInt+"）";
   }else{
+    smoothSetTarget("depSec",null);
     $("depSec").textContent="—";$("depRange").textContent="D/R 無法預測";
     $("depInt").textContent="—";$("depIntThick").textContent="—";
   }
@@ -3172,6 +3277,7 @@ function renderForward(){
   }else{$("depInputThick").textContent="—";$("depInputDiff").textContent="—";}
   renderLeaderboard(pr);
   renderRadar(pr);
+  smoothKick();
   return pr;
 }
 
@@ -4601,6 +4707,37 @@ function hudClockTick(){
   el.textContent=d.getFullYear()+"/"+hudPad(d.getMonth()+1)+"/"+hudPad(d.getDate())+
     "  "+hudPad(d.getHours())+":"+hudPad(d.getMinutes())+":"+hudPad(d.getSeconds());
 }
+/* 跑馬燈平滑引擎：rAF 位移、速度緩升到定速、內容更新保留位移不跳格 */
+var tickerState={x:0,half:0,speed:0,last:0,raf:null,
+  reduced:!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)};
+function tickerContentChanged(){
+  var tk=document.getElementById("hudTicker");if(!tk)return;
+  var half=tk.scrollWidth/2;
+  if(half>0){
+    tickerState.half=half;
+    if(tickerState.x<=-half)tickerState.x%=half;
+  }
+}
+function tickerFrame(ts){
+  tickerState.raf=null;
+  var tk=document.getElementById("hudTicker");
+  if(!tk||tickerState.reduced)return;
+  var dt=tickerState.last?Math.min(.04,(ts-tickerState.last)/1000):0;
+  tickerState.last=ts;
+  /* 速度以指數緩動升到 42px/s，啟動與切回分頁都不頓挫 */
+  tickerState.speed+=(42-tickerState.speed)*(1-Math.exp(-dt*2.2));
+  if(tickerState.half>0){
+    tickerState.x-=tickerState.speed*dt;
+    if(tickerState.x<=-tickerState.half)tickerState.x+=tickerState.half;
+    tk.style.transform="translate3d("+tickerState.x.toFixed(2)+"px,0,0)";
+  }
+  tickerState.raf=requestAnimationFrame(tickerFrame);
+}
+function tickerStart(){
+  if(tickerState.reduced||tickerState.raf!==null)return;
+  tickerState.last=0;tickerState.speed=0;
+  tickerState.raf=requestAnimationFrame(tickerFrame);
+}
 function updateHud(){
   try{
     var counts={pass:0,near:0,fail:0,ins:0};
@@ -4622,12 +4759,26 @@ function updateHud(){
     ];
     var line=parts.join("　◆　")+"　◆　";
     var tk=document.getElementById("hudTicker");
-    if(tk)tk.textContent=line+line;
+    if(tk){tk.textContent=line+line;tickerContentChanged();}
   }catch(e){/* HUD 顯示失敗不影響工具本體 */}
 }
 hudClockTick();
 setInterval(hudClockTick,1000);
 updateHud();
+tickerStart();
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(tickerState.raf!==null)cancelAnimationFrame(tickerState.raf);
+    tickerState.raf=null;
+  }else tickerStart();
+});
+var tickerResizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(tickerResizeTimer);
+  tickerResizeTimer=setTimeout(tickerContentChanged,160);
+},{passive:true});
+if(document.fonts&&document.fonts.ready)
+  document.fonts.ready.then(tickerContentChanged);
 
 (function(){
   /* 60fps 粒子引擎：rAF + delta-time 位移、無 shadowBlur 熱路徑、
@@ -4657,9 +4808,11 @@ updateHud();
     return Math.max(14,Math.round(base*Q[quality].ratio));
   }
   function makeNode(i){
+    /* alpha 由 0 淡入、退場時淡出，粒子增減不突然冒出或消失 */
     return {x:Math.random()*W,y:Math.random()*H,
       vx:(Math.random()-.5)*22,vy:(Math.random()-.5)*22,
-      r:Math.random()*1.7+.9,c:COLORS[i%COLORS.length]};
+      r:Math.random()*1.7+.9,c:COLORS[i%COLORS.length],
+      alpha:0,targetAlpha:1};
   }
   function resize(){
     var dpr=Math.min(window.devicePixelRatio||1,Q[quality].dpr);
@@ -4668,8 +4821,13 @@ updateHud();
     canvas.style.width=W+"px";canvas.style.height=H+"px";
     ctx.setTransform(dpr,0,0,dpr,0,0);
     var count=targetCount();
-    while(nodes.length<count)nodes.push(makeNode(nodes.length));
-    if(nodes.length>count)nodes.length=count;
+    var alive=nodes.filter(function(n){return n.targetAlpha>0;}).length;
+    while(alive<count){nodes.push(makeNode(nodes.length));alive++;}
+    /* 超額粒子標記淡出而非直接砍掉，效能檔位切換畫面不跳變 */
+    var excess=alive-count;
+    for(var ni=nodes.length-1;ni>=0&&excess>0;ni--){
+      if(nodes[ni].targetAlpha>0){nodes[ni].targetAlpha=0;excess--;}
+    }
     nodes.forEach(function(n,i){n.c=COLORS[i%COLORS.length];
       if(n.x>W)n.x=Math.random()*W;if(n.y>H)n.y=Math.random()*H;});
     if(reduced)draw(0,0);
@@ -4678,13 +4836,16 @@ updateHud();
     ctx.clearRect(0,0,W,H);
     var maxDist=(W<640?112:148)*Q[quality].dist,i,j,a,b,dx,dy,d2,md2=maxDist*maxDist;
     var step=dt/1000; /* 秒，位移與幀率無關，60Hz/120Hz 都同速 */
-    for(i=0;i<nodes.length;i++){
+    var fadeK=step>0?(1-Math.exp(-step*3)):0;
+    for(i=nodes.length-1;i>=0;i--){
       a=nodes[i];
       if(step>0){
+        a.alpha+=(a.targetAlpha-a.alpha)*fadeK;
+        if(a.targetAlpha===0&&a.alpha<.02){nodes.splice(i,1);continue;}
         a.x+=a.vx*step;a.y+=a.vy*step;
         if(a.x<-12)a.x=W+12;else if(a.x>W+12)a.x=-12;
         if(a.y<-12)a.y=H+12;else if(a.y>H+12)a.y=-12;
-      }
+      }else if(reduced)a.alpha=a.targetAlpha;
     }
     ctx.lineWidth=1;
     for(i=0;quality>0&&i<nodes.length;i++){
@@ -4694,7 +4855,8 @@ updateHud();
         dy=a.y-b.y;if(dy>maxDist||dy<-maxDist)continue;
         d2=dx*dx+dy*dy;
         if(d2<md2){
-          var alpha=(1-Math.sqrt(d2)/maxDist)*(theme==="light"?.34:.30);
+          var alpha=(1-Math.sqrt(d2)/maxDist)*(theme==="light"?.34:.30)*
+            Math.min(a.alpha,b.alpha);
           ctx.strokeStyle="rgba("+a.c+","+alpha.toFixed(3)+")";
           ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
         }
@@ -4704,14 +4866,18 @@ updateHud();
       var p=pulses[i];
       p.t+=p.speed*step;
       if(p.t>=1){pulses.splice(i,1);continue;}
-      var x=p.a.x+(p.b.x-p.a.x)*p.t,y=p.a.y+(p.b.y-p.a.y)*p.t;
+      /* 脈衝位置走 smoothstep 緩動，起步與抵達都柔順 */
+      var te=p.t*p.t*(3-2*p.t);
+      var x=p.a.x+(p.b.x-p.a.x)*te,y=p.a.y+(p.b.y-p.a.y)*te;
       var fade=Math.sin(p.t*Math.PI);
       ctx.fillStyle="rgba("+p.c+","+(0.16*fade).toFixed(3)+")";
       ctx.beginPath();ctx.arc(x,y,6,0,6.2832);ctx.fill();
       ctx.fillStyle="rgba("+p.c+","+(0.9*fade).toFixed(3)+")";
       ctx.beginPath();ctx.arc(x,y,2.1,0,6.2832);ctx.fill();
     }
-    if(step>0&&pulses.length<(quality===0?6:14)&&Math.random()<.35&&nodes.length>1){
+    /* 生成率以每秒計，與幀率無關（120Hz 不會變兩倍密） */
+    if(step>0&&pulses.length<(quality===0?6:14)&&
+       Math.random()<(1-Math.exp(-16*step))&&nodes.length>1){
       a=nodes[(Math.random()*nodes.length)|0];
       var best=null,bestD=1e12;
       for(j=0;j<nodes.length;j++){
@@ -4723,23 +4889,28 @@ updateHud();
     }
     for(i=0;i<nodes.length;i++){
       a=nodes[i];
-      ctx.fillStyle="rgba("+a.c+","+(theme==="light"?.8:.85)+")";
+      ctx.fillStyle="rgba("+a.c+","+((theme==="light"?.8:.85)*a.alpha).toFixed(3)+")";
       ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,6.2832);ctx.fill();
     }
   }
+  var goodWindows=0;
   function loop(ts){
     raf=requestAnimationFrame(loop);
     if(!lastTs){lastTs=ts;draw(ts,16.7);return;}
-    var dt=ts-lastTs;lastTs=ts;
-    if(dt>250)dt=250; /* 切回分頁不跳幀爆衝 */
-    if(dt>0){
-      var fps=1000/dt;
-      fpsEma=fpsEma*0.85+Math.min(fps,240)*0.15;
-      qualityTimer+=dt;
-      if(qualityTimer>1200){
+    var rawDt=ts-lastTs;lastTs=ts;
+    /* 位移 dt 壓在 50ms：掉幀或切回分頁時粒子不瞬移；幀率統計用原始 dt */
+    var dt=Math.min(rawDt,50);
+    if(rawDt>0){
+      var fps=1000/rawDt;
+      fpsEma=fpsEma*0.88+Math.min(fps,240)*0.12;
+      qualityTimer+=rawDt;
+      if(qualityTimer>1600){
         qualityTimer=0;
-        if(fpsEma<52&&quality>0){quality--;resize();showQuality();}
-        else if(fpsEma>57&&quality<2){quality++;resize();showQuality();}
+        /* 降檔快、升檔慢（連續三個好窗口才升），檔位不來回抖動 */
+        if(fpsEma<50&&quality>0){quality--;goodWindows=0;resize();showQuality();}
+        else if(fpsEma>58&&quality<2){
+          if(++goodWindows>=3){quality++;goodWindows=0;resize();showQuality();}
+        }else goodWindows=0;
       }
       frameCount++;
       if(!frameWindowStart)frameWindowStart=ts;
