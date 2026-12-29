@@ -861,6 +861,77 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
   .pred,.board-row,.badge,.sens-bar i,.unc-bar i,.progress i{transition:none}
 }
 
+/* ===== 文字排版：結論先講、分段分點、段落留白（手機好讀） ===== */
+.card{padding:18px}
+.card h2{line-height:1.35;margin-bottom:8px}
+.card h3{line-height:1.45}
+.sub,.method-desc,.legend-note,.baseline-info,.point-detail,.warn,.targetline,
+.sug-reason,.sug-meta,.msg,.rev .meta,.point-actions .hint,.gauge-cap{line-height:1.75}
+.sub{font-size:.93rem;margin:0 0 12px}
+.sub b,.legend-note b,.baseline-info b,.point-detail b,.sug-reason b,.msg b{color:var(--ink)}
+.read p{margin:0 0 8px}
+.read p:last-child{margin-bottom:0}
+.lead{font-size:1rem;font-weight:800;color:var(--ink);line-height:1.65;margin:0 0 8px}
+.lead:last-child{margin-bottom:0}
+.box-title{font-weight:900;color:var(--ink);font-size:.98rem;line-height:1.55;margin:0 0 7px}
+.warn .box-title{color:var(--near)}
+ul.tips{margin:6px 0 2px;padding:0;list-style:none}
+ul.tips li{position:relative;padding-left:1.2em;margin:0 0 7px;line-height:1.72}
+ul.tips li:last-child{margin-bottom:0}
+ul.tips li::before{content:"";position:absolute;left:.12em;top:.64em;width:6px;height:6px;
+  border-radius:50%;background:var(--accent)}
+ul.tips.warn-tips li::before{background:var(--near)}
+.sec-title{font-weight:900;color:var(--ink);font-size:.95rem;line-height:1.5;margin:16px 0 7px}
+.sec-title:first-child{margin-top:0}
+.formula{background:var(--panel);border:1px dashed var(--line);border-radius:10px;
+  padding:10px 12px;margin:9px 0;line-height:1.78;overflow-wrap:anywhere}
+.formula .f-label{display:block;font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:3px}
+.recipe-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.recipe-chips>span{border:1px solid var(--line);background:var(--panel);border-radius:8px;
+  padding:4px 9px;font-size:.87rem;line-height:1.55}
+.recipe-chips b{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.target-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+.target-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.target-item .t-label{display:block;font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:2px}
+.target-item .t-val{font-weight:900;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+.detail-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
+.detail-head .d-title{font-size:1.03rem;font-weight:900;color:var(--ink);margin-right:2px}
+.out-rows{display:grid;gap:0;margin:6px 0 2px}
+.out-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  border-bottom:1px dashed var(--line);padding:6px 0;line-height:1.6}
+.out-row:last-child{border-bottom:none}
+.out-row .o-k{color:var(--muted);font-weight:700;flex:none}
+.out-row .o-v{font-weight:800;color:var(--ink);text-align:right;overflow-wrap:anywhere}
+.pred .tgt{line-height:1.65}
+.pred .tgt .tgt-line{display:block}
+.pred .tgt b{color:var(--ink)}
+.point-actions .hint{flex-basis:100%}
+.excluded-list .ex-title{flex-basis:100%;font-weight:900;color:var(--ink)}
+.sug-reason .r-label{display:block;font-weight:900;color:var(--ink);margin-bottom:2px}
+.meta-line{display:block;margin:2px 0}
+.diag .t{line-height:1.6}
+.legend{line-height:1.7;row-gap:6px}
+footer{line-height:1.8}
+footer .foot-line{display:block;margin:0 0 7px}
+footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
+.targetline,.warn{padding:14px 16px}
+.baseline-info,.point-detail{padding:13px 15px}
+.msg.read{color:var(--muted)}
+.msg.read.ok .lead{color:var(--pass)}
+.msg.read.err .lead{color:var(--fail)}
+.global-error .err-msg{display:block;font-family:"IBM Plex Mono",ui-monospace,monospace;
+  margin:4px 0 6px;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .card{padding:14px}
+  .sub{font-size:.92rem}
+  .lead{font-size:.98rem}
+  ul.tips li{margin-bottom:8px}
+  .target-grid{grid-template-columns:1fr 1fr}
+  .out-row{gap:10px}
+  .recipe-chips>span{font-size:.85rem}
+  footer{text-align:left}
+}
+
 </style>
 </head>
 <body>
@@ -905,31 +976,58 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
     <div class="desk-grid">
       <section class="card" aria-label="三目標圓">
         <div class="desk-title"><h2>三目標圓</h2><span class="live-dot" aria-hidden="true"></span></div>
-        <p class="sub" style="margin:0">Stress、U%、RI 各一個圓，圓心就是目標值：小人腳踩的軌道越靠近中心，預測越接近目標，腳在綠色邊界圈內算達標。Stress 與 RI 的兩條邊界離中心同距，所以畫成貼在一起的雙圈。調下方正向預測的參數滑桿，三個圓的預測值與軌道即時跟著變；小人腳始終朝圓心、頭朝外，沿切線跑。</p>
+        <div class="sub read" style="margin:0">
+          <p class="lead">越靠近圓心，預測越接近目標。</p>
+          <ul class="tips">
+            <li>Stress、U%、RI 各一個圓，<b>圓心就是目標值</b>。</li>
+            <li>小人腳在<b>綠色邊界圈內</b>，算達標。</li>
+            <li>Stress 與 RI 的兩條邊界離中心同距，所以畫成貼在一起的雙圈。</li>
+            <li>調下方正向預測的參數滑桿，三個圓的預測值與軌道即時跟著變。</li>
+            <li>小人腳始終朝圓心、頭朝外，沿切線跑。</li>
+          </ul>
+        </div>
         <div class="target-gauges" id="targetGauges"></div>
       </section>
       <section class="card" aria-label="參數排行榜">
         <div class="desk-title"><h2>參數排行榜</h2><span class="live-dot" aria-hidden="true"></span></div>
-        <p class="sub" style="margin:0">目前配方／預測值 vs 歷史中位數，<b style="color:var(--pass)">▲ 綠漲</b> <b style="color:var(--fail)">▼ 紅跌</b>，依偏離幅度排序，拉滑桿即時更新。</p>
+        <div class="sub read" style="margin:0">
+          <p class="lead">依偏離幅度排序，拉滑桿即時更新。</p>
+          <p>目前配方／預測值 vs 歷史中位數：<b style="color:var(--pass)">▲ 綠漲</b>　<b style="color:var(--fail)">▼ 紅跌</b></p>
+        </div>
         <div class="board" id="boardRows"></div>
       </section>
     </div>
 
     <section class="card">
       <h2>擬合方法</h2>
-      <p class="sub">三種方法自由切換。切換後趨勢圖、參數關係圖、正向預測、Dep_Time、反向搜尋與建議實驗全部用新方法即時重算；被標記為雜訊而排除的點，三種方法都不會拿來擬合。</p>
+      <div class="sub read">
+        <p class="lead">三種方法自由切換，切換後全頁即時重算。</p>
+        <ul class="tips">
+          <li><b>一起重算：</b>趨勢圖、參數關係圖、正向預測、Dep_Time、反向搜尋、建議實驗。</li>
+          <li>被標記為雜訊而排除的點，三種方法都不會拿來擬合。</li>
+        </ul>
+      </div>
       <div class="segmented method-segmented" role="group" aria-label="擬合方法">
         <button type="button" data-fit-method="gp" aria-pressed="false">Gaussian Process</button>
         <button type="button" data-fit-method="krr" aria-pressed="true">Kernel Ridge</button>
         <button type="button" data-fit-method="rsm" aria-pressed="false">RSM 二次多項式</button>
       </div>
-      <p class="method-desc" id="methodDesc"></p>
+      <div class="method-desc read" id="methodDesc"></div>
       <div id="methodDiag"></div>
     </section>
 
     <section class="card">
       <h2>趨勢折線圖</h2>
-      <p class="sub">預設顯示「對齊基準點」：用模型把每筆其他參數換成下方正向預測的基準組合（只保留該筆 X 值）後的位置，可切回「原始點」看實測值。點的顏色依原始實測三目標判定；曲線是目前擬合方法的平滑擬合（其他參數固定在基準），淡色帶是 ±1σ 不確定度。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。懸停或點任一點看原始值、對齊後值、調整量與全部參數，也可在明細把該筆標記為雜訊排除擬合。</p>
+      <div class="sub read">
+        <p class="lead">預設顯示「對齊基準點」，可切回「原始點」看實測值。</p>
+        <ul class="tips">
+          <li><b>對齊基準點：</b>用模型把每筆其他參數換成下方正向預測的基準組合，只保留該筆 X 值。</li>
+          <li><b>點的顏色：</b>依原始實測三目標判定。</li>
+          <li><b>曲線：</b>目前擬合方法的平滑擬合，其他參數固定在基準；淡色帶是 ±1σ 不確定度。</li>
+          <li><b>綠色色帶</b>是目標區。<b>斜紋區</b>是超出實測範圍的外推區，曲線在那裡改虛線。</li>
+          <li><b>懸停或點任一點：</b>看原始值、對齊後值、調整量與全部參數；也可在明細把該筆標記為雜訊、排除擬合。</li>
+        </ul>
+      </div>
       <div class="controls">
         <div class="fld"><label for="chartX">X 軸參數</label><select id="chartX"></select></div>
         <div class="fld"><label for="chartY">Y 軸結果</label><select id="chartY"></select></div>
@@ -956,14 +1054,22 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
         <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點）</span>
         <span id="chartParamTag"></span><span id="chartNote"></span>
       </div>
-      <p class="legend-note" id="legendNote"></p>
+      <div class="legend-note read" id="legendNote"></div>
       <div id="chartBox"></div>
-      <div class="point-detail" id="pointDetail">懸停或點圖上的點（淡化點也可以），這裡會列出該筆原始值、對齊後值、調整量與全部參數；點選只看明細，不會立即載入預測區。</div>
+      <div class="point-detail read" id="pointDetail"><p class="lead">懸停或點圖上的點（淡化點也可以）。</p><p>這裡會列出該筆原始值、對齊後值、調整量與全部參數。<br>點選只看明細，不會立即載入預測區。</p></div>
     </section>
 
     <section class="card">
       <h2>參數關係圖</h2>
-      <p class="sub">X、Y 軸可自由選任何參數或結果（SiH4、NH3、N2、Pressure、LF／HF RF Power、ES、Platen Temp、Dep_Time、Thickness、U%、RI、Stress、D/R），例如 SiH4 vs RI、HF RF Power vs Stress。曲線掃其中一軸的製程參數、其他參數固定在下方正向預測的配方，用目前擬合方法計算，淡色帶是 ±1σ；軸名含單位，軸範圍可手動調整（留空＝自動，Stress 可打 -2E9 這種寫法）。點選任一點可在明細把該筆標記為雜訊排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</p>
+      <div class="sub read">
+        <p class="lead">X、Y 軸可自由選任何參數或結果。</p>
+        <ul class="tips">
+          <li><b>可選：</b>SiH4、NH3、N2、Pressure、LF／HF RF Power、ES、Platen Temp、Dep_Time、Thickness、U%、RI、Stress、D/R。<br>例如 SiH4 vs RI、HF RF Power vs Stress。</li>
+          <li><b>曲線：</b>掃其中一軸的製程參數，其他參數固定在下方正向預測的配方，用目前擬合方法計算；淡色帶是 ±1σ。</li>
+          <li><b>軸範圍</b>可手動調整，軸名含單位。留空＝自動；Stress 可打 -2E9 這種寫法。</li>
+          <li><b>點選任一點：</b>可在明細標記為雜訊、排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</li>
+        </ul>
+      </div>
       <div class="controls">
         <div class="fld"><label for="relX">X 軸（橫座標）</label><select id="relX"></select></div>
         <button type="button" id="relSwap" title="交換 X、Y 軸">⇄ 交換</button>
@@ -992,14 +1098,17 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
         <span id="relParamTag"></span><span id="relNote"></span>
       </div>
       <div id="relChartBox"></div>
-      <div class="point-detail" id="relDetail">點圖上的點，這裡會列出該筆 X／Y 值與全部參數，並可標記為雜訊排除擬合或恢復。</div>
+      <div class="point-detail read" id="relDetail"><p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p></div>
       <div class="excluded-list" id="excludedList"></div>
     </section>
 
     <div class="grid2 section-grid">
       <section class="card">
         <h2>正向預測</h2>
-        <p class="sub">拉滑桿或直接打數字，即時預測三個目標與 D/R。✓／✗ 是逐項對目標的判定。</p>
+        <div class="sub read">
+          <p class="lead">拉滑桿或直接打數字，即時預測。</p>
+          <p>預測三個目標與 D/R。<b>✓／✗</b> 是逐項對目標的判定。</p>
+        </div>
         <div class="sliders" id="sliders"></div>
         <div id="forwardMeta" style="margin-top:10px"></div>
         <div class="pred-grid" id="predGrid"></div>
@@ -1007,7 +1116,10 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
       <section class="card">
         <h2><span data-pavatar="dep"></span>Dep_Time 預測</h2>
-        <p class="sub">依左邊參數預測的 D/R，反算長到目標厚度要設幾秒。</p>
+        <div class="sub read">
+          <p class="lead">反算要設幾秒。</p>
+          <p>依左邊參數預測的 D/R，算長到目標厚度需要的秒數。</p>
+        </div>
         <div class="kv"><span class="k">厚度目標 (Å)</span><span class="v"><input class="inline-num" type="number" id="thickTarget" step="10" min="100"></span></div>
         <div class="kv"><span class="k">預測 D/R (Å/s)</span><span class="v mono" id="depDR">–</span></div>
         <div style="text-align:center;padding:14px 0 4px">
@@ -1026,7 +1138,15 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>反向搜尋</h2>
-      <p class="sub">填你想要的結果（可只填一個，留空的用目標中心值），在設定頁的搜尋範圍內網格搜尋，列最接近的前 8 組。逐項 ✓／✗ 是對三目標的判定，Dep_Time 是長到厚度目標的秒數。</p>
+      <div class="sub read">
+        <p class="lead">列最接近的前 8 組。</p>
+        <ul class="tips">
+          <li>填你想要的結果，可只填一個；留空的用目標中心值。</li>
+          <li>在設定頁的搜尋範圍內做網格搜尋。</li>
+          <li>逐項 <b>✓／✗</b> 是對三目標的判定。</li>
+          <li><b>Dep_Time</b> 是長到厚度目標的秒數。</li>
+        </ul>
+      </div>
       <div class="controls">
         <div class="fld"><label for="wantStress"><span data-pavatar="stress"></span>想要的 Stress (dyne/cm²)</label><input type="text" id="wantStress" placeholder="例 -1.5E9" style="width:150px"></div>
         <div class="fld"><label for="wantU"><span data-pavatar="u"></span>想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
@@ -1042,7 +1162,19 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
   <main id="page-suggest" class="hidden">
     <section class="card">
       <h2>建議實驗</h2>
-      <p class="sub">依目前資料庫即時重算：候選排序綜合模型不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）、參數覆蓋缺口與預測接近三目標的程度。P1 是下一批優先做，P2 次之，P3 補強。預測區間已依不確定性放寬；做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</p>
+      <div class="sub read">
+        <p class="lead">依目前資料庫即時重算。P1 下一批優先做，P2 次之，P3 補強。</p>
+        <p><b>候選排序綜合三件事：</b></p>
+        <ul class="tips">
+          <li>模型不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）</li>
+          <li>參數覆蓋缺口</li>
+          <li>預測接近三目標的程度</li>
+        </ul>
+        <ul class="tips">
+          <li>預測區間已依不確定性放寬。</li>
+          <li>做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</li>
+        </ul>
+      </div>
       <div class="controls">
         <div class="fld"><label>顯示前幾組</label>
           <div class="segmented" role="group" aria-label="顯示前幾組">
@@ -1069,7 +1201,13 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>待做清單</h2>
-      <p class="sub">從建議加入後在這裡追蹤。「填結果入資料庫」會帶入該組參數與建議 Dep_Time，存檔後自動標記完成並重算模型與建議。</p>
+      <div class="sub read">
+        <p class="lead">從建議加入後，在這裡追蹤。</p>
+        <ul class="tips">
+          <li>「填結果入資料庫」會帶入該組參數與建議 Dep_Time。</li>
+          <li>存檔後自動標記完成，並重算模型與建議。</li>
+        </ul>
+      </div>
       <div id="todoBox"></div>
     </section>
 
@@ -1080,7 +1218,7 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>參數敏感度排序</h2>
-      <p class="sub" id="sensNote"></p>
+      <div class="sub read" id="sensNote"></div>
       <div class="controls">
         <div class="fld"><label>看哪個結果</label>
           <div class="segmented" role="group" aria-label="敏感度結果">
@@ -1094,7 +1232,7 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>不確定性地圖</h2>
-      <p class="sub" id="uncMapNote"></p>
+      <div class="sub read" id="uncMapNote"></div>
       <div class="controls">
         <div class="fld"><label for="mapX">X 軸參數</label><select id="mapX"></select></div>
         <div class="fld"><label for="mapY">Y 軸參數</label><select id="mapY"></select></div>
@@ -1109,7 +1247,13 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>各參數覆蓋缺口一覽</h2>
-      <p class="sub">每個參數目前做過的值與次數、最大間隔，以及建議補的值。黃色標籤是還沒做過的建議值；做過之後會自動消失。</p>
+      <div class="sub read">
+        <p class="lead">每個參數做過什麼、缺什麼，一次看完。</p>
+        <ul class="tips">
+          <li>列出目前做過的值與次數、最大間隔，以及建議補的值。</li>
+          <li><b>黃色標籤</b>是還沒做過的建議值；做過之後會自動消失。</li>
+        </ul>
+      </div>
       <div id="covBox" class="cov-grid"></div>
     </section>
   </main>
@@ -1118,7 +1262,15 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
   <main id="page-db" class="hidden">
     <section class="card">
       <h2>資料庫</h2>
-      <p class="sub">核對轉錄數據、加入新 data 都在這裡，表格不用左右捲動。任何新增／編輯／刪除／匯入都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time，並存進這個瀏覽器。U% 是原表 %mm 欄；LF RF Power 已是正式欄位，原始 53 筆存 0，之後變 LF 的新結果會進入模型。</p>
+      <div class="sub read">
+        <p class="lead">核對轉錄數據、加入新 data 都在這裡，表格不用左右捲動。</p>
+        <ul class="tips">
+          <li>任何新增／編輯／刪除／匯入，都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time。</li>
+          <li>資料會存進這個瀏覽器。</li>
+          <li><b>U%</b> 是原表 %mm 欄。</li>
+          <li><b>LF RF Power</b> 已是正式欄位：原始 53 筆存 0，之後變 LF 的新結果會進入模型。</li>
+        </ul>
+      </div>
       <div class="controls db-controls">
         <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／CODE／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
         <div class="fld"><label for="dbFilter">篩選</label>
@@ -1135,7 +1287,15 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
 
     <section class="card">
       <h2>匯入／匯出</h2>
-      <p class="sub">把 Excel 選取範圍或 CSV 直接貼上來匯入。欄位順序：Date, CODE, SiH4, NH3, N2, Pressure, LF, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R（有標題列也可以，會自動對欄名；空白表示無該值；舊版 15 欄、沒有 LF 的格式也接受，LF 自動存 0）。</p>
+      <div class="sub read">
+        <p class="lead">把 Excel 選取範圍或 CSV 直接貼上來匯入。</p>
+        <div class="formula"><span class="f-label">欄位順序</span>Date, CODE, SiH4, NH3, N2, Pressure, LF, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R</div>
+        <ul class="tips">
+          <li>有標題列也可以，會自動對欄名。</li>
+          <li>空白表示無該值。</li>
+          <li>舊版 15 欄、沒有 LF 的格式也接受，LF 自動存 0。</li>
+        </ul>
+      </div>
       <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,300,16,250,138,2105,1.8,1.924,-1.2E9,15.25"></textarea>
       <div class="controls">
         <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="append" checked> 附加到現有資料</label>
@@ -1152,7 +1312,10 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
   <main id="page-set" class="hidden">
     <section class="card">
       <h2>目標值</h2>
-      <p class="sub">三個目標同時符合才算達標。改完自動儲存，判定、色帶、預測、搜尋全部跟著改。</p>
+      <div class="sub read">
+        <p class="lead">三個目標同時符合，才算達標。</p>
+        <p>改完自動儲存。判定、色帶、預測、搜尋全部跟著改。</p>
+      </div>
       <div class="set-grid">
         <div class="fld"><label>Stress 下限（較負，dyne/cm²）</label><input type="text" id="setStressLo"></div>
         <div class="fld"><label>Stress 上限（較不負）</label><input type="text" id="setStressHi"></div>
@@ -1160,19 +1323,30 @@ html[data-theme="light"] .hud-scanlines,html[data-theme="light"] .hud-vignette{d
         <div class="fld"><label>RI 下限</label><input type="number" id="setRILo" step="0.001"></div>
         <div class="fld"><label>RI 上限</label><input type="number" id="setRIHi" step="0.001"></div>
         <div class="fld"><label>厚度目標 (Å)</label><input type="number" id="setThick" step="10"></div>
-        <div class="fld"><label>平滑程度（0.5 較貼數據～2 較平滑；Kernel Ridge／GP 控制核寬度，RSM 控制正則化強度）</label><input type="number" id="setSmooth" step="0.05" min="0.5" max="2"></div>
+        <div class="fld"><label>平滑程度（0.5 較貼數據～2 較平滑）<br>Kernel Ridge／GP 控制核寬度<br>RSM 控制正則化強度</label><input type="number" id="setSmooth" step="0.05" min="0.5" max="2"></div>
       </div>
       <div class="msg" id="setMsg"></div>
     </section>
     <section class="card">
       <h2>參數範圍</h2>
-      <p class="sub">滑桿範圍是正向預測能拉的範圍；搜尋範圍是反向搜尋網格掃的範圍（搜尋最小＝最大表示固定該參數）。範圍拉太寬搜尋會自動放粗步距並在結果註明。</p>
+      <div class="sub read">
+        <p class="lead">兩種範圍，別搞混。</p>
+        <ul class="tips">
+          <li><b>滑桿範圍：</b>正向預測能拉的範圍。</li>
+          <li><b>搜尋範圍：</b>反向搜尋網格掃的範圍。搜尋最小＝最大，表示固定該參數。</li>
+          <li>範圍拉太寬，搜尋會自動放粗步距，並在結果註明。</li>
+        </ul>
+      </div>
       <div id="paramSettings"></div>
       <div class="controls"><button class="danger" id="resetSettings">還原預設設定</button></div>
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法、雜訊點排除狀態與主題選擇存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-three-target-circles（三種擬合＋參數關係圖＋雜訊點排除＋深色 HUD／白色交易桌雙主題＋Stress／U%／RI 三目標圓＋火柴人腳朝圓心加速公轉＋全動畫平滑化 60fps 版）</span></footer>
+  <footer>
+    <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
+    <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
+    <span class="version-stamp">版本戳記：2026.12.29-text-layout<br>文字排版版（分段分點、結論先講）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・火柴人腳朝圓心加速公轉・全動畫平滑化 60fps・數據與功能不變</span>
+  </footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -1195,11 +1369,18 @@ function showGlobalError(message){
   var box=document.getElementById("globalError");
   if(!box)return;
   box.textContent="";
-  var b=document.createElement("b");b.textContent="頁面發生錯誤：";
+  var b=document.createElement("b");b.textContent="頁面發生錯誤";
   box.appendChild(b);
-  box.appendChild(document.createTextNode(
-    (message||"未知錯誤")+"。請先重新整理（GitHub 版可用 Ctrl+F5 硬重新整理）；"+
-    "若反覆出現，請記下這段訊息與頁尾版本戳記，再檢查資料庫資料是否完整。"));
+  var msg=document.createElement("span");msg.className="err-msg";
+  msg.textContent=message||"未知錯誤";
+  box.appendChild(msg);
+  var ul=document.createElement("ul");ul.className="tips";
+  ["請先重新整理（GitHub 版可用 Ctrl+F5 硬重新整理）。",
+   "若反覆出現，請記下這段訊息與頁尾版本戳記。",
+   "再檢查資料庫資料是否完整。"].forEach(function(t){
+    var li=document.createElement("li");li.textContent=t;ul.appendChild(li);
+  });
+  box.appendChild(ul);
   box.classList.remove("hidden");
 }
 window.addEventListener("error",function(e){
@@ -1630,7 +1811,7 @@ function renderTargetGauges(pr){
           esc(def.side(v))+"（"+ratio+"）";
       }
       it.capEl.innerHTML="中心 <span class=\"mono\">"+esc(def.centerTxt)+
-        "</span>・"+esc(def.capBoundaryTxt)+"<br>"+distTxt;
+        "</span><br>"+esc(def.capBoundaryTxt)+"<br>"+distTxt;
       it.runner.style.opacity=okVal?"1":".45";
       if(it.orbitEl)it.orbitEl.style.opacity=okVal?"":"0.25";
       it.circle.setAttribute("aria-label",def.label+" 預測 "+
@@ -1655,11 +1836,11 @@ function rafCoalesce(key,fn){
 }
 var FIT_METHODS={
   gp:{label:"Gaussian Process",
-    desc:"<b>Gaussian Process（高斯過程）</b>：RBF 核＋量測噪聲，每個輸出各自以邊際似然自動選長度尺度與噪聲比（平滑滑桿再乘上長度尺度）。預測不確定度由後驗變異數給出、離實測越遠自然越寬，並以留一誤差校準，避免區間假性過窄。"},
+    desc:"<p class='lead'>Gaussian Process（高斯過程）</p><ul class='tips'><li>RBF 核＋量測噪聲。</li><li>每個輸出各自以邊際似然，自動選長度尺度與噪聲比（平滑滑桿再乘上長度尺度）。</li><li>預測不確定度由後驗變異數給出，離實測越遠自然越寬。</li><li>以留一誤差校準，避免區間假性過窄。</li></ul>"},
   krr:{label:"Kernel Ridge",
-    desc:"<b>Kernel Ridge（核嶺迴歸，原有方法）</b>：RBF 核、λ＝0.05，平滑滑桿控制核寬度（頻寬）。離實測越遠預測越收斂回平均值，不確定度以樣本內殘差乘距離放寬估計。"},
+    desc:"<p class='lead'>Kernel Ridge（核嶺迴歸，原有方法）</p><ul class='tips'><li>RBF 核、λ＝0.05。</li><li>平滑滑桿控制核寬度（頻寬）。</li><li>離實測越遠，預測越收斂回平均值。</li><li>不確定度以樣本內殘差乘距離，放寬估計。</li></ul>"},
   rsm:{label:"RSM 二次多項式",
-    desc:"<b>RSM 二次多項式（反應曲面法）</b>：每個輸出以線性＋平方＋兩兩交互項擬合（只用有變異的參數），加嶺正則化避免小數據過擬合，正則強度以留一誤差自動選、平滑滑桿越大正則越強。二次曲面外推時可能快速彎曲，超出實測範圍的預測要特別小心。"}
+    desc:"<p class='lead'>RSM 二次多項式（反應曲面法）</p><ul class='tips'><li>每個輸出以線性＋平方＋兩兩交互項擬合，只用有變異的參數。</li><li>加嶺正則化，避免小數據過擬合。</li><li>正則強度以留一誤差自動選；平滑滑桿越大，正則越強。</li><li><b>注意：</b>二次曲面外推時可能快速彎曲，超出實測範圍的預測要特別小心。</li></ul>"}
 };
 function defaultSettings(){
   var ranges={};
@@ -2230,8 +2411,13 @@ function renderSummary(){
   $("kpiIns").textContent=counts.ins;
   $("kpiTotal").textContent=state.rows.length;
   var t=targets();
-  $("targetLine").innerHTML="硬性目標（三個同時符合才算達標）：<b>Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+
-    " dyne/cm²</b>、<b>U% &lt; "+t.uMax+"</b>、<b>RI "+t.riLo+" ～ "+t.riHi+"</b>；厚度目標 <b>"+fmt(t.thickness)+" Å</b>。";
+  $("targetLine").innerHTML='<p class="box-title">硬性目標：三個同時符合，才算達標</p>'+
+    '<div class="target-grid">'+
+    '<div class="target-item"><span class="t-label">Stress</span><span class="t-val mono">'+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+' dyne/cm²</span></div>'+
+    '<div class="target-item"><span class="t-label">U%</span><span class="t-val mono">&lt; '+t.uMax+'</span></div>'+
+    '<div class="target-item"><span class="t-label">RI</span><span class="t-val mono">'+t.riLo+" ～ "+t.riHi+'</span></div>'+
+    '<div class="target-item"><span class="t-label">厚度目標</span><span class="t-val mono">'+fmt(t.thickness)+' Å</span></div>'+
+    '</div>';
   var stressN=includedRows().filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
   var n2vals={},tempvals={},lfvals={};
   includedRows().forEach(function(r){
@@ -2240,24 +2426,25 @@ function renderSummary(){
     if(r.lf!==null&&r.lf!==undefined)lfvals[r.lf]=1;
   });
   var notes=[];
-  if(Object.keys(n2vals).length<=1) notes.push("N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化，擬合不出它的影響");
-  if(Object.keys(tempvals).length<=1) notes.push("Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C，同樣擬合不出溫度影響");
-  if(Object.keys(lfvals).length<=1) notes.push("LF RF Power 全部是 "+Object.keys(lfvals)[0]+" W，變 LF 的新結果填入後才會進入模型");
-  notes.push("Stress 只有 "+stressN+" 筆有量測（未排除者），預測不確定度比 U%／RI 大");
-  if(state.excludedIds.length)notes.push("目前有 "+state.excludedIds.length+
-    " 筆被標記為雜訊排除擬合（圖上 ✕），不參與三種擬合方法，可在參數關係圖或資料庫恢復");
+  if(Object.keys(n2vals).length<=1) notes.push("<b>N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化。</b>擬合不出它的影響。");
+  if(Object.keys(tempvals).length<=1) notes.push("<b>Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C。</b>同樣擬合不出溫度影響。");
+  if(Object.keys(lfvals).length<=1) notes.push("<b>LF RF Power 全部是 "+Object.keys(lfvals)[0]+" W。</b>變 LF 的新結果填入後，才會進入模型。");
+  notes.push("<b>Stress 只有 "+stressN+" 筆有量測（未排除者）。</b>預測不確定度比 U%／RI 大。");
+  if(state.excludedIds.length)notes.push("<b>目前有 "+state.excludedIds.length+
+    " 筆被標記為雜訊、排除擬合（圖上 ✕）。</b>不參與三種擬合方法，可在參數關係圖或資料庫恢復。");
   var anom=anomalies(state.rows),suspect=[];
   state.rows.forEach(function(r){
     (anom[r.id]||[]).forEach(function(w){if(w.indexOf("疑似抄錯")>=0)suspect.push(r.date+" "+(r.code||"")+" "+w);});
   });
-  if(suspect.length) notes.push(suspect.join("；")+"，請對照片確認再信這筆");
+  if(suspect.length) notes.push(esc(suspect.join("；"))+"。<b>請對照片確認，再信這筆。</b>");
   if(counts.pass===0){
     var uriPass=state.rows.filter(function(r){
       return checkU(r.u)&&checkRI(r.ri)&&(r.stress===null||r.stress===undefined);}).length;
-    notes.push("目前三目標同時達標 0 筆不是模型錯誤：U%＋RI 達標的 "+uriPass+
-      " 筆都沒有 Stress 資料（判「資料不足」），有 Stress 的又還沒同時進 RI 窄區間");
+    notes.push("<b>目前三目標同時達標 0 筆，不是模型錯誤。</b>U%＋RI 達標的 "+uriPass+
+      " 筆都沒有 Stress 資料，判「資料不足」；有 Stress 的，又還沒同時進 RI 窄區間。");
   }
-  $("dataWarn").innerHTML="<b>看數據前先知道：</b>"+notes.join("；")+"。";
+  $("dataWarn").innerHTML='<p class="box-title">看數據前先知道</p><ul class="tips warn-tips">'+
+    notes.map(function(n){return "<li>"+n+"</li>";}).join("")+"</ul>";
 }
 function looText(key){
   var o=model.outs[key];
@@ -2272,7 +2459,7 @@ function renderMethod(){
     btn.setAttribute("aria-pressed",btn.getAttribute("data-fit-method")===state.fitMethod?"true":"false");
   });
   $("methodDesc").innerHTML=FIT_METHODS[state.fitMethod].desc+
-    " 目前排除雜訊點 <b>"+state.excludedIds.length+" 筆</b>，參與擬合 <b>"+includedRows().length+" / "+state.rows.length+" 筆</b>。";
+    '<div class="formula">目前排除雜訊點 <b>'+state.excludedIds.length+' 筆</b><br>參與擬合 <b>'+includedRows().length+" / "+state.rows.length+" 筆</b></div>";
   function diag(key,label){
     var o=model.outs[key];
     if(!o)return '<div class="diag" style="--pc:'+paramColorVar(key)+'"><div class="v">—</div><div class="t">'+paramAvatar(key,"sm")+label+' 無訓練資料</div></div>';
@@ -2281,7 +2468,10 @@ function renderMethod(){
   }
   $("methodDiag").innerHTML='<div class="diag-grid">'+
     diag("stress","Stress")+diag("u","U%")+diag("ri","RI")+diag("dr","D/R")+
-    '</div><p class="sub" style="margin:8px 0 0">留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值），可用來比較三種方法在目前資料上誰比較準；切換方法後這裡與全頁預測一起重算。</p>';
+    '</div><div class="sub read" style="margin:10px 0 0"><p class="lead">留一誤差＝每筆拿掉自己後，模型預測錯多少。</p>'+
+    '<ul class="tips"><li>Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值。</li>'+
+    '<li>可用來比較三種方法，在目前資料上誰比較準。</li>'+
+    '<li>切換方法後，這裡與全頁預測一起重算。</li></ul></div>';
 }
 
 /* ================= 折線圖 ================= */
@@ -2433,15 +2623,19 @@ function showPointDetail(r,opts){
       (al.factor!==null?' <small style="display:inline">（×'+al.factor.toFixed(3)+'）</small>':"")+
       '</span><small>'+(cls.same?"與基準相同組合，調整量應約為 0":"模型估計其他參數造成的差")+"</small></div>"+
     "</div>"+
-    '<div class="legend-note">'+esc(formula)+"。模型預測（實際參數）<b class='mono'>"+fmtCell(yk,al.predActual)+
-    "</b>；模型預測（基準＋保留 "+esc(xLabel)+"）<b class='mono'>"+fmtCell(yk,al.predBaseline)+"</b>。"+
-    (missingParams.length?"未記錄的 "+esc(missingParams.map(function(p){return p.label;}).join("、"))+
-      " 以中位數代入模型，對齊值僅供參考。":"")+
-    (opts.prevAlignment?
-      "<br><b>載入前</b>對齊後值 <b class='mono'>"+fmtCell(yk,opts.prevAlignment.aligned)+
-      "</b>、調整量 <b class='mono'>"+fmtSignedY(yk,opts.prevAlignment.adjustment)+
-      "</b>；基準已改為這筆 recipe，上方調整量以新基準重算（約歸零是預期結果）。":"")+
-    "</div>";
+    '<div class="formula"><span class="f-label">對齊公式</span>'+esc(formula)+"</div>"+
+    '<div class="out-rows">'+
+    '<div class="out-row"><span class="o-k">模型預測（實際參數）</span><span class="o-v mono">'+fmtCell(yk,al.predActual)+"</span></div>"+
+    '<div class="out-row"><span class="o-k">模型預測（基準＋保留 '+esc(xLabel)+'）</span><span class="o-v mono">'+fmtCell(yk,al.predBaseline)+"</span></div>"+
+    "</div>"+
+    ((missingParams.length||opts.prevAlignment)?'<ul class="tips">'+
+      (missingParams.length?"<li>未記錄的 "+esc(missingParams.map(function(p){return p.label;}).join("、"))+
+        " 以中位數代入模型，對齊值僅供參考。</li>":"")+
+      (opts.prevAlignment?
+        "<li><b>載入前</b>對齊後值 <b class='mono'>"+fmtCell(yk,opts.prevAlignment.aligned)+
+        "</b>、調整量 <b class='mono'>"+fmtSignedY(yk,opts.prevAlignment.adjustment)+
+        "</b>。</li><li>基準已改為這筆 recipe，上方調整量以新基準重算（約歸零是預期結果）。</li>":"")+
+      "</ul>":"");
   var cells=PARAMS.map(function(p){
     var isX=p.k===xk;
     var missing=r[p.k]===null||r[p.k]===undefined;
@@ -2461,16 +2655,23 @@ function showPointDetail(r,opts){
     '<button type="button" class="small primary" id="loadPointBtn">將此筆參數載入預測區</button>'+
     '<button type="button" class="small'+(excluded?" primary":" danger")+'" id="toggleExcludeBtn">'+
       (excluded?"恢復此點（重新參與擬合）":"標記為雜訊（排除擬合）")+'</button>'+
-    '<span class="hint">點選只看明細、不會立即載入；排除後此筆不參與三種擬合方法，圖上變 ✕，可隨時恢復。</span></div>';
+    '<span class="hint">點選只看明細，不會立即載入。<br>排除後此筆不參與三種擬合方法，圖上變 ✕，可隨時恢復。</span></div>';
   $("pointDetail").innerHTML=
-    "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+classBadge+" "+modeBadge+
-    (excluded?' <span class="badge excluded">✕ 已排除擬合（雜訊點）</span>':"")+
+    '<div class="detail-head"><span class="d-title">'+esc(r.date)+" "+esc(r.code||"")+"</span>"+
+    "<span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+classBadge+" "+modeBadge+
+    (excluded?' <span class="badge excluded">✕ 已排除擬合（雜訊點）</span>':"")+"</div>"+
+    '<p class="sec-title">對齊摘要</p>'+
     alignSummary+
-    "全部參數與"+baselineLabel+"差異："+
+    '<p class="sec-title">全部參數與'+baselineLabel+'差異</p>'+
     '<div class="param-diff-grid">'+cells+"</div>"+
-    "Dep_Time <b class='mono'>"+fmtCell("dep",r.dep)+"</b> s、Thickness <b class='mono'>"+fmtCell("thickness",r.thickness)+
-    "</b> Å、U% <b class='mono'>"+fmtCell("u",r.u)+"</b>、RI <b class='mono'>"+fmtCell("ri",r.ri)+
-    "</b>、Stress <b class='mono'>"+fmtCell("stress",r.stress)+"</b>、D/R <b class='mono'>"+fmtCell("dr",r.dr)+"</b>"+
+    '<p class="sec-title">量測結果</p><div class="out-rows">'+
+    '<div class="out-row"><span class="o-k">Dep_Time</span><span class="o-v mono">'+fmtCell("dep",r.dep)+' s</span></div>'+
+    '<div class="out-row"><span class="o-k">Thickness</span><span class="o-v mono">'+fmtCell("thickness",r.thickness)+' Å</span></div>'+
+    '<div class="out-row"><span class="o-k">U%</span><span class="o-v mono">'+fmtCell("u",r.u)+'</span></div>'+
+    '<div class="out-row"><span class="o-k">RI</span><span class="o-v mono">'+fmtCell("ri",r.ri)+'</span></div>'+
+    '<div class="out-row"><span class="o-k">Stress</span><span class="o-v mono">'+fmtCell("stress",r.stress)+'</span></div>'+
+    '<div class="out-row"><span class="o-k">D/R</span><span class="o-v mono">'+fmtCell("dr",r.dr)+'</span></div>'+
+    "</div>"+
     actions;
   Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
     el.classList.toggle("selected",el.getAttribute("data-id")===r.id);
@@ -2488,7 +2689,7 @@ function showPointDetail(r,opts){
     save();buildSliders();renderForward();renderChart({keepDetail:true});renderRelation();
     showPointDetail(r,{
       prevAlignment:prevAlignment,
-      loadedNote:"曲線與對齊基準已更新為這筆 recipe。"+(kept.length?kept.join("；")+"。":"")
+      loadedNote:"曲線與對齊基準已更新為這筆 recipe。"+(kept.length?" "+kept.join("；")+"。":"")
     });
   });
   var exBtn=$("toggleExcludeBtn");
@@ -2529,34 +2730,48 @@ function renderChart(opts){
     ?"對齊後 U% ＝ 原始 U% × 模型預測（基準組合、保留該筆 "+xParam.label+"）÷ 模型預測（該筆實際參數）（log 尺度對齊，避免負 U%）"
     :"對齊值 ＝ 原始值 − 模型預測（該筆實際參數）＋ 模型預測（基準組合、保留該筆 "+xParam.label+"）";
   $("baselineInfo").innerHTML=
-    "<b>擬合方法："+esc(FIT_METHODS[state.fitMethod].label)+"</b>；"+
-    "<b>"+(alignedMode?"對齊基準":"曲線基準")+"（正向預測目前 recipe）：</b>"+
-    PARAMS.map(function(p){
-      return paramTag(p.k,p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
-    }).join(" · ")+
+    '<p class="box-title">擬合方法：'+esc(FIT_METHODS[state.fitMethod].label)+"</p>"+
+    '<p class="sec-title">'+(alignedMode?"對齊基準":"曲線基準")+"（正向預測目前 recipe）</p>"+
+    '<div class="recipe-chips">'+PARAMS.map(function(p){
+      return '<span style="--pc:'+paramColorVar(p.k)+'">'+paramTag(p.k,p.label)+" <b>"+fmtCell(p.k,baseline[p.k])+"</b></span>";
+    }).join("")+"</div>"+
+    '<div class="formula"><span class="f-label">對齊公式</span>'+esc(formulaText)+"</div>"+
+    '<ul class="tips">'+
     (alignedMode
-      ?"<br>"+esc(formulaText)+"。改下方預測區參數，基準與所有對齊點即跟著重算。"
-      :"<br>目前顯示原始實測值；切到「對齊基準點」可看模型把其他參數換成基準後的位置（"+esc(formulaText)+"）。")+
-    "<br>同基準判定只比 X 軸 <b>"+esc(xParam.label)+"</b> 以外的其他參數，必須完全相同。圖上 <b>"+
-    pts.length+" 筆</b>中，<b>同基準 "+sameCount+" 筆</b>"+
+      ?"<li>改下方預測區參數，基準與所有對齊點即跟著重算。</li>"
+      :"<li>目前顯示<b>原始實測值</b>。切到「對齊基準點」，可看模型把其他參數換成基準後的位置。</li>")+
+    "<li><b>同基準判定：</b>只比 X 軸 <b>"+esc(xParam.label)+"</b> 以外的其他參數，必須完全相同。</li>"+
+    "<li>圖上共 <b>"+pts.length+" 筆</b>：同基準 <b>"+sameCount+" 筆</b>"+
     (fadeOthers
-      ?"以實色顯示；<b>淡化 "+fadedCount+" 筆</b>（此開關狀態只記在目前的"+(alignedMode?"對齊基準點":"原始點")+"模式）"
-      :"；切換目前關閉，全部以實色顯示（<b>其他組合 "+fadedCount+" 筆</b>"+(alignedMode?"已對齊到基準":"")+"）")+
-    "，其中未記錄 Temp <b>"+missingTempCount+" 筆</b>（未記錄 Temp 不能算同基準）。"+
+      ?"（實色顯示）、淡化 <b>"+fadedCount+" 筆</b>。此開關狀態只記在目前的"+(alignedMode?"對齊基準點":"原始點")+"模式。"
+      :"、其他組合 <b>"+fadedCount+" 筆</b>"+(alignedMode?"（已對齊到基準）":"")+"。切換目前關閉，全部以實色顯示。")+
+    "</li>"+
+    "<li>其中未記錄 Temp <b>"+missingTempCount+" 筆</b>，未記錄 Temp 不能算同基準。</li>"+
     (sameCount===0&&fadeOthers
-      ?"目前沒有同基準點可直接對照曲線；可關閉切換看全部點，或點淡化點看明細後載入預測區改基準。"
+      ?"<li><b>目前沒有同基準點</b>可直接對照曲線。可關閉切換看全部點，或點淡化點看明細後載入預測區改基準。</li>"
       :(fadeOthers
-        ?"淡化點仍可懸停／點選看原始值、對齊後值、調整量與全部參數。"
-        :"懸停／點選任一點可看原始值、對齊後值、調整量與全部參數，選取點以虛線連回"+(alignedMode?"原始位置":"對齊位置")+"。"));
+        ?"<li>淡化點仍可懸停／點選，看原始值、對齊後值、調整量與全部參數。</li>"
+        :"<li>懸停／點選任一點，可看原始值、對齊後值、調整量與全部參數。選取點以虛線連回"+(alignedMode?"原始位置":"對齊位置")+"。</li>"))+
+    "</ul>";
   $("legendSameText").textContent=fadeOthers
     ?"同基準（實色）"
     :(alignedMode?"對齊基準點（全部實色）":"原始點（全部實色）");
   $("legendFadedText").textContent=fadeOthers
     ?"其他組合（淡化，仍可點選）"
     :"開啟切換後其他組合淡化";
-  $("legendNote").textContent=alignedMode
-    ?"對齊基準點是模型計算、不是實測值：把每筆其他參數的影響用模型扣掉、換成基準組合後的位置。對齊後仍剩下的上下散布（殘差）是量測雜訊與模型誤差，不要期待全部貼在曲線上。沒有變異的參數（目前如 N2、Temp、LF 若全部相同）模型估不出效應、無法對齊（未記錄的筆以中位數代入）。資料稀疏處（例如 SiH4 很低或參數組合少見）模型誤差較大，對齊值更不可靠。點的顏色依原始實測三目標判定；懸停／點選看原始值、對齊後值與調整量，選取點以虛線連回原始位置。"
-    :"原始點為實測值，未固定其他參數；同一 X 的上下散布可能來自其他參數。切到「對齊基準點」可看模型把其他參數換成基準後的位置——對齊是模型計算非實測，對齊後殘差散布為量測雜訊與模型誤差，無變異的參數無法對齊，資料稀疏處誤差較大。開啟上方切換時，只有 X 軸以外其他參數與曲線基準完全相同的點以實色顯示，其餘點淡化（兩模式各自記住此開關）。";
+  $("legendNote").innerHTML=alignedMode
+    ?'<p class="lead">對齊基準點是模型計算，不是實測值。</p><ul class="tips">'+
+     '<li>把每筆其他參數的影響用模型扣掉，換成基準組合後的位置。</li>'+
+     '<li>對齊後仍剩下的上下散布（殘差），是量測雜訊與模型誤差。不要期待全部貼在曲線上。</li>'+
+     '<li>沒有變異的參數（目前如 N2、Temp、LF 若全部相同），模型估不出效應、無法對齊。未記錄的筆以中位數代入。</li>'+
+     '<li>資料稀疏處（例如 SiH4 很低或參數組合少見），模型誤差較大，對齊值更不可靠。</li>'+
+     '<li>點的顏色依原始實測三目標判定。</li>'+
+     '<li>懸停／點選看原始值、對齊後值與調整量；選取點以虛線連回原始位置。</li></ul>'
+    :'<p class="lead">原始點是實測值，其他參數未固定。</p><ul class="tips">'+
+     '<li>同一 X 的上下散布，可能來自其他參數。</li>'+
+     '<li>切到「對齊基準點」，可看模型把其他參數換成基準後的位置。</li>'+
+     '<li>對齊是模型計算、非實測。對齊後殘差散布為量測雜訊與模型誤差；無變異的參數無法對齊；資料稀疏處誤差較大。</li>'+
+     '<li>開啟上方切換時，只有 X 軸以外其他參數與曲線基準完全相同的點以實色顯示，其餘點淡化。兩模式各自記住此開關。</li></ul>';
   var ob=model.observed[xk];
   var xLo,xHi;
   if(ob.min===ob.max){
@@ -2784,7 +2999,7 @@ function renderChart(opts){
     }else{
       selectedPointId=null;
       if(!opts.keepDetail){
-        $("pointDetail").textContent="懸停或點圖上的點（淡化點也可以），這裡會列出該筆原始值、對齊後值、調整量與全部參數；點選只看明細，不會立即載入預測區。";
+        $("pointDetail").innerHTML='<p class="lead">懸停或點圖上的點（淡化點也可以）。</p><p>這裡會列出該筆原始值、對齊後值、調整量與全部參數。<br>點選只看明細，不會立即載入預測區。</p>';
       }
     }
   }
@@ -2818,13 +3033,13 @@ function renderExcludedList(){
   var box=$("excludedList");
   if(!box)return;
   if(!state.excludedIds.length){
-    box.innerHTML='<span style="color:var(--muted)">目前沒有被排除的雜訊點。點圖上任一點，在明細按「標記為雜訊」即可排除擬合。</span>';
+    box.innerHTML='<span style="color:var(--muted)"><b style="color:var(--ink)">目前沒有被排除的雜訊點。</b><br>點圖上任一點，在明細按「標記為雜訊」即可排除擬合。</span>';
     return;
   }
   var rows=state.excludedIds.map(function(id){
     return state.rows.filter(function(r){return r.id===id;})[0];
   }).filter(Boolean);
-  box.innerHTML="<b>已排除擬合 "+rows.length+" 筆：</b>"+rows.map(function(r){
+  box.innerHTML='<span class="ex-title">已排除擬合 '+rows.length+' 筆（點按鈕可恢復）</span>'+rows.map(function(r){
     return '<button type="button" data-restore-excluded="'+r.id+'" title="恢復此點參與擬合">'+
       esc(r.date+" "+(r.code||""))+" ✕ 恢復</button>";
   }).join("")+'<button type="button" id="restoreAllExcluded">全部恢復</button>';
@@ -2846,18 +3061,22 @@ function showRelDetail(r,ctx){
       '<span class="pval mono">'+(r[v.k]===null||r[v.k]===undefined?"未記錄":fmtCell(v.k,r[v.k]))+'</span></div>';
   }).join("");
   $("relDetail").innerHTML=
-    "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+
-    (excluded?'<span class="badge excluded">✕ 已排除擬合（雜訊點）</span> ':'<span class="badge info">參與擬合</span> ')+
-    paramTag(xk,axisName(xk))+" 原始值 <b class='mono'>"+relValueText(xk,r[xk])+"</b>；"+
-    paramTag(yk,axisName(yk))+" 原始值 <b class='mono'>"+relValueText(yk,r[yk])+"</b>"+
-    (ctx&&ctx.alignedText?"<br>"+esc(ctx.alignedText):"")+
+    '<div class="detail-head"><span class="d-title">'+esc(r.date)+" "+esc(r.code||"")+"</span>"+
+    "<span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+
+    (excluded?'<span class="badge excluded">✕ 已排除擬合（雜訊點）</span>':'<span class="badge info">參與擬合</span>')+"</div>"+
+    '<div class="out-rows">'+
+    '<div class="out-row"><span class="o-k">'+paramTag(xk,axisName(xk))+' 原始值</span><span class="o-v mono">'+relValueText(xk,r[xk])+"</span></div>"+
+    '<div class="out-row"><span class="o-k">'+paramTag(yk,axisName(yk))+' 原始值</span><span class="o-v mono">'+relValueText(yk,r[yk])+"</span></div>"+
+    "</div>"+
+    (ctx&&ctx.alignedText?'<ul class="tips"><li>'+esc(ctx.alignedText)+"</li></ul>":"")+
+    '<p class="sec-title">全部參數</p>'+
     '<div class="param-diff-grid">'+cells+"</div>"+
     '<div class="point-actions">'+
     '<button type="button" class="small primary" id="relLoadBtn">將此筆參數載入預測區</button>'+
     '<button type="button" class="small'+(excluded?" primary":" danger")+'" id="relToggleExcludeBtn">'+
       (excluded?"恢復此點（重新參與擬合）":"標記為雜訊（排除擬合）")+"</button>"+
-    '<span class="hint">排除後此筆不參與 Gaussian Process／Kernel Ridge／RSM 任何一種擬合，'+
-    "趨勢圖、關係圖、正向預測、反向搜尋、Dep_Time 與建議實驗都會重算；資料本身不會被刪，可隨時恢復。</span></div>";
+    '<span class="hint">排除後，此筆不參與 Gaussian Process／Kernel Ridge／RSM 任何一種擬合。<br>'+
+    "趨勢圖、關係圖、正向預測、反向搜尋、Dep_Time 與建議實驗都會重算。<br>資料本身不會被刪，可隨時恢復。</span></div>";
   Array.prototype.forEach.call($("relChartBox").querySelectorAll(".pt"),function(el){
     el.classList.toggle("selected",el.getAttribute("data-id")===r.id);
   });
@@ -3005,7 +3224,7 @@ function renderRelation(){
     }
     curveNote="Thickness ＝ D/R × Dep_Time（"+state.depInput+" 秒）的換算線";
   }else{
-    curveNote="兩軸都是量測結果，模型無法唯一反推曲線，只顯示實測散佈；把其中一軸換成製程參數即可畫固定其他參數的擬合曲線";
+    curveNote="兩軸都是量測結果，模型無法唯一反推曲線，只顯示實測散佈。把其中一軸換成製程參數，即可畫固定其他參數的擬合曲線";
   }
   /* 軸範圍：自動（點＋曲線附近值＋目標區）或手動 */
   function autoRange(k,isX){
@@ -3046,8 +3265,8 @@ function renderRelation(){
   }
   var xRange=applyManual(xAuto,rel.xMin,rel.xMax,xk,"X");
   var yRange=applyManual(yAuto,rel.yMin,rel.yMax,yk,"Y");
-  $("relMsg").className="msg"+(rangeMsg.length?" err":"");
-  $("relMsg").textContent=rangeMsg.join("；");
+  $("relMsg").className="msg read"+(rangeMsg.length?" err":"");
+  $("relMsg").innerHTML=rangeMsg.map(function(m){return esc(m);}).join("<br>");
   ["relXMin","relXMax","relYMin","relYMax"].forEach(function(id,idx){
     var auto=idx<2?xAuto:yAuto,k=idx<2?xk:yk;
     var pv=auto[idx%2];
@@ -3202,16 +3421,19 @@ function renderRelation(){
   box.innerHTML=s;
   $("relParamTag").innerHTML=paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk));
   $("relInfo").innerHTML=
-    paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk))+"；擬合方法 <b>"+
-    esc(FIT_METHODS[state.fitMethod].label)+"</b>。"+esc(curveNote)+"。"+
-    "固定配方（預測區）："+PARAMS.map(function(p){
-      return paramTag(p.k,p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
-    }).join(" · ")+" · "+paramTag("dep","Dep_Time")+" <b class='mono'>"+state.depInput+"</b> s。"+
+    '<p class="box-title">'+paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk))+
+    '　<span style="color:var(--muted);font-weight:700">擬合方法 '+esc(FIT_METHODS[state.fitMethod].label)+"</span></p>"+
+    '<p class="lead">'+esc(curveNote)+"。</p>"+
+    '<p class="sec-title">固定配方（預測區）</p>'+
+    '<div class="recipe-chips">'+PARAMS.map(function(p){
+      return '<span style="--pc:'+paramColorVar(p.k)+'">'+paramTag(p.k,p.label)+" <b>"+fmtCell(p.k,baseline[p.k])+"</b></span>";
+    }).join("")+'<span style="--pc:'+paramColorVar("dep")+'">'+paramTag("dep","Dep_Time")+" <b>"+state.depInput+"</b> s</span></div>"+
+    '<ul class="tips">'+
     (canAlign
-      ?(alignedMode?"目前顯示對齊基準點（模型計算、非實測，選取點虛線連回原始位置）；切「原始點」看實測散佈。"
-                   :"目前顯示原始實測點，其他參數未固定，散佈含其他參數影響；切「對齊基準點」可看模型換成固定配方後的位置。")
-      :"此軸組合無法對齊，顯示原始實測點。")+
-    "彩圈（X 軸參數色）是目前預測區配方位置。";
+      ?(alignedMode?"<li>目前顯示<b>對齊基準點</b>（模型計算、非實測），選取點以虛線連回原始位置。</li><li>切「原始點」看實測散佈。</li>"
+                   :"<li>目前顯示<b>原始實測點</b>，其他參數未固定，散佈含其他參數影響。</li><li>切「對齊基準點」，可看模型換成固定配方後的位置。</li>")
+      :"<li>此軸組合無法對齊，顯示原始實測點。</li>")+
+    "<li>彩圈（X 軸參數色）是目前預測區配方位置。</li></ul>";
   $("relNote").textContent=pts.length+" 筆有 X／Y 值"+
     (hiddenN?"；"+hiddenN+" 筆在目前軸範圍外（調軸範圍或按自動可看回）":"")+
     (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"");
@@ -3235,7 +3457,7 @@ function renderRelation(){
     if(selRow)showRelDetail(selRow,posById[selRow.id]);
     else{
       selectedRelId=null;
-      $("relDetail").textContent="點圖上的點，這裡會列出該筆 X／Y 值與全部參數，並可標記為雜訊排除擬合或恢復。";
+      $("relDetail").innerHTML='<p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p>';
     }
   }
   renderExcludedList();
@@ -3322,13 +3544,13 @@ function renderForward(){
   var t=targets(),pr=predict(state.forward);
   var items=[
     {k:"stress",name:"Stress",raw:pr.stress,ok:checkStress(pr.stress),
-     tgt:"目標 "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+"<br>約 "+fmtStress(pr.stressLo)+" ～ "+fmtStress(pr.stressHi)},
+     tgt:"<span class='tgt-line'>目標 <b>"+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+"</b></span><span class='tgt-line'>不確定範圍約 <b>"+fmtStress(pr.stressLo)+" ～ "+fmtStress(pr.stressHi)+"</b></span>"},
     {k:"u",name:"U%",raw:pr.u,ok:checkU(pr.u),
-     tgt:"目標 &lt; "+t.uMax+"<br>約 "+fmt(pr.uLo,2)+" ～ "+fmt(pr.uHi,2)},
+     tgt:"<span class='tgt-line'>目標 <b>&lt; "+t.uMax+"</b></span><span class='tgt-line'>不確定範圍約 <b>"+fmt(pr.uLo,2)+" ～ "+fmt(pr.uHi,2)+"</b></span>"},
     {k:"ri",name:"RI",raw:pr.ri,ok:checkRI(pr.ri),
-     tgt:"目標 "+t.riLo+" ～ "+t.riHi+"<br>約 "+(pr.riLo===null?"—":pr.riLo.toFixed(4))+" ～ "+(pr.riHi===null?"—":pr.riHi.toFixed(4))},
+     tgt:"<span class='tgt-line'>目標 <b>"+t.riLo+" ～ "+t.riHi+"</b></span><span class='tgt-line'>不確定範圍約 <b>"+(pr.riLo===null?"—":pr.riLo.toFixed(4))+" ～ "+(pr.riHi===null?"—":pr.riHi.toFixed(4))+"</b></span>"},
     {k:"dr",name:"D/R (Å/s)",raw:pr.dr,ok:null,
-     tgt:"約 "+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"<br>Dep_Time 由此反算"}
+     tgt:"<span class='tgt-line'>不確定範圍約 <b>"+fmt(pr.drLo,2)+" ～ "+fmt(pr.drHi,2)+"</b></span><span class='tgt-line'>Dep_Time 由此反算</span>"}
   ];
   items.forEach(function(it){
     var cur=smoothSetTarget(it.k,it.raw);
@@ -3348,15 +3570,16 @@ function renderForward(){
     ' <span class="badge info">'+esc(FIT_METHODS[state.fitMethod].label)+'</span>'+
     (pr.unknownEffect&&pr.unknownEffect.length
       ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知，預測中心以基準值計</span>':"")+
-    '<div class="sub" style="margin:7px 0 0">最接近的實測：'+esc(nearRow?nearRow.date+" "+(nearRow.code||""):"—")+
-    '（距離 '+pr.dmin.toFixed(2)+'）；± 範圍是模型不確定度，離實測越遠越寬。</div>';
+    '<ul class="tips" style="margin-top:9px"><li>最接近的實測：<b>'+esc(nearRow?nearRow.date+" "+(nearRow.code||""):"—")+
+    '</b>（距離 '+pr.dmin.toFixed(2)+'）</li>'+
+    '<li>± 範圍是模型不確定度，離實測越遠越寬。</li></ul>';
   /* Dep_Time */
   $("thickTarget").value=t.thickness;
   $("depDR").textContent=pr.dr===null?"—":fmt(pr.dr,2)+"（約 "+fmt(pr.drLo,2)+"～"+fmt(pr.drHi,2)+"）";
   if(pr.dr&&pr.dr>0){
     var sec=t.thickness/pr.dr,secInt=Math.round(sec);
     $("depSec").textContent=smoothFormat("depSec",smoothSetTarget("depSec",sec));
-    $("depRange").textContent="依 D/R 不確定度，約 "+fmt(t.thickness/pr.drHi,0)+" ～ "+fmt(t.thickness/pr.drLo,0)+" 秒";
+    $("depRange").textContent="依 D/R 不確定度：約 "+fmt(t.thickness/pr.drHi,0)+" ～ "+fmt(t.thickness/pr.drLo,0)+" 秒";
     $("depInt").textContent=secInt+" 秒";
     var dInt=Math.round(pr.dr*secInt-t.thickness);
     $("depIntThick").textContent=fmt(pr.dr*secInt,0)+" Å（差 "+(dInt>0?"+":"")+dInt+"）";
@@ -3405,34 +3628,36 @@ function showReverseEmpty(opts){
   var counts=reverseTrainingCounts();
   var missing=REV_OUTPUTS.filter(function(o){return counts[o.k]===0;});
   var total=(opts.total===null||opts.total===undefined)?null:opts.total;
-  $("revMsg").className="msg err";
-  $("revMsg").textContent="反向搜尋沒有可顯示的結果："+
-    (total!==null&&isFinite(total)?"網格共 "+fmt(total)+" 組，":"")+
-    "可預測並列入比較 0 組。"+
+  $("revMsg").className="msg err read";
+  $("revMsg").innerHTML='<p class="lead">反向搜尋沒有可顯示的結果。</p><ul class="tips">'+
+    (total!==null&&isFinite(total)?"<li>網格共 <b>"+fmt(total)+" 組</b>，可預測並列入比較 <b>0 組</b>。</li>"
+                                  :"<li>可預測並列入比較 <b>0 組</b>。</li>")+
     (missing.length
-      ?missing.map(function(o){return o.label;}).join("、")+" 沒有訓練資料，模型無法預測，全部組合都被跳過。"
-      :"請看下方診斷。");
+      ?"<li><b>"+esc(missing.map(function(o){return o.label;}).join("、"))+" 沒有訓練資料</b>，模型無法預測，全部組合都被跳過。</li>"
+      :"<li>請看下方診斷。</li>")+"</ul>";
   var reasonHtml="";
   if(opts.error){
-    reasonHtml="<p><b>搜尋時發生錯誤：</b><span class=\"mono\">"+esc(opts.error)+"</span></p>";
+    reasonHtml='<p class="lead">搜尋時發生錯誤</p><p class="mono">'+esc(opts.error)+"</p>";
   }else if(missing.length){
-    reasonHtml="<p><b>原因："+esc(missing.map(function(o){return o.label;}).join("、"))+
-      " 沒有訓練資料</b>，模型無法預測該輸出，所以每一組參數都被跳過，"+
-      "結果是 0 組可比較——不是「最接近的」沒排出來。</p>";
+    reasonHtml='<p class="lead">原因：'+esc(missing.map(function(o){return o.label;}).join("、"))+
+      ' 沒有訓練資料</p><ul class="tips"><li>模型無法預測該輸出，所以每一組參數都被跳過。</li>'+
+      '<li>結果是 <b>0 組可比較</b>，不是「最接近的」沒排出來。</li></ul>';
   }else if(opts.invalidRange){
-    reasonHtml="<p><b>原因：搜尋範圍有異常值</b>（最小／最大不是有效數字），"+
-      "網格無法生成。請到設定頁檢查各參數的搜尋最小／最大，或還原預設設定後再搜。</p>";
+    reasonHtml='<p class="lead">原因：搜尋範圍有異常值</p><ul class="tips">'+
+      '<li>最小／最大不是有效數字，網格無法生成。</li>'+
+      '<li>請到設定頁檢查各參數的搜尋最小／最大，或還原預設設定後再搜。</li></ul>';
   }else{
-    reasonHtml="<p>三個輸出都有訓練資料，但這次沒有任何一組能算出有效預測值。"+
-      "請檢查設定頁的搜尋範圍是否被改成異常值，或還原預設設定後再搜一次。</p>";
+    reasonHtml='<p class="lead">三個輸出都有訓練資料，但這次沒有任何一組能算出有效預測值。</p><ul class="tips">'+
+      '<li>請檢查設定頁的搜尋範圍，是否被改成異常值。</li>'+
+      '<li>或還原預設設定後，再搜一次。</li></ul>';
   }
   $("revGrid").innerHTML=
     '<div class="rev-empty" role="alert">'+
     "<h3>反向搜尋沒有結果（0 組可比較）</h3>"+
     reasonHtml+
-    "<p>目前資料庫共 <b>"+fmt(state.rows.length)+" 筆</b>"+
-    (state.excludedIds.length?"（其中 "+state.excludedIds.length+" 筆被標記為雜訊排除擬合）":"")+
-    "，各輸出的訓練列如下（該欄有值、SiH4 有值、且未被排除，才算進模型）：</p>"+
+    '<p class="sec-title">目前資料庫共 '+fmt(state.rows.length)+" 筆"+
+    (state.excludedIds.length?"（其中 "+state.excludedIds.length+" 筆被標記為雜訊、排除擬合）":"")+"</p>"+
+    "<p>各輸出的訓練列如下。該欄有值、SiH4 有值、且未被排除，才算進模型：</p>"+
     '<div class="rev-counts">'+REV_OUTPUTS.map(function(o){
       var n=counts[o.k];
       return '<div class="rev-count'+(n===0?" missing":"")+'">'+
@@ -3442,14 +3667,13 @@ function showReverseEmpty(opts){
               :'<span class="badge pass">有訓練資料</span>')+
         "</div>";
     }).join("")+"</div>"+
-    "<p><b>接下來這樣檢查：</b></p><ol>"+
-    "<li>先到「資料庫」頁按「匯出 CSV」備份目前資料，再看"+
+    '<p class="sec-title">接下來這樣檢查</p><ol>'+
+    "<li>先到「資料庫」頁按「匯出 CSV」，備份目前資料。<br>再看"+
     (missing.length?esc(missing.map(function(o){return o.label;}).join("、"))+" 那一欄":"各輸出欄位")+
     "是不是整欄空白，或匯入時缺了該欄。</li>"+
     "<li>補回該欄資料，或重新匯入一份欄位完整的 CSV，再回來搜尋。</li>"+
-    "<li>若確認目前資料不要了，可在資料庫頁按「還原原始 53 筆」"+
-    "（會取代目前全部資料，所以務必先匯出備份）；"+
-    "若懷疑是搜尋範圍被改壞，到設定頁按「還原預設設定」。</li></ol>"+
+    "<li>若確認目前資料不要了，可在資料庫頁按「還原原始 53 筆」。<br>它會取代目前全部資料，所以務必先匯出備份。</li>"+
+    "<li>若懷疑是搜尋範圍被改壞，到設定頁按「還原預設設定」。</li></ol>"+
     '<div class="actions">'+
     '<button type="button" class="primary" data-rev-goto="tab-db">前往資料庫檢查</button>'+
     '<button type="button" data-rev-goto="tab-set">前往設定檢查</button>'+
@@ -3549,11 +3773,13 @@ function runReverseInner(){
   }
   var passCount=results.filter(function(r){
     return checkStress(r.pr.stress)&&checkU(r.pr.u)&&checkRI(r.pr.ri);}).length;
-  $("revMsg").className="msg "+(passCount?"ok":"");
-  $("revMsg").textContent="以 "+FIT_METHODS[state.fitMethod].label+" 掃了 "+fmt(total)+" 組參數，其中預測三項全達標 "+fmt(passCount)+" 組"+
-    (coarsened?"（範圍太大，步距已自動放粗）":"")+
-    (usedDefault.length?"；留空欄位："+usedDefault.join("、"):"")+
-    (passCount?"。":"；沒有一組預測全達標，下面是最接近的，考慮放寬搜尋範圍或目標。");
+  $("revMsg").className="msg read "+(passCount?"ok":"");
+  $("revMsg").innerHTML='<p class="lead">掃了 '+fmt(total)+" 組，預測三項全達標 "+fmt(passCount)+" 組。</p>"+
+    '<ul class="tips"><li>擬合方法：<b>'+esc(FIT_METHODS[state.fitMethod].label)+"</b></li>"+
+    (coarsened?"<li>範圍太大，步距已自動放粗。</li>":"")+
+    (usedDefault.length?"<li>留空欄位："+esc(usedDefault.join("、"))+"</li>":"")+
+    (passCount?"":"<li><b>沒有一組預測全達標</b>，下面是最接近的。可考慮放寬搜尋範圍或目標。</li>")+
+    "</ul>";
   $("revGrid").innerHTML=picked.map(function(r,i){
     var pr=r.pr,p=r.params;
     var dep=pr.dr?t.thickness/pr.dr:null;
@@ -3565,16 +3791,17 @@ function runReverseInner(){
       (pr.extrap.length?'<span class="badge near">外推 '+esc(pr.extrap.join("、"))+'</span>'
                        :'<span class="badge info">內插</span>')+
       ' <span class="badge info">可信度 '+pr.confidence+'</span></div>'+
-      '<div class="params">'+PARAMS.map(function(pp){
-        return paramTag(pp.k,pp.label)+" <b class='mono'>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b>";}).join(" · ")+'</div>'+
-      '<div class="outs">'+
-      markHtml(checkStress(pr.stress))+' Stress <b class="mono">'+fmtStress(pr.stress)+'</b><br>'+
-      markHtml(checkU(pr.u))+' U% <b class="mono">'+fmt(pr.u,2)+'</b>　'+
-      markHtml(checkRI(pr.ri))+' RI <b class="mono">'+pr.ri.toFixed(4)+'</b><br>'+
-      'D/R <b class="mono">'+fmt(pr.dr,2)+'</b> Å/s → Dep_Time <b class="mono">'+(dep?fmt(dep,1):"—")+
-      ' 秒</b>（整數 '+(dep?Math.round(dep):"—")+' 秒）</div>'+
-      '<div class="meta">最接近實測 '+(pr.nearest?esc(pr.nearest.date+" "+(pr.nearest.code||"")):"—")+
-      '，距離 '+pr.dmin.toFixed(2)+'</div>'+
+      '<p class="sec-title">參數組合</p><div class="recipe-chips">'+PARAMS.map(function(pp){
+        return '<span style="--pc:'+paramColorVar(pp.k)+'">'+paramTag(pp.k,pp.label)+" <b>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b></span>";}).join("")+'</div>'+
+      '<p class="sec-title">預測結果</p><div class="out-rows">'+
+      '<div class="out-row"><span class="o-k">'+markHtml(checkStress(pr.stress))+' Stress</span><span class="o-v mono">'+fmtStress(pr.stress)+'</span></div>'+
+      '<div class="out-row"><span class="o-k">'+markHtml(checkU(pr.u))+' U%</span><span class="o-v mono">'+fmt(pr.u,2)+'</span></div>'+
+      '<div class="out-row"><span class="o-k">'+markHtml(checkRI(pr.ri))+' RI</span><span class="o-v mono">'+pr.ri.toFixed(4)+'</span></div>'+
+      '<div class="out-row"><span class="o-k">D/R</span><span class="o-v mono">'+fmt(pr.dr,2)+' Å/s</span></div>'+
+      '<div class="out-row"><span class="o-k">Dep_Time</span><span class="o-v mono">'+(dep?fmt(dep,1):"—")+' 秒（整數 '+(dep?Math.round(dep):"—")+' 秒）</span></div>'+
+      '</div>'+
+      '<div class="meta">最接近實測：<b>'+(pr.nearest?esc(pr.nearest.date+" "+(pr.nearest.code||"")):"—")+
+      '</b><br>距離 '+pr.dmin.toFixed(2)+'</div>'+
       '<div style="margin-top:9px"><button class="small" data-apply="'+i+'">套用到正向預測</button></div></div>';
   }).join("");
   Array.prototype.forEach.call($("revGrid").querySelectorAll("[data-apply]"),function(btn){
@@ -3761,10 +3988,10 @@ function generateSuggestions(){
       title:"重做 "+r.date+" "+(r.code||"")+" 原組合，補量 Stress",
       params:p,
       reason:"這筆實測 U% "+fmtCell("u",r.u)+"、RI "+fmtCell("ri",r.ri)+
-        " 已同時達標，但 Stress 沒量，三目標無法判定。"+
+        " 已同時達標，但 Stress 沒量。三目標無法判定。"+
         (sameCombo?"同組合另一批（"+sameCombo.date+" "+(sameCombo.code||"")+"）曾量到 Stress "+
-          fmtStress(sameCombo.stress)+"，但那批 U%／RI 不同，不能代替這一批的判定。":""),
-      improve:"直接確認目前最接近達標的組合是否三項全過；同時給 Stress 模型一筆在目標邊界附近的真實標籤，邊界預測會明顯變準。",
+          fmtStress(sameCombo.stress)+"。但那批 U%／RI 不同，不能代替這一批的判定。":""),
+      improve:"直接確認目前最接近達標的組合，是否三項全過。同時給 Stress 模型一筆目標邊界附近的真實標籤，邊界預測會明顯變準。",
       baseScore:1000-idx*2});
     if(c)c.score=c.baseScore;
   });
@@ -3777,8 +4004,8 @@ function generateSuggestions(){
       title:paramLabel(g.k)+" 補 "+fmtCell(g.k,g.value),
       params:p,
       reason:paramLabel(g.k)+" "+fmtCell(g.k,g.value)+" 還沒做過，"+neighborValuesText(g.k,g.value)+
-        "；其餘參數固定在接近達標的基準（SiH4 200、HF 250、ES 15 等），單變一個參數看效應。",
-      improve:"補上曲線中段的空白，之後這個參數方向的插值與對齊點都會更可靠，不必靠遠處的點外推。",
+        "。其餘參數固定在接近達標的基準（SiH4 200、HF 250、ES 15 等）。單變一個參數看效應。",
+      improve:"補上曲線中段的空白。之後這個參數方向的插值與對齊點都會更可靠，不必靠遠處的點外推。",
       baseScore:815+g.weight});
     if(c)c.score=c.baseScore+c.unc.score*0.35+(c.passProb||0)*35-Math.min(c.viol,1.5)*8;
   });
@@ -3791,9 +4018,9 @@ function generateSuggestions(){
       title:paramLabel(g.k)+" 首次變到 "+fmtCell(g.k,g.value),
       params:p,
       reason:vals.length<=1
-        ?paramLabel(g.k)+" 目前全部是 "+fmtCell(g.k,vals[0])+"，完全沒有變異，模型估不出它有沒有效應、敏感度也無法估。其餘參數固定基準，只變它一個。"
-        :paramLabel(g.k)+" "+fmtCell(g.k,g.value)+" 還沒做過，"+neighborValuesText(g.k,g.value)+"；其餘參數固定基準。",
-      improve:"第一次知道這個參數往這個方向調會把 U%／RI／Stress 推向哪邊；若效應明顯，它就多一個可用的調整旋鈕，若沒效應也能安心固定。",
+        ?paramLabel(g.k)+" 目前全部是 "+fmtCell(g.k,vals[0])+"，完全沒有變異。模型估不出它有沒有效應，敏感度也無法估。其餘參數固定基準，只變它一個。"
+        :paramLabel(g.k)+" "+fmtCell(g.k,g.value)+" 還沒做過，"+neighborValuesText(g.k,g.value)+"。其餘參數固定基準。",
+      improve:"第一次知道這個參數往這個方向調，會把 U%／RI／Stress 推向哪邊。若效應明顯，它就多一個可用的調整旋鈕；若沒效應，也能安心固定。",
       baseScore:825+g.weight});
     if(c)c.score=c.baseScore+c.unc.score*0.35+(c.passProb||0)*30-Math.min(c.viol,1.5)*8;
   });
@@ -3835,9 +4062,9 @@ function generateSuggestions(){
       :(!checkU(pr.u)?"U% 預測超過上限":"三項預測都在目標內"));
     c.title="邊界細調 SiH4 "+c.params.sih4+" / HF "+c.params.hf+" / ES "+c.params.es;
     c.reason="預測 U% "+fmt(pr.u,2)+"、RI "+pr.ri.toFixed(4)+"、Stress "+fmtStress(pr.stress)+
-      "，模型估計三項同時達標機率約 "+Math.round((c.passProb||0)*100)+"%（"+limiting+
+      "。模型估計三項同時達標機率約 "+Math.round((c.passProb||0)*100)+"%（"+limiting+
       "）。這組還沒做過，位置貼著目前預測的達標邊界。";
-    c.improve="若實測進區間就直接找到達標組合；即使差一點，也能把邊界位置釘得更準，下一輪細調範圍更小。";
+    c.improve="若實測進區間，就直接找到達標組合。即使差一點，也能把邊界位置釘得更準，下一輪細調範圍更小。";
     if(add(c))boundaryPicked.push(c);
   });
   /* 5) 交互作用交叉 */
@@ -3857,8 +4084,8 @@ function generateSuggestions(){
       title:"交互作用 "+it.pair+" 交叉",
       params:p,
       reason:"目前數據大多一次只變一個參數，"+it.pair+
-        " 同時變的交叉組合很少；模型現在只能假設兩者效應相加，這組能驗證假設成不成立。",
-      improve:"若效應不是相加，之後跨參數預測與反向搜尋會修正；若相加成立，也能放心用單變數趨勢推組合。",
+        " 同時變的交叉組合很少。模型現在只能假設兩者效應相加，這組能驗證假設成不成立。",
+      improve:"若效應不是相加，之後跨參數預測與反向搜尋會修正。若相加成立，也能放心用單變數趨勢推組合。",
       baseScore:755});
     if(c)c.score=c.baseScore+c.unc.score*0.45+(c.passProb||0)*35-Math.min(c.viol,1.5)*8;
   });
@@ -3878,8 +4105,8 @@ function generateSuggestions(){
     var c=add({type:"repeat",
       title:"重複性：再做一次 "+rp.name,
       params:p,
-      reason:"這組已做過 "+n+" 次。再做一次同組合、量齊 U%／RI／Stress，可以分辨批與批之間的漂移和量測雜訊有多大。",
-      improve:"知道雜訊底線後，才分得清對齊圖上的散布是真效應還是雜訊，也知道預測區間該多寬才合理。",
+      reason:"這組已做過 "+n+" 次。再做一次同組合、量齊 U%／RI／Stress。可以分辨批與批之間的漂移，和量測雜訊有多大。",
+      improve:"知道雜訊底線後，才分得清對齊圖上的散布是真效應還是雜訊。也知道預測區間該多寬才合理。",
       baseScore:705});
     if(c)c.score=c.baseScore+c.unc.score*0.2+(c.passProb||0)*20;
   });
@@ -3921,14 +4148,16 @@ function renderSuggestionDiag(){
     diag("u","U%",function(v){return "×"+Math.exp(v).toFixed(2);})+
     diag("ri","RI",function(v){return "±"+v.toFixed(4);})+
     diag("dr","D/R",function(v){return "×"+Math.exp(v).toFixed(3);})+
-    '</div><p class="sub" style="margin:8px 0 0">目前擬合方法：<b>'+esc(FIT_METHODS[state.fitMethod].label)+
-    '</b>，候選預測、區間與排序都以此方法計算（在分析與預測頁切換）。留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值）。'+
-    '候選的不確定性用了它附近實測點的留一誤差：鄰近點過去越難預測，該區建議的預測區間放得越寬。</p>';
+    '</div><div class="sub read" style="margin:10px 0 0">'+
+    '<p class="lead">目前擬合方法：'+esc(FIT_METHODS[state.fitMethod].label)+'</p>'+
+    '<ul class="tips"><li>候選預測、區間與排序都以此方法計算，在分析與預測頁切換。</li>'+
+    '<li><b>留一誤差</b>＝每筆拿掉自己後，模型預測錯多少。Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值。</li>'+
+    '<li>候選的不確定性用了它附近實測點的留一誤差。鄰近點過去越難預測，該區建議的預測區間放得越寬。</li></ul></div>';
 }
 function renderTodos(){
   var box=$("todoBox");
   if(!state.todos.length){
-    box.innerHTML='<p class="sub" style="margin:0">目前沒有待做項目。在下方候選按「加入待做清單」，或用上方按鈕一次加入顯示的組合。</p>';
+    box.innerHTML='<div class="sub read" style="margin:0"><p class="lead">目前沒有待做項目。</p><p>在下方候選按「加入待做清單」，或用上方按鈕一次加入顯示的組合。</p></div>';
     return;
   }
   var done=state.todos.filter(function(t){return t.status==="done";}).length;
@@ -3946,9 +4175,9 @@ function renderTodos(){
         '<span class="badge '+(isDone?"pass":"near")+'">'+(isDone?"已完成":"待做")+'</span>'+
         '<span class="badge info">'+esc(SUGGEST_TYPES[t.type]||t.type)+'</span></div>'+
         '<div class="sug-params">'+paramsChipsHtml(t.params)+'</div>'+
-        '<div class="sug-meta">建議 Dep_Time <b class="mono">'+(t.dep?fmt(t.dep,1):"—")+
-        ' 秒</b>（整數 '+(t.dep?Math.round(t.dep):"—")+' 秒，長到 '+fmt(targets().thickness)+' Å）'+
-        (t.reason?'<br>'+esc(t.reason):"")+'</div>'+
+        '<div class="sug-meta"><span class="meta-line">建議 Dep_Time <b class="mono" style="color:var(--ink)">'+(t.dep?fmt(t.dep,1):"—")+
+        ' 秒</b>（整數 '+(t.dep?Math.round(t.dep):"—")+' 秒，長到 '+fmt(targets().thickness)+' Å）</span></div>'+
+        (t.reason?'<p class="sug-reason"><span class="r-label">理由</span>'+esc(t.reason)+"</p>":"")+
         '<div class="sug-actions">'+
         (isDone?"":'<button class="small primary" data-todo-fill="'+t.id+'">填結果入資料庫</button>')+
         '<button class="small" data-todo-toggle="'+t.id+'">'+(isDone?"取消完成":"標完成")+'</button>'+
@@ -3992,7 +4221,7 @@ function renderSuggestionList(){
   lastShownSuggestions=shownSuggestions();
   var t=targets();
   if(!lastShownSuggestions.length){
-    $("sugList").innerHTML='<p class="sub">這個類型目前沒有候選（可能缺口已補完）。切回「全部類型」看其他建議。</p>';
+    $("sugList").innerHTML='<div class="sub read"><p class="lead">這個類型目前沒有候選。</p><p>可能缺口已補完。切回「全部類型」看其他建議。</p></div>';
     return;
   }
   $("sugList").innerHTML=lastShownSuggestions.map(function(c,idx){
@@ -4014,23 +4243,24 @@ function renderSuggestionList(){
       row("RI",pr.ri,iv.ri[0],iv.ri[1],checkRI(pr.ri),function(v){return v===null?"—":v.toFixed(4);})+
       row("Stress",pr.stress,iv.stress[0],iv.stress[1],checkStress(pr.stress),function(v){return fmtStress(v);})+
       '</tbody></table>'+
-      '<p class="sug-reason"><b>理由：</b>'+esc(c.reason)+'</p>'+
-      '<p class="sug-reason"><b>預期改善：</b>'+esc(c.improve)+'</p>'+
+      '<p class="sug-reason"><span class="r-label">理由</span>'+esc(c.reason)+'</p>'+
+      '<p class="sug-reason"><span class="r-label">預期改善</span>'+esc(c.improve)+'</p>'+
       '</div><div>'+
       '<div class="sug-meta">建議 Dep_Time</div>'+
       '<div class="big-sec" style="font-size:2rem">'+(c.dep?fmt(c.dep,1):"—")+
       '<span style="font-size:1rem"> 秒</span></div>'+
-      '<div class="sug-meta">整數 '+(c.dep?Math.round(c.dep):"—")+' 秒，長到 '+fmt(t.thickness)+
-      ' Å（預測 D/R '+(pr.dr?fmt(pr.dr,2):"—")+' Å/s）<br>'+
+      '<div class="sug-meta"><span class="meta-line">整數 <b style="color:var(--ink)">'+(c.dep?Math.round(c.dep):"—")+' 秒</b>，長到 '+fmt(t.thickness)+' Å</span>'+
+      '<span class="meta-line">預測 D/R '+(pr.dr?fmt(pr.dr,2):"—")+' Å/s</span>'+
       (c.passProb===null
-        ?'<b>'+esc(c.unknownEffect.join("、"))+' 效應未知</b>：預測中心以基準值計、區間已放寬，達標機率不估計</div>'
-        :'模型估計三項同時達標機率約 <b>'+Math.round(c.passProb*100)+'%</b></div>')+
-      '<div class="sug-meta" style="margin-top:10px">不確定性 <b>'+c.unc.label+'（'+Math.round(c.unc.score)+' / 100）</b></div>'+
+        ?'<span class="meta-line"><b style="color:var(--ink)">'+esc(c.unknownEffect.join("、"))+' 效應未知</b>：預測中心以基準值計、區間已放寬，達標機率不估計。</span></div>'
+        :'<span class="meta-line">模型估計三項同時達標機率約 <b style="color:var(--ink)">'+Math.round(c.passProb*100)+'%</b></span></div>')+
+      '<div class="sug-meta" style="margin-top:12px">不確定性 <b style="color:var(--ink)">'+c.unc.label+'（'+Math.round(c.unc.score)+' / 100）</b></div>'+
       '<div class="unc-bar"><i style="width:'+Math.round(c.unc.score)+'%"></i></div>'+
-      '<div class="sug-meta">距最近實測 '+c.unc.dmin.toFixed(2)+
-      '；鄰近覆蓋 '+c.unc.neighbors+' 筆（有效鄰居 '+c.unc.effNeighbors.toFixed(1)+
-      '）；鄰近留一誤差比 '+c.unc.looRatio.toFixed(2)+'×'+
-      (pr.extrap.length?'<br>外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍':'<br>參數都在實測範圍內')+
+      '<div class="sug-meta"><span class="meta-line">距最近實測 '+c.unc.dmin.toFixed(2)+'</span>'+
+      '<span class="meta-line">鄰近覆蓋 '+c.unc.neighbors+' 筆（有效鄰居 '+c.unc.effNeighbors.toFixed(1)+'）</span>'+
+      '<span class="meta-line">鄰近留一誤差比 '+c.unc.looRatio.toFixed(2)+'×</span>'+
+      (pr.extrap.length?'<span class="meta-line"><b style="color:var(--near)">外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍</b></span>'
+                       :'<span class="meta-line">參數都在實測範圍內</span>')+
       '</div></div></div>'+
       '<div class="sug-actions">'+
       '<button class="small primary" data-add-sug="'+idx+'"'+(inTodo?" disabled":"")+'>'+
@@ -4091,9 +4321,13 @@ function renderSensitivity(){
     btn.setAttribute("aria-pressed",btn.getAttribute("data-sens-out")===out?"true":"false");
   });
   var outLabel=out==="u"?"U%":(out==="ri"?"RI":"Stress");
-  $("sensNote").textContent="以目前正向預測 recipe（"+paramsText(state.forward)+
-    "）為基準，每個參數上下各變一個步距，看 "+outLabel+
-    " 預測改變多少；改正向預測參數後回來這頁會重算。沒有變異的參數（目前如 N2／Temp／LF 若全部相同）敏感度不可估，不會用模型外推假裝有效應。";
+  $("sensNote").innerHTML='<p class="lead">以目前正向預測 recipe 為基準，看 '+esc(outLabel)+' 改變多少。</p>'+
+    '<div class="recipe-chips">'+PARAMS.map(function(pp){
+      return '<span style="--pc:'+paramColorVar(pp.k)+'">'+paramTag(pp.k,pp.label)+" <b>"+fmtCell(pp.k,state.forward[pp.k])+"</b></span>";
+    }).join("")+"</div>"+
+    '<ul class="tips"><li>每個參數上下各變一個步距，看 '+esc(outLabel)+' 預測改變多少。</li>'+
+    '<li>改正向預測參數後，回來這頁會重算。</li>'+
+    '<li>沒有變異的參數（目前如 N2／Temp／LF 若全部相同），敏感度不可估。不會用模型外推假裝有效應。</li></ul>';
   var rows=PARAMS.map(function(p){
     var vals=uniqueValues(p.k),estimable=vals.length>1;
     var delta=SENS_DELTAS[p.k];
@@ -4146,11 +4380,14 @@ function renderUncertaintyMap(){
   $("mapX").value=xk;$("mapY").value=yk;
   var xParam=PARAMS.filter(function(p){return p.k===xk;})[0];
   var yParam=PARAMS.filter(function(p){return p.k===yk;})[0];
-  var others=PARAMS.filter(function(p){return p.k!==xk&&p.k!==yk;})
-    .map(function(p){return p.label+" "+fmtCell(p.k,state.forward[p.k]);}).join(" · ");
-  $("uncMapNote").textContent="其他參數固定在目前正向預測 recipe（"+others+
-    "），只掃 "+xParam.label+" × "+yParam.label+
-    "。顏色越深代表離實測越遠、鄰近覆蓋越少，模型在那裡越不可靠，也越值得補實驗。";
+  var otherParams=PARAMS.filter(function(p){return p.k!==xk&&p.k!==yk;});
+  $("uncMapNote").innerHTML='<p class="lead">只掃 '+esc(xParam.label)+" × "+esc(yParam.label)+'，其他參數固定。</p>'+
+    '<p class="sec-title">固定在目前正向預測 recipe</p>'+
+    '<div class="recipe-chips">'+otherParams.map(function(pp){
+      return '<span style="--pc:'+paramColorVar(pp.k)+'">'+paramTag(pp.k,pp.label)+" <b>"+fmtCell(pp.k,state.forward[pp.k])+"</b></span>";
+    }).join("")+"</div>"+
+    '<ul class="tips"><li>顏色越深，代表離實測越遠、鄰近覆蓋越少。</li>'+
+    '<li>模型在那裡越不可靠，也越值得補實驗。</li></ul>';
   var xr=axisRange(xk),yr=axisRange(yk);
   var logX=xk==="sih4",logY=yk==="sih4";
   function xVal(frac){
@@ -4251,9 +4488,10 @@ function renderCoverage(){
       ' <span style="color:var(--muted);font-weight:400">'+
       esc(p.unit)+'</span> '+
       (vals.length<=1?'<span class="badge near">從未變過</span>':"")+'</h3>'+
-      '<div class="sug-meta">做過 '+vals.length+' 個不同值'+
-      (vals.length?"（"+fmtCell(p.k,vals[0])+" ～ "+fmtCell(p.k,vals[vals.length-1])+"）":"")+
-      (missingN?"；未記錄 "+missingN+" 筆":"")+'<br>'+esc(gapText)+'</div>'+
+      '<div class="sug-meta"><span class="meta-line">做過 <b style="color:var(--ink)">'+vals.length+' 個不同值</b>'+
+      (vals.length?"（"+fmtCell(p.k,vals[0])+" ～ "+fmtCell(p.k,vals[vals.length-1])+"）":"")+"</span>"+
+      (missingN?'<span class="meta-line">未記錄 '+missingN+" 筆</span>":"")+
+      '<span class="meta-line">'+esc(gapText)+"</span></div>"+
       '<div class="chips">'+vals.map(function(v){
         return "<span class='mono'>"+fmtCell(p.k,v)+" ×"+counts[v]+"</span>";
       }).join("")+'</div>'+
@@ -4279,10 +4517,11 @@ function renderSuggest(){
   renderUncertaintyMap();
   renderCoverage();
   var p1=lastAllSuggestions.filter(function(c){return c.priority==="P1";}).length;
-  $("sugMsg").className="msg";
-  $("sugMsg").textContent="共產生 "+lastAllSuggestions.length+" 組候選，其中 P1 "+p1+
-    " 組；目前顯示"+(state.suggestType==="all"?"全部類型":"「"+SUGGEST_TYPES[state.suggestType]+"」")+
-    "前 "+lastShownSuggestions.length+" 組。資料或設定改變後會即時重算排序。";
+  $("sugMsg").className="msg read";
+  $("sugMsg").innerHTML='<p class="lead">共 '+lastAllSuggestions.length+" 組候選，其中 P1 "+p1+" 組。</p>"+
+    '<ul class="tips"><li>目前顯示'+(state.suggestType==="all"?"全部類型":"「"+esc(SUGGEST_TYPES[state.suggestType])+"」")+
+    "前 "+lastShownSuggestions.length+" 組。</li>"+
+    "<li>資料或設定改變後，會即時重算排序。</li></ul>";
 }
 
 /* ================= 資料庫 ================= */
@@ -4311,9 +4550,12 @@ function renderDB(){
     });
   }
   var anomCount=Object.keys(anom).length;
-  $("dbCount").textContent="顯示 "+rows.length+" / "+state.rows.length+" 筆；疑似異常 "+anomCount+
-    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）；已排除擬合 "+state.excludedIds.length+
-    " 筆（雜訊點，不參與三種擬合方法）。點表頭的小標籤可依該欄排序，點「編輯」逐筆修改，U%／RI／Stress 綠字＝該項達標、紅字＝未達標。";
+  $("dbCount").className="msg read";
+  $("dbCount").innerHTML='<p class="lead">顯示 '+rows.length+" / "+state.rows.length+" 筆。</p>"+
+    '<ul class="tips"><li>疑似異常 <b>'+anomCount+" 筆</b>（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。</li>"+
+    "<li>已排除擬合 <b>"+state.excludedIds.length+" 筆</b>（雜訊點，不參與三種擬合方法）。</li>"+
+    "<li>點表頭的小標籤可依該欄排序，點「編輯」逐筆修改。</li>"+
+    "<li>U%／RI／Stress <b style='color:var(--pass)'>綠字＝該項達標</b>、<b style='color:var(--fail)'>紅字＝未達標</b>。</li></ul>";
   /* 欄位分組堆疊：一列只剩 9 欄，視窗不用左右拉 */
   var SHORT={sih4:"SiH4",nh3:"NH3",n2:"N2",pressure:"Press",lf:"LF",hf:"HF",es:"ES",
     temp:"Temp",dep:"Dep_Time",thickness:"Thick",dr:"D/R",u:"U%",ri:"RI",stress:"Stress"};
@@ -4394,8 +4636,8 @@ function openEditor(id,opts){
   $("modalTitle").textContent=opts.title||(r?("編輯 "+r.date+" "+(r.code||"")):"新增一筆實驗");
   $("modalDelete").style.display=r?"":"none";
   $("modalMsg").className="msg";
-  $("modalMsg").textContent=pendingTodoId
-    ?"參數與建議 Dep_Time 已帶入，填 Thickness／U%／RI／Stress／D/R 後儲存，該待做項目會自動標記完成並重算模型與建議。":"";
+  $("modalMsg").innerHTML=pendingTodoId
+    ?'<p class="lead">參數與建議 Dep_Time 已帶入。</p><p>填 Thickness／U%／RI／Stress／D/R 後儲存。<br>該待做項目會自動標記完成，並重算模型與建議。</p>':"";
   var GROUP_BEFORE={date:"基本",sih4:"製程參數",dep:"時間與量測結果"};
   $("modalForm").innerHTML=FIELDS.map(function(f){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
@@ -4638,7 +4880,7 @@ function init(){
         var v=parseNum(raw);
         if(v===null){
           $("relMsg").className="msg err";
-          $("relMsg").textContent="軸範圍打的不是有效數字（Stress 可用 -2E9 這種寫法），已保留原設定。";
+          $("relMsg").innerHTML="軸範圍打的不是有效數字（Stress 可用 -2E9 這種寫法）。<br>已保留原設定。";
           this.value=state.rel[pair[1]]===null?"":String(state.rel[pair[1]]);
           return;
         }
@@ -4767,8 +5009,8 @@ function init(){
     $("importText").value="";
     refreshAll();
     $("importMsg").className="msg ok";
-    $("importMsg").textContent="已匯入 "+res.rows.length+" 筆"+(res.skipped?"，跳過 "+res.skipped+" 行無法解析":"")+
-      "，圖表與預測已重算。";
+    $("importMsg").innerHTML="<b>已匯入 "+res.rows.length+" 筆。</b>"+
+      (res.skipped?"跳過 "+res.skipped+" 行無法解析。":"")+"圖表與預測已重算。";
   });
   $("exportBtn").addEventListener("click",exportCSV);
   var restoreArmed=false;
