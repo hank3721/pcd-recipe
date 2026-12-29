@@ -3,30 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>PCD Recipe 靜態版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light dark;
-  --bg:#e9eef2; --panel:#ffffff; --panel2:#f2f6f8; --ink:#14202a; --muted:#5b6d7a;
-  --line:#cfdbe3; --accent:#0e7490; --accent2:#b45309; --accent-soft:#e0f2f7;
-  --pass:#15803d; --pass-bg:#dcfce7; --near:#b45309; --near-bg:#fef3c7;
-  --fail:#dc2626; --fail-bg:#fee2e2; --ins:#64748b; --ins-bg:#e2e8f0;
-  --band:rgba(21,128,61,.13); --extra:rgba(180,83,9,.10);
-  --shadow:0 1px 3px rgba(20,40,55,.10),0 8px 24px rgba(20,40,55,.06);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0c131a; --panel:#14202b; --panel2:#1a2937; --ink:#e6eef4; --muted:#94a9ba;
-    --line:#2a3d4d; --accent:#38bdf8; --accent2:#fbbf24; --accent-soft:#12303f;
-    --pass:#4ade80; --pass-bg:#123524; --near:#fbbf24; --near-bg:#3a2c08;
-    --fail:#f87171; --fail-bg:#3d1414; --ins:#94a3b8; --ins-bg:#243242;
-    --band:rgba(74,222,128,.14); --extra:rgba(251,191,36,.10);
-    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
-  }
+  color-scheme:dark;
+  --bg:#04070d; --panel:#0a1220; --panel2:#0e1a2e; --ink:#e8f6ff; --muted:#93b4c9;
+  --line:#1e3d59; --accent:#00e5c7; --accent2:#ff9f1c; --violet:#a78bfa; --accent-soft:#0a2e35;
+  --pass:#2eff8f; --pass-bg:#06281a; --near:#ffb020; --near-bg:#2e2003;
+  --fail:#ff4d6d; --fail-bg:#330d18; --ins:#8aa3b8; --ins-bg:#16222f;
+  --band:rgba(46,255,143,.12); --extra:rgba(255,159,28,.10);
+  --shadow:0 0 0 1px rgba(0,229,199,.06),0 10px 34px rgba(0,0,0,.55),0 0 22px rgba(0,229,199,.07);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -81,10 +71,22 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .baseline-toggle{display:flex;align-items:center;gap:8px;min-height:38px;font-size:.92rem;color:var(--ink);cursor:pointer}
 .baseline-toggle input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
 .baseline-info{font-size:.9rem;line-height:1.65;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0 2px}
-#chartBox svg{width:100%;height:auto;display:block}
-#chartBox .pt{cursor:pointer}
-#chartBox .pt:focus{outline:none;stroke:var(--accent2);stroke-width:3}
-#chartBox .pt.selected{stroke:var(--accent2);stroke-width:3}
+#chartBox svg,#relChartBox svg{width:100%;height:auto;display:block}
+#chartBox .pt,#relChartBox .pt{cursor:pointer}
+#chartBox .pt:focus,#relChartBox .pt:focus{outline:none;stroke:var(--accent2);stroke-width:3}
+#chartBox .pt.selected,#relChartBox .pt.selected{stroke:var(--accent2);stroke-width:3}
+.method-segmented{display:flex;flex-wrap:wrap}
+.method-segmented button{flex:1 1 150px;white-space:normal;line-height:1.35;padding:9px 10px}
+.method-desc{font-size:.9rem;line-height:1.65;color:var(--muted);margin:9px 0 0}
+.method-desc b{color:var(--ink)}
+.axis-range-grid{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:10px;margin:8px 0}
+.axis-range-grid .fld{display:flex;flex-direction:column;gap:4px}
+.axis-range-grid input{width:100%}
+@media(max-width:640px){.axis-range-grid{grid-template-columns:1fr 1fr}}
+.excluded-list{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px;font-size:.88rem}
+.excluded-list button{min-height:36px;padding:4px 10px;font-size:.84rem}
+.badge.excluded{background:var(--ins-bg);color:var(--ins)}
+table.db td.ops button+button{margin-top:6px;min-height:40px;font-size:.84rem}
 .point-detail{font-size:.9rem;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.6;min-height:42px}
 .param-diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:9px 0}
 .pdiff{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--panel);line-height:1.45}
@@ -309,10 +311,222 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
   table.db td.ops::before{content:"";margin:0}
   table.db td.ops button{min-height:50px;font-size:1rem}
 }
+
+/* ============ HUD 科技風（交易系統介面） ============ */
+html{background:#04070d}
+body{background:
+  radial-gradient(1100px 520px at 85% -10%,rgba(167,139,250,.16),transparent 60%),
+  radial-gradient(900px 500px at -10% 18%,rgba(0,229,199,.13),transparent 60%),
+  radial-gradient(800px 460px at 55% 115%,rgba(255,159,28,.08),transparent 60%),
+  linear-gradient(rgba(0,229,199,.045) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,199,.045) 1px,transparent 1px),
+  #04070d;
+  background-size:auto,auto,auto,44px 44px,44px 44px,auto;
+  min-height:100vh}
+::selection{background:rgba(0,229,199,.35);color:#fff}
+#hudCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+.hud-scanlines{position:fixed;inset:0;z-index:40;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,229,199,.028) 0 1px,transparent 1px 3px)}
+.hud-beam{position:fixed;left:0;right:0;top:-22%;height:20%;z-index:39;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,229,199,.055) 55%,rgba(0,229,199,.14) 92%,rgba(167,139,250,.10));
+  border-bottom:1px solid rgba(0,229,199,.28);
+  animation:hudBeam 9s linear infinite}
+@keyframes hudBeam{0%{top:-22%}100%{top:112%}}
+.hud-vignette{position:fixed;inset:0;z-index:38;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(0,0,0,.42))}
+.wrap{position:relative;z-index:1}
+/* 頂部狀態列 + 數據跑馬燈 */
+.hud-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 2px 4px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.82rem;color:var(--muted)}
+.hud-strip .sys{color:var(--pass);font-weight:600;letter-spacing:.14em;text-shadow:0 0 10px rgba(46,255,143,.65)}
+.hud-strip .sys i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pass);
+  box-shadow:0 0 10px var(--pass);margin-right:7px;animation:hudBlink 1.6s ease-in-out infinite}
+@keyframes hudBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.hud-strip .brand{font-family:"Orbitron","Noto Sans TC",sans-serif;font-weight:800;letter-spacing:.18em;
+  color:#dffaff;text-shadow:0 0 12px rgba(0,229,199,.75),0 0 34px rgba(0,229,199,.35);font-size:.95rem}
+.hud-strip .brand em{font-style:normal;color:var(--violet);text-shadow:0 0 12px rgba(167,139,250,.8)}
+.hud-strip .clock{margin-left:auto;color:var(--accent);font-weight:600;letter-spacing:.1em;
+  text-shadow:0 0 10px rgba(0,229,199,.6);white-space:nowrap}
+.hud-ticker{overflow:hidden;border:1px solid rgba(0,229,199,.30);border-radius:8px;margin:8px 0 2px;
+  background:linear-gradient(90deg,rgba(0,229,199,.10),rgba(167,139,250,.08),rgba(255,159,28,.08));
+  box-shadow:inset 0 0 18px rgba(0,229,199,.08),0 0 14px rgba(0,229,199,.10)}
+.hud-ticker .track{display:inline-block;white-space:nowrap;padding:6px 0;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.82rem;color:#b9f4e8;
+  animation:hudTicker 36s linear infinite;will-change:transform}
+@keyframes hudTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+/* 導覽列 */
+.topbar{background:linear-gradient(180deg,rgba(4,10,18,.94),rgba(4,10,18,.82));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,229,199,.22);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.tabs button{background:rgba(10,22,38,.85);border:1px solid rgba(0,229,199,.28);color:#c9e9f5;
+  letter-spacing:.06em;transition:box-shadow .18s,border-color .18s,color .18s}
+.tabs button:hover{border-color:var(--accent);color:#fff;box-shadow:0 0 14px rgba(0,229,199,.35)}
+.tabs button[aria-selected=true]{background:linear-gradient(120deg,#00e5c7,#00b8ff);border-color:#5ffbe2;color:#02241f;
+  box-shadow:0 0 18px rgba(0,229,199,.55),inset 0 0 12px rgba(255,255,255,.35);text-shadow:none}
+/* 面板：發光邊框、角落括號、呼吸光 */
+.card{position:relative;background:linear-gradient(165deg,rgba(14,26,46,.92),rgba(7,13,24,.94));
+  border:1px solid rgba(0,229,199,.30);border-radius:10px;
+  animation:hudBreathe 4.6s ease-in-out infinite}
+.card:nth-of-type(2n){animation-delay:1.2s}
+.card:nth-of-type(3n){animation-delay:2.3s}
+@keyframes hudBreathe{
+  0%,100%{box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 14px rgba(0,229,199,.10);border-color:rgba(0,229,199,.26)}
+  50%{box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 28px rgba(167,139,250,.20);border-color:rgba(120,220,255,.48)}}
+.card::before,.card::after{content:"";position:absolute;width:20px;height:20px;pointer-events:none;z-index:2}
+.card::before{top:-1px;left:-1px;border-top:2px solid var(--accent);border-left:2px solid var(--accent);
+  border-top-left-radius:10px;filter:drop-shadow(0 0 5px rgba(0,229,199,.8))}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--violet);border-right:2px solid var(--violet);
+  border-bottom-right-radius:10px;filter:drop-shadow(0 0 5px rgba(167,139,250,.8))}
+.card h2{letter-spacing:.05em;color:#eafcff;text-shadow:0 0 14px rgba(0,229,199,.38)}
+.card h2::before{content:"▸ ";color:var(--accent);text-shadow:0 0 10px rgba(0,229,199,.9)}
+.card h3{color:#cfefff}
+.sub{color:#9fc2d6}
+/* KPI 數字 */
+.kpi{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(14,26,46,.92),rgba(7,13,24,.94));
+  border:1px solid rgba(0,229,199,.30);border-radius:10px}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--violet),var(--accent2),var(--accent));
+  background-size:220% 100%;animation:hudFlow 3.4s linear infinite}
+@keyframes hudFlow{0%{background-position:0 0}100%{background-position:220% 0}}
+.kpi .n{font-family:"Orbitron","IBM Plex Mono",monospace;color:#eafffb;
+  text-shadow:0 0 12px rgba(0,229,199,.65),0 0 32px rgba(0,229,199,.30);animation:hudFlicker 5s linear infinite}
+.kpi.pass .n{color:var(--pass);text-shadow:0 0 12px rgba(46,255,143,.7),0 0 32px rgba(46,255,143,.32)}
+.kpi.near .n{color:var(--near);text-shadow:0 0 12px rgba(255,176,32,.7),0 0 32px rgba(255,176,32,.32)}
+.kpi.ins .n{color:#b9d2e2;text-shadow:0 0 12px rgba(150,200,235,.55)}
+@keyframes hudFlicker{0%,93%,96%,100%{opacity:1}94.5%{opacity:.72}}
+.targetline{background:linear-gradient(90deg,rgba(0,229,199,.13),rgba(167,139,250,.10));
+  border:1px solid rgba(0,229,199,.38);box-shadow:inset 0 0 20px rgba(0,229,199,.07),0 0 14px rgba(0,229,199,.12)}
+.warn{background:linear-gradient(90deg,rgba(255,159,28,.13),rgba(255,77,109,.07));
+  border:1px solid rgba(255,176,32,.5);box-shadow:0 0 14px rgba(255,159,28,.14)}
+/* 控制項 */
+button{background:rgba(13,28,46,.9);border:1px solid rgba(0,229,199,.34);color:#d7f3fb;border-radius:8px;
+  transition:box-shadow .16s,border-color .16s,transform .16s}
+button:hover{border-color:var(--accent);box-shadow:0 0 13px rgba(0,229,199,.38);color:#fff}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(120deg,#00e5c7,#00b8ff);border-color:#5ffbe2;color:#02241f;
+  box-shadow:0 0 16px rgba(0,229,199,.48)}
+button.primary:hover{box-shadow:0 0 24px rgba(0,229,199,.72);color:#02241f}
+button.danger{color:#ff8fa5;border-color:rgba(255,77,109,.45)}
+button.danger:hover{border-color:var(--fail);box-shadow:0 0 13px rgba(255,77,109,.4);color:#ffd3dc}
+select,input[type=text],input[type=number],textarea{background:rgba(5,12,22,.92);
+  border:1px solid rgba(0,229,199,.34);border-radius:8px;color:#eafffb}
+select:focus,input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 2px rgba(0,229,199,.22),0 0 14px rgba(0,229,199,.38)}
+label{color:#9fc2d6;letter-spacing:.04em}
+.segmented{background:rgba(5,12,22,.9);border:1px solid rgba(0,229,199,.34);border-radius:9px}
+.segmented button{color:#bfe6f2}
+.segmented button+button{border-left:1px solid rgba(0,229,199,.22)}
+.segmented button[aria-pressed=true]{background:linear-gradient(120deg,#00e5c7,#00b8ff);color:#02241f;
+  box-shadow:inset 0 0 14px rgba(255,255,255,.30),0 0 16px rgba(0,229,199,.5)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),var(--violet));box-shadow:0 0 10px rgba(0,229,199,.45)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-8px;
+  background:#eafffb;border:2px solid var(--accent);box-shadow:0 0 14px rgba(0,229,199,.85);cursor:pointer}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--violet))}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#eafffb;
+  border:2px solid var(--accent);box-shadow:0 0 14px rgba(0,229,199,.85);cursor:pointer}
+.baseline-toggle input{accent-color:var(--accent)}
+.baseline-info,.point-detail{background:rgba(5,16,28,.88);border:1px solid rgba(0,229,199,.30)}
+.legend{color:#9fc2d6}.legend-note{color:#9fc2d6}
+.dot{border-color:rgba(4,10,18,.9);box-shadow:0 0 8px currentColor}
+/* 圖表區 */
+#chartBox,#relChartBox,#uncMapBox{border:1px solid rgba(0,229,199,.30);border-radius:10px;padding:6px 4px 0;
+  background:
+    linear-gradient(rgba(0,229,199,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,199,.05) 1px,transparent 1px),
+    radial-gradient(700px 320px at 50% 0%,rgba(0,184,255,.10),transparent 65%),
+    rgba(4,10,18,.86);
+  background-size:38px 38px,38px 38px,auto,auto;
+  box-shadow:inset 0 0 26px rgba(0,229,199,.06),0 0 16px rgba(0,229,199,.10)}
+#chartBox svg path[stroke="var(--accent)"],#relChartBox svg path[stroke="var(--accent)"]{
+  filter:drop-shadow(0 0 5px rgba(0,229,199,.85)) drop-shadow(0 0 14px rgba(0,184,255,.45))}
+#chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:hudDash 1.15s linear infinite}
+@keyframes hudDash{to{stroke-dashoffset:-22}}
+#chartBox .pt,#relChartBox .pt{filter:drop-shadow(0 0 4px rgba(190,245,255,.55))}
+/* 預測 / 結果卡 */
+.pred,.rev,.sug,.diag,.cov,.todo-item,.param-set,.pdiff{background:rgba(8,18,32,.9);border-color:rgba(0,229,199,.26)}
+.pred .val{font-family:"IBM Plex Mono",monospace;text-shadow:0 0 12px rgba(0,229,199,.4)}
+.pred.ok{border-color:rgba(46,255,143,.65);background:rgba(6,40,26,.75);box-shadow:0 0 16px rgba(46,255,143,.18)}
+.pred.bad{border-color:rgba(255,77,109,.6);background:rgba(51,13,24,.72);box-shadow:0 0 16px rgba(255,77,109,.16)}
+.big-sec{font-family:"Orbitron","IBM Plex Mono",monospace;color:var(--accent);
+  text-shadow:0 0 16px rgba(0,229,199,.75),0 0 44px rgba(0,229,199,.35);animation:hudFlicker 6s linear infinite}
+.badge{border:1px solid currentColor;box-shadow:0 0 9px rgba(0,229,199,.12)}
+.badge.pass{background:rgba(6,40,26,.85)} .badge.near{background:rgba(46,32,3,.85)}
+.badge.fail,.badge.anom{background:rgba(51,13,24,.85)} .badge.ins{background:rgba(22,34,47,.9)}
+.badge.info{background:rgba(10,46,53,.9)}
+.badge.p1{background:linear-gradient(120deg,#00e5c7,#00b8ff);color:#02241f;border-color:#5ffbe2;
+  box-shadow:0 0 13px rgba(0,229,199,.55)}
+.rev.top,.sug.p1{border-color:rgba(46,255,143,.65);box-shadow:0 0 18px rgba(46,255,143,.20)}
+.rev .rank,.sug-head .rank{color:var(--accent);text-shadow:0 0 10px rgba(0,229,199,.7)}
+.unc-bar,.sens-bar,.progress{background:rgba(22,34,47,.9);border:1px solid rgba(0,229,199,.2)}
+.unc-bar i{background:linear-gradient(90deg,var(--accent2),var(--fail));box-shadow:0 0 10px rgba(255,159,28,.55)}
+.sens-bar i{background:linear-gradient(90deg,var(--accent),var(--violet));box-shadow:0 0 10px rgba(0,229,199,.5)}
+.progress i{background:linear-gradient(90deg,#00e5c7,var(--pass));box-shadow:0 0 10px rgba(46,255,143,.55)}
+.chips span,.sug-params span{background:rgba(5,12,22,.9);border-color:rgba(0,229,199,.28)}
+.chips span.gapv{background:rgba(46,32,3,.9)}
+.slider-row{border-bottom:1px dashed rgba(0,229,199,.18)}
+.kv{border-bottom:1px dashed rgba(0,229,199,.18)}
+/* 資料庫表格 */
+.db-scroll{border:1.5px solid rgba(0,229,199,.36);background:rgba(6,13,24,.94);
+  box-shadow:0 0 20px rgba(0,229,199,.12),inset 0 0 26px rgba(0,229,199,.04)}
+table.db th,table.db td{border-right:1px solid rgba(0,229,199,.16);border-bottom:1px solid rgba(0,229,199,.16)}
+table.db thead th{background:#0c1e33;color:#dff6ff;box-shadow:inset 0 -1.5px 0 rgba(0,229,199,.55)}
+table.db tbody td{background:rgba(8,17,30,.96)}
+table.db tbody tr:nth-child(even) td{background:rgba(13,27,45,.96)}
+table.db tbody tr.anom-row td{background:rgba(51,18,28,.92)}
+table.db tbody tr:nth-child(even).anom-row td{background:rgba(61,20,32,.92)}
+table.db tbody tr:hover td,table.db tbody tr:focus-within td{background:rgba(10,46,53,.96)}
+table.db th:first-child,table.db td:first-child{box-shadow:inset -1.5px 0 0 rgba(0,229,199,.4)}
+.db-v{color:#eafffb}.db-k,.db-gu{color:#8fb3c7}
+button.db-sort{background:rgba(5,12,22,.9);color:#9fc2d6;border-color:rgba(0,229,199,.28)}
+button.db-sort.on{background:linear-gradient(120deg,#00e5c7,#00b8ff);color:#02241f;border-color:#5ffbe2;
+  box-shadow:0 0 11px rgba(0,229,199,.55)}
+@media(max-width:820px){
+  table.db tr{background:rgba(8,17,30,.95);border-color:rgba(0,229,199,.34);
+    box-shadow:0 0 16px rgba(0,229,199,.10)}
+  table.db tbody td{background:rgba(13,27,45,.95);border-color:rgba(0,229,199,.2)}
+  table.db tbody tr:nth-child(even) td,table.db tbody tr.anom-row td,
+  table.db tbody tr:nth-child(even).anom-row td{background:rgba(13,27,45,.95)}
+  table.db tbody tr:hover td,table.db tbody tr:focus-within td{background:rgba(13,27,45,.95)}
+}
+/* 編輯視窗 */
+.modal-back{background:rgba(2,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:60}
+.modal{background:linear-gradient(165deg,#0e1a2e,#070d18);border:1px solid rgba(0,229,199,.45);
+  box-shadow:0 0 34px rgba(0,229,199,.28)}
+.form-grid input{background:rgba(5,12,22,.92);border-color:rgba(0,229,199,.34);color:#eafffb}
+.form-grid input:focus{outline:none;border-color:var(--accent);background:rgba(5,16,28,.95);
+  box-shadow:0 0 0 2px rgba(0,229,199,.22),0 0 14px rgba(0,229,199,.38)}
+.form-group-title{color:var(--accent);border-bottom-color:rgba(0,229,199,.3);
+  text-shadow:0 0 10px rgba(0,229,199,.5)}
+footer{color:#7d9db2;font-family:"IBM Plex Mono","Noto Sans TC",monospace}
+.global-error{background:rgba(51,13,24,.92);border-color:var(--fail);box-shadow:0 0 18px rgba(255,77,109,.3)}
+.rev-empty{background:rgba(51,13,24,.85)}
+.rev-count{background:rgba(8,18,32,.9)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#060d17}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0e5a52,#173a5e);border-radius:99px;
+  border:2px solid #060d17}
+@media (prefers-reduced-motion:reduce){
+  .hud-beam,.hud-ticker .track,.card,.kpi::before,.kpi .n,.big-sec,.hud-strip .sys i,
+  #chartBox svg path[stroke-dasharray],#relChartBox svg path[stroke-dasharray]{animation:none!important}
+  .hud-beam{display:none}
+}
 </style>
 </head>
 <body>
+<canvas id="hudCanvas" aria-hidden="true"></canvas>
+<div class="hud-vignette" aria-hidden="true"></div>
+<div class="hud-beam" aria-hidden="true"></div>
+<div class="hud-scanlines" aria-hidden="true"></div>
 <div class="wrap">
+  <div class="hud-strip" aria-hidden="true">
+    <span class="sys"><i></i>SYS.ONLINE</span>
+    <span class="brand">PCD<em>//</em>RECIPE&nbsp;HUD</span>
+    <span id="hudMethod">FIT: —</span>
+    <span class="clock" id="hudClock">--:--:--</span>
+  </div>
+  <div class="hud-ticker" aria-hidden="true"><span class="track" id="hudTicker">DATA STREAM CONNECTING…</span></div>
   <div class="global-error hidden" id="globalError" role="alert"></div>
   <div class="topbar">
     <div class="tabs" role="tablist">
@@ -335,8 +549,20 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
     <div class="warn" id="dataWarn"></div>
 
     <section class="card">
+      <h2>擬合方法</h2>
+      <p class="sub">三種方法自由切換。切換後趨勢圖、參數關係圖、正向預測、Dep_Time、反向搜尋與建議實驗全部用新方法即時重算；被標記為雜訊而排除的點，三種方法都不會拿來擬合。</p>
+      <div class="segmented method-segmented" role="group" aria-label="擬合方法">
+        <button type="button" data-fit-method="gp" aria-pressed="false">Gaussian Process</button>
+        <button type="button" data-fit-method="krr" aria-pressed="true">Kernel Ridge</button>
+        <button type="button" data-fit-method="rsm" aria-pressed="false">RSM 二次多項式</button>
+      </div>
+      <p class="method-desc" id="methodDesc"></p>
+      <div id="methodDiag"></div>
+    </section>
+
+    <section class="card">
       <h2>趨勢折線圖</h2>
-      <p class="sub">預設顯示「對齊基準點」：用模型把每筆其他參數換成下方正向預測的基準組合（只保留該筆 X 值）後的位置，可切回「原始點」看實測值。點的顏色依原始實測三目標判定；曲線是核嶺迴歸平滑擬合（其他參數固定在基準）。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。懸停或點任一點看原始值、對齊後值、調整量與全部參數。</p>
+      <p class="sub">預設顯示「對齊基準點」：用模型把每筆其他參數換成下方正向預測的基準組合（只保留該筆 X 值）後的位置，可切回「原始點」看實測值。點的顏色依原始實測三目標判定；曲線是目前擬合方法的平滑擬合（其他參數固定在基準），淡色帶是 ±1σ 不確定度。綠色色帶是目標區，斜紋區是超出實測範圍的外推區，曲線在那裡改虛線。懸停或點任一點看原始值、對齊後值、調整量與全部參數，也可在明細把該筆標記為雜訊排除擬合。</p>
       <div class="controls">
         <div class="fld"><label for="chartX">X 軸參數</label><select id="chartX"></select></div>
         <div class="fld"><label for="chartY">Y 軸結果</label><select id="chartY"></select></div>
@@ -360,11 +586,47 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
         <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
         <span><span class="dot" style="background:var(--accent)"></span><span id="legendSameText">對齊基準點（全部實色）</span></span>
         <span><span class="dot faded-dot" style="background:var(--accent)"></span><span id="legendFadedText">開啟切換後其他組合淡化</span></span>
+        <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點）</span>
         <span id="chartNote"></span>
       </div>
       <p class="legend-note" id="legendNote"></p>
       <div id="chartBox"></div>
       <div class="point-detail" id="pointDetail">懸停或點圖上的點（淡化點也可以），這裡會列出該筆原始值、對齊後值、調整量與全部參數；點選只看明細，不會立即載入預測區。</div>
+    </section>
+
+    <section class="card">
+      <h2>參數關係圖</h2>
+      <p class="sub">X、Y 軸可自由選任何參數或結果（SiH4、NH3、N2、Pressure、LF／HF RF Power、ES、Platen Temp、Dep_Time、Thickness、U%、RI、Stress、D/R），例如 SiH4 vs RI、HF RF Power vs Stress。曲線掃其中一軸的製程參數、其他參數固定在下方正向預測的配方，用目前擬合方法計算，淡色帶是 ±1σ；軸名含單位，軸範圍可手動調整（留空＝自動，Stress 可打 -2E9 這種寫法）。點選任一點可在明細把該筆標記為雜訊排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</p>
+      <div class="controls">
+        <div class="fld"><label for="relX">X 軸（橫座標）</label><select id="relX"></select></div>
+        <button type="button" id="relSwap" title="交換 X、Y 軸">⇄ 交換</button>
+        <div class="fld"><label for="relY">Y 軸（縱座標）</label><select id="relY"></select></div>
+        <div class="fld"><label>實測點顯示</label>
+          <div class="segmented" role="group" aria-label="關係圖原始點或對齊基準點">
+            <button type="button" id="relModeRaw" aria-pressed="false">原始點</button>
+            <button type="button" id="relModeAligned" aria-pressed="true">對齊基準點</button>
+          </div></div>
+        <button type="button" id="relAutoRange">軸範圍自動</button>
+      </div>
+      <div class="axis-range-grid">
+        <div class="fld"><label for="relXMin" id="relXMinLabel">X 最小</label><input type="text" id="relXMin" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relXMax" id="relXMaxLabel">X 最大</label><input type="text" id="relXMax" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relYMin" id="relYMinLabel">Y 最小</label><input type="text" id="relYMin" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relYMax" id="relYMaxLabel">Y 最大</label><input type="text" id="relYMax" inputmode="decimal" placeholder="自動"></div>
+      </div>
+      <div class="msg" id="relMsg"></div>
+      <div class="baseline-info" id="relInfo"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--pass)"></span>達標</span>
+        <span><span class="dot" style="background:var(--near)"></span>接近</span>
+        <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
+        <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
+        <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
+        <span id="relNote"></span>
+      </div>
+      <div id="relChartBox"></div>
+      <div class="point-detail" id="relDetail">點圖上的點，這裡會列出該筆 X／Y 值與全部參數，並可標記為雜訊排除擬合或恢復。</div>
+      <div class="excluded-list" id="excludedList"></div>
     </section>
 
     <div class="grid2 section-grid">
@@ -495,7 +757,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
         <div class="fld"><label for="dbFilter">篩選</label>
           <select id="dbFilter">
             <option value="all">全部</option><option value="pass">達標</option><option value="near">接近</option>
-            <option value="fail">未達標</option><option value="ins">資料不足</option><option value="anom">只看異常</option>
+            <option value="fail">未達標</option><option value="ins">資料不足</option><option value="anom">只看異常</option><option value="excluded">只看已排除擬合</option>
           </select></div>
         <div class="fld"><label for="dbSort">排序</label><select id="dbSort"></select></div>
         <button class="primary" id="dbAdd">＋ 新增一筆</button>
@@ -531,7 +793,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
         <div class="fld"><label>RI 下限</label><input type="number" id="setRILo" step="0.001"></div>
         <div class="fld"><label>RI 上限</label><input type="number" id="setRIHi" step="0.001"></div>
         <div class="fld"><label>厚度目標 (Å)</label><input type="number" id="setThick" step="10"></div>
-        <div class="fld"><label>平滑程度（0.5 較貼數據～2 較平滑）</label><input type="number" id="setSmooth" step="0.05" min="0.5" max="2"></div>
+        <div class="fld"><label>平滑程度（0.5 較貼數據～2 較平滑；Kernel Ridge／GP 控制核寬度，RSM 控制正則化強度）</label><input type="number" id="setSmooth" step="0.05" min="0.5" max="2"></div>
       </div>
       <div class="msg" id="setMsg"></div>
     </section>
@@ -543,7 +805,7 @@ footer{color:var(--muted);font-size:.83rem;text-align:center;margin-top:22px;lin
     </section>
   </main>
 
-  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料與設定存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-db-table（資料庫表格免左右捲版）</span></footer>
+  <footer>PCD Recipe 靜態版 · 單一 HTML、不用後端，可直接放 GitHub Pages<br>資料、設定、擬合方法與雜訊點排除狀態存在這個瀏覽器的 localStorage，換電腦不會跟著走，重要數據請用匯出 CSV 備份。<br><span class="version-stamp">版本戳記：2026.12.29-hud-style（三種擬合＋參數關係圖＋雜訊點排除＋HUD 科技風版）</span></footer>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -672,6 +934,39 @@ var YOPTS = [
   {k:"dr",label:"D/R (Å/s)"},
   {k:"thickness",label:"Thickness (Å)"}
 ];
+/* 參數關係圖可選的全部變數：製程參數 + Dep_Time + 量測結果，軸名含單位 */
+var ALL_VARS = [
+  {k:"sih4",label:"SiH4",unit:"sccm",kind:"param"},
+  {k:"nh3",label:"NH3",unit:"sccm",kind:"param"},
+  {k:"n2",label:"N2",unit:"sccm",kind:"param"},
+  {k:"pressure",label:"Pressure",unit:"mT",kind:"param"},
+  {k:"lf",label:"LF RF Power",unit:"W",kind:"param"},
+  {k:"hf",label:"HF RF Power",unit:"W",kind:"param"},
+  {k:"es",label:"ES",unit:"mm",kind:"param"},
+  {k:"temp",label:"Platen Temp",unit:"°C",kind:"param"},
+  {k:"dep",label:"Dep_Time",unit:"s",kind:"dep"},
+  {k:"thickness",label:"Thickness",unit:"Å",kind:"out"},
+  {k:"u",label:"U%",unit:"%",kind:"out"},
+  {k:"ri",label:"RI",unit:"無單位",kind:"out"},
+  {k:"stress",label:"Stress",unit:"dyne/cm²",kind:"out"},
+  {k:"dr",label:"D/R",unit:"Å/s",kind:"out"}
+];
+function varDef(k){return ALL_VARS.filter(function(v){return v.k===k;})[0];}
+function axisName(k){
+  var v=varDef(k);
+  if(!v)return k;
+  if(k==="u")return "U% (%)";
+  if(k==="ri")return "RI（無單位）";
+  return v.label+" ("+v.unit+")";
+}
+var FIT_METHODS={
+  gp:{label:"Gaussian Process",
+    desc:"<b>Gaussian Process（高斯過程）</b>：RBF 核＋量測噪聲，每個輸出各自以邊際似然自動選長度尺度與噪聲比（平滑滑桿再乘上長度尺度）。預測不確定度由後驗變異數給出、離實測越遠自然越寬，並以留一誤差校準，避免區間假性過窄。"},
+  krr:{label:"Kernel Ridge",
+    desc:"<b>Kernel Ridge（核嶺迴歸，原有方法）</b>：RBF 核、λ＝0.05，平滑滑桿控制核寬度（頻寬）。離實測越遠預測越收斂回平均值，不確定度以樣本內殘差乘距離放寬估計。"},
+  rsm:{label:"RSM 二次多項式",
+    desc:"<b>RSM 二次多項式（反應曲面法）</b>：每個輸出以線性＋平方＋兩兩交互項擬合（只用有變異的參數），加嶺正則化避免小數據過擬合，正則強度以留一誤差自動選、平滑滑桿越大正則越強。二次曲面外推時可能快速彎曲，超出實測範圍的預測要特別小心。"}
+};
 function defaultSettings(){
   var ranges={};
   PARAMS.forEach(function(p){ranges[p.k]={sMin:p.slider[0],sMax:p.slider[1],qMin:p.search[0],qMax:p.search[1]};});
@@ -702,6 +997,8 @@ function loadState(){
   var fallback={rows:originalRows(),settings:defaultSettings(),
     forward:{},chartX:"sih4",chartY:"ri",depInput:140,sameBaselineOnly:false,
     chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false},
+    fitMethod:"krr",excludedIds:[],
+    rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null},
     todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf"};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
   try{
@@ -753,6 +1050,20 @@ function loadState(){
     if(!PARAMS.some(function(p){return p.k===s.mapX;}))s.mapX="sih4";
     if(!PARAMS.some(function(p){return p.k===s.mapY;}))s.mapY="hf";
     if(s.mapX===s.mapY)s.mapY=(s.mapX==="hf"?"sih4":"hf");
+    if(!FIT_METHODS[s.fitMethod])s.fitMethod="krr";
+    if(!Array.isArray(s.excludedIds))s.excludedIds=[];
+    var rowIds={};s.rows.forEach(function(r){rowIds[r.id]=1;});
+    s.excludedIds=s.excludedIds.filter(function(id){return rowIds[id];});
+    if(!s.rel||typeof s.rel!=="object")s.rel={};
+    s.rel={
+      x:varDef(s.rel.x)?s.rel.x:"sih4",
+      y:varDef(s.rel.y)?s.rel.y:"ri",
+      mode:s.rel.mode==="raw"?"raw":"aligned",
+      xMin:(typeof s.rel.xMin==='number'&&isFinite(s.rel.xMin))?s.rel.xMin:null,
+      xMax:(typeof s.rel.xMax==='number'&&isFinite(s.rel.xMax))?s.rel.xMax:null,
+      yMin:(typeof s.rel.yMin==='number'&&isFinite(s.rel.yMin))?s.rel.yMin:null,
+      yMax:(typeof s.rel.yMax==='number'&&isFinite(s.rel.yMax))?s.rel.yMax:null
+    };
     return s;
   }catch(e){return fallback;}
 }
@@ -760,6 +1071,14 @@ function save(){
   try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}
 }
 state=loadState();
+/* 雜訊點排除：被排除的筆仍留在資料庫與圖上（✕），但不參與任何擬合 */
+function isExcluded(id){return state.excludedIds.indexOf(id)>=0;}
+function includedRows(){return state.rows.filter(function(r){return !isExcluded(r.id);});}
+function toggleExcluded(id){
+  if(isExcluded(id))state.excludedIds=state.excludedIds.filter(function(x){return x!==id;});
+  else state.excludedIds.push(id);
+  save();refreshAll();
+}
 
 /* ================= 格式化 ================= */
 function $(id){return document.getElementById(id);}
@@ -852,7 +1171,7 @@ function anomalies(rows){
   return map;
 }
 
-/* ================= 核嶺迴歸模型 =================
+/* ================= 擬合模型（Gaussian Process／Kernel Ridge／RSM 二次多項式） =================
    特徵：log10(SiH4), NH3, N2, Pressure, LF, HF, ES, Temp（缺值以中位數補；LF 舊資料存 0）
    輸出轉換：Stress 用帶號 log、U% 用 log1p、D/R 用 log、RI 原值 */
 var model=null;
@@ -891,8 +1210,8 @@ function solveLinear(A,b){
   }
   return M.map(function(row){return row[n];});
 }
-/* (K+λI)^-1 對角元素，供核嶺迴歸留一誤差：e_i(LOO) = alpha_i / [(K+λI)^-1]_ii */
-function inverseDiag(A){
+/* 矩陣反矩陣（Gauss-Jordan，含部分樞軸） */
+function inverseMatrix(A){
   var n=A.length;
   var M=A.map(function(row,i){
     var r=row.slice();
@@ -913,10 +1232,43 @@ function inverseDiag(A){
       }
     }
   }
-  return M.map(function(row,i){return row[n+i];});
+  return M.map(function(row){return row.slice(n);});
 }
+/* (K+λI)^-1 對角元素，供留一誤差：e_i(LOO) = alpha_i / [(K+λI)^-1]_ii */
+function inverseDiag(A){
+  var inv=inverseMatrix(A);
+  return inv.map(function(row,i){return row[i];});
+}
+/* Cholesky 分解回傳 log|A|，非正定回傳 null（GP 邊際似然用） */
+function logDetCholesky(A){
+  var n=A.length,L=[],logDet=0;
+  for(var i=0;i<n;i++){
+    L.push(new Array(n).fill(0));
+    for(var j=0;j<=i;j++){
+      var s=A[i][j];
+      for(var k=0;k<j;k++)s-=L[i][k]*L[j][k];
+      if(i===j){
+        if(s<=0)return null;
+        L[i][j]=Math.sqrt(s);logDet+=2*Math.log(L[i][j]);
+      }else L[i][j]=s/L[j][j];
+    }
+  }
+  return logDet;
+}
+function quadForm(inv,v){
+  var s=0;
+  for(var i=0;i<v.length;i++){
+    var t=0;
+    for(var j=0;j<v.length;j++)t+=inv[i][j]*v[j];
+    s+=v[i]*t;
+  }
+  return s;
+}
+/* GP 超參數快取：資料沒變時平滑滑桿只縮放長度尺度，不重跑邊際似然搜尋 */
+var gpHyperCache={};
 function buildModel(){
-  var rows=state.rows;
+  var rows=includedRows();
+  var method=FIT_METHODS[state.fitMethod]?state.fitMethod:"krr";
   var medians={};
   PARAMS.forEach(function(p){
     medians[p.k]=median(rows.map(function(r){return r[p.k];}).filter(function(v){return v!==null&&v!==undefined;}));
@@ -930,18 +1282,28 @@ function buildModel(){
   var means=[],scales=[],floors=[0.3,100,1000,150,15,50,1.5,50];
   for(var i=0;i<PARAMS.length;i++){
     var col=allF.map(function(f){return f[i];});
-    var mean=col.reduce(function(a,b){return a+b;},0)/Math.max(1,col.length);
-    var sd=Math.sqrt(col.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/Math.max(1,col.length));
+    var mean=col.length?col.reduce(function(a,b){return a+b;},0)/col.length:0;
+    var sd=col.length?Math.sqrt(col.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/col.length):0;
     means.push(mean); scales.push(Math.max(sd,floors[i]));
   }
   function z(p){
     var f=rawFeatures(p);
     return f.map(function(v,i){return (v-means[i])/scales[i];});
   }
-  var h=Math.max(0.3,state.settings.smoothing||1), lambda=0.05;
-  function kernel(a,b){
+  var smoothing=Math.max(0.3,state.settings.smoothing||1);
+  function kernelH(a,b,h){
     var s=0; for(var i=0;i<a.length;i++){var d=a[i]-b[i];s+=d*d;}
     return Math.exp(-s/(2*h*h));
+  }
+  /* model.kernel 固定用平滑滑桿寬度，供不確定性鄰近加權（與擬合方法無關） */
+  function kernel(a,b){return kernelH(a,b,smoothing);}
+  function dist2Matrix(X){
+    return X.map(function(xi){
+      return X.map(function(xj){
+        var s=0;for(var i=0;i<xi.length;i++){var d=xi[i]-xj[i];s+=d*d;}
+        return s;
+      });
+    });
   }
   var outs={};
   Object.keys(OUT_DEFS).forEach(function(key){
@@ -951,27 +1313,156 @@ function buildModel(){
     var X=train.map(function(r){return z(paramsOf(r));});
     var y=train.map(function(r){return def.trans(r[key]);});
     var ym=y.reduce(function(a,b){return a+b;},0)/y.length;
-    var K=X.map(function(xi){return X.map(function(xj){return kernel(xi,xj);});});
-    for(var i=0;i<K.length;i++) K[i][i]+=lambda;
-    var alpha=solveLinear(K,y.map(function(v){return v-ym;}));
-    /* 樣本內殘差估不確定度 */
-    var se=0;
-    X.forEach(function(xi,idx){
-      var pred=ym;
-      X.forEach(function(xj,j){pred+=alpha[j]*kernel(xi,xj);});
-      se+=(pred-y[idx])*(pred-y[idx]);
-    });
-    var sigma=Math.max(def.sigmaFloor,Math.sqrt(se/Math.max(1,X.length)));
-    /* 留一誤差（LOO）：每筆拿掉自己後模型預測錯多少，轉換尺度 */
-    var invD=inverseDiag(K);
-    var looResids=alpha.map(function(a,i){
-      return Math.abs(invD[i])>1e-9 ? a/invD[i] : 0;
-    });
-    var looSe=looResids.reduce(function(acc,e){return acc+e*e;},0);
-    var looRmse=Math.sqrt(looSe/Math.max(1,looResids.length));
-    outs[key]={X:X,alpha:alpha,ym:ym,sigma:sigma,n:train.length,
-      trainIds:train.map(function(r){return r.id;}),
-      looResids:looResids,looRmse:looRmse};
+    var yc=y.map(function(v){return v-ym;});
+    var base={X:X,ym:ym,n:train.length,method:method,
+      trainIds:train.map(function(r){return r.id;})};
+    if(method==="gp"){
+      /* Gaussian Process：k(x,x')=σf²·exp(-d²/2h²)，噪聲 σn²=σf²·ratio。
+         h（平滑=1 時）與 ratio 以邊際似然格搜尋，σf² 用 profile 估計。 */
+      var D2=dist2Matrix(X);
+      var sig=train.map(function(r,i){return r.id+":"+y[i];}).join("|");
+      var hyper=gpHyperCache[key];
+      if(!hyper||hyper.sig!==sig){
+        var best=null;
+        [0.6,0.9,1.3,1.9,2.8].forEach(function(hBase){
+          var K0=D2.map(function(row){return row.map(function(d2){return Math.exp(-d2/(2*hBase*hBase));});});
+          [0.003,0.01,0.03,0.1,0.3].forEach(function(ratio){
+            var C=K0.map(function(row,i){return row.map(function(v,j){return v+(i===j?ratio:0);});});
+            var ld=logDetCholesky(C);
+            if(ld===null)return;
+            var a0=solveLinear(C,yc);
+            var quad=yc.reduce(function(acc,v,i){return acc+v*a0[i];},0);
+            if(!(quad>0))return;
+            var sf2=quad/train.length;
+            var ll=-0.5*(train.length*Math.log(sf2)+ld+train.length);
+            if(!best||ll>best.ll)best={ll:ll,hBase:hBase,ratio:ratio};
+          });
+        });
+        hyper=best||{hBase:1.3,ratio:0.03};
+        hyper.sig=sig;
+        gpHyperCache[key]=hyper;
+      }
+      var h=hyper.hBase*smoothing,ratio=hyper.ratio;
+      var C=D2.map(function(row,i){
+        return row.map(function(d2,j){return Math.exp(-d2/(2*h*h))+(i===j?ratio:0);});
+      });
+      var alpha0=solveLinear(C,yc);
+      var quad2=yc.reduce(function(acc,v,i){return acc+v*alpha0[i];},0);
+      var sf2=Math.max(1e-9,quad2/train.length);
+      var invC=inverseMatrix(C);
+      var looResids=alpha0.map(function(a,i){
+        return Math.abs(invC[i][i])>1e-9?a/invC[i][i]:0;
+      });
+      var looRmse=Math.sqrt(looResids.reduce(function(acc,e){return acc+e*e;},0)/Math.max(1,looResids.length));
+      /* 留一預測變異數 = σf²/(C^-1)_ii；校準倍率讓區間與實際留一誤差同尺度 */
+      var calNum=0;
+      looResids.forEach(function(e,i){
+        var lv=sf2/Math.max(1e-9,invC[i][i]);
+        calNum+=e*e/Math.max(1e-12,lv);
+      });
+      var cal=Math.max(1,Math.min(30,calNum/Math.max(1,looResids.length)));
+      base.alpha=alpha0;base.looResids=looResids;base.looRmse=looRmse;
+      base.sigma=Math.max(def.sigmaFloor,looRmse);
+      base.hyperText="h="+h.toFixed(2)+"、噪聲比 "+ratio+"、σf="+Math.sqrt(sf2).toFixed(3);
+      base.predT=function(x){
+        var t=ym;
+        X.forEach(function(xi,j){t+=alpha0[j]*kernelH(x,xi,h);});
+        return t;
+      };
+      base.sdT=function(x){
+        var kv=X.map(function(xi){return kernelH(x,xi,h);});
+        var varObs=sf2*(Math.max(0,1-quadForm(invC,kv))+ratio);
+        return Math.max(def.sigmaFloor,Math.sqrt(cal*varObs));
+      };
+    }else if(method==="rsm"){
+      /* RSM 二次多項式：只用訓練列中有變異的參數，線性＋平方＋兩兩交互，
+         嶺正則化（截距不罰），λ 以留一誤差格搜尋、平滑越大 λ 越大。 */
+      var active=[];
+      PARAMS.forEach(function(p,idx){
+        var seen={};
+        train.forEach(function(r){if(r[p.k]!==null&&r[p.k]!==undefined)seen[r[p.k]]=1;});
+        if(Object.keys(seen).length>1)active.push(idx);
+      });
+      function phi(zz){
+        var v=[1];
+        active.forEach(function(i){v.push(zz[i]);});
+        active.forEach(function(i){v.push(zz[i]*zz[i]);});
+        for(var a=0;a<active.length;a++)
+          for(var b=a+1;b<active.length;b++)v.push(zz[active[a]]*zz[active[b]]);
+        return v;
+      }
+      var Phi=X.map(phi),m=Phi[0].length;
+      var PtP=[],Pty=new Array(m).fill(0);
+      for(var a2=0;a2<m;a2++){
+        PtP.push(new Array(m).fill(0));
+        for(var b2=0;b2<m;b2++){
+          var s2=0;
+          for(var r2=0;r2<Phi.length;r2++)s2+=Phi[r2][a2]*Phi[r2][b2];
+          PtP[a2][b2]=s2;
+        }
+        for(var r3=0;r3<Phi.length;r3++)Pty[a2]+=Phi[r3][a2]*yc[r3];
+      }
+      function fitRidge(lambda){
+        var A=PtP.map(function(row,i){
+          return row.map(function(v,j){return v+((i===j&&i>0)?lambda:0);});
+        });
+        var beta=solveLinear(A,Pty.slice());
+        var Ainv=inverseMatrix(A);
+        var looResids=Phi.map(function(ph,i){
+          var pred=0;ph.forEach(function(v,j){pred+=v*beta[j];});
+          var hat=quadForm(Ainv,ph);
+          return (yc[i]-pred)/Math.max(1e-9,1-hat);
+        });
+        var looRmse=Math.sqrt(looResids.reduce(function(acc,e){return acc+e*e;},0)/Math.max(1,looResids.length));
+        return {beta:beta,Ainv:Ainv,looResids:looResids,looRmse:looRmse,lambda:lambda};
+      }
+      var bestR=null;
+      [0.03,0.1,0.3,1,3,10,30,100].forEach(function(l0){
+        var fit=fitRidge(l0*smoothing*smoothing);
+        if(!bestR||fit.looRmse<bestR.looRmse)bestR=fit;
+      });
+      base.beta=bestR.beta;base.looResids=bestR.looResids;base.looRmse=bestR.looRmse;
+      base.sigma=Math.max(def.sigmaFloor,bestR.looRmse);
+      base.hyperText="λ="+bestR.lambda.toFixed(2)+"、"+m+" 項（"+active.length+" 個有變異參數）";
+      base.predT=function(x){
+        var ph=phi(x),t=ym;
+        ph.forEach(function(v,j){t+=v*bestR.beta[j];});
+        return t;
+      };
+      base.sdT=function(x){
+        var lev=Math.max(0,quadForm(bestR.Ainv,phi(x)));
+        return Math.max(def.sigmaFloor,bestR.looRmse*Math.sqrt(0.5+lev));
+      };
+    }else{
+      /* Kernel Ridge（原有方法）：RBF 核、λ=0.05、h=平滑滑桿 */
+      var lambda=0.05;
+      var K=X.map(function(xi){return X.map(function(xj){return kernel(xi,xj);});});
+      for(var i2=0;i2<K.length;i2++)K[i2][i2]+=lambda;
+      var alpha=solveLinear(K,yc);
+      var se=0;
+      X.forEach(function(xi,idx){
+        var pred=ym;
+        X.forEach(function(xj,j){pred+=alpha[j]*kernel(xi,xj);});
+        se+=(pred-y[idx])*(pred-y[idx]);
+      });
+      var sigma=Math.max(def.sigmaFloor,Math.sqrt(se/Math.max(1,X.length)));
+      var invD=inverseDiag(K);
+      var looResids2=alpha.map(function(a,i){
+        return Math.abs(invD[i])>1e-9?a/invD[i]:0;
+      });
+      var looRmse2=Math.sqrt(looResids2.reduce(function(acc,e){return acc+e*e;},0)/Math.max(1,looResids2.length));
+      base.alpha=alpha;base.looResids=looResids2;base.looRmse=looRmse2;base.sigma=sigma;
+      base.hyperText="h="+smoothing.toFixed(2)+"、λ=0.05";
+      base.predT=function(x){
+        var t=ym;
+        X.forEach(function(xi,j){t+=alpha[j]*kernel(x,xi);});
+        return t;
+      };
+      base.sdT=function(x,dmin){
+        return sigma*(1+0.6*Math.max(0,(dmin===undefined?0:dmin)-0.8));
+      };
+    }
+    outs[key]=base;
   });
   var observed={};
   PARAMS.forEach(function(p){
@@ -983,12 +1474,15 @@ function buildModel(){
   var rowZ=rows.filter(function(r){return r.sih4;}).map(function(r){
     return {id:r.id,row:r,z:z(paramsOf(r))};
   });
-  model={z:z,kernel:kernel,outs:outs,medians:medians,observed:observed,paramsOf:paramsOf,rowZ:rowZ};
+  model={z:z,kernel:kernel,outs:outs,medians:medians,observed:observed,
+    paramsOf:paramsOf,rowZ:rowZ,method:method};
 }
-function predict(p){
+function predict(p,opts){
+  opts=opts||{};
   var x=model.z(p),res={};
   /* 無變異參數（如目前的 N2／Temp／LF）效應不可估：預測中心固定在唯一實測值，
-     不讓核模型離開實測點被拉回平均值的假象冒充該參數效應；距離與區間仍依原參數放寬。 */
+     不讓模型離開實測點被拉回平均值（或二次曲面外推）的假象冒充該參數效應；
+     距離與區間仍依原參數放寬。 */
   var pEff=Object.assign({},p),unknownEffect=[];
   PARAMS.forEach(function(pp){
     var ob=model.observed[pp.k];
@@ -1000,27 +1494,26 @@ function predict(p){
   res.unknownEffect=unknownEffect;
   Object.keys(OUT_DEFS).forEach(function(key){
     var o=model.outs[key];
-    if(!o){res[key]=null;res[key+"Lo"]=null;res[key+"Hi"]=null;return;}
-    var t=o.ym;
-    o.X.forEach(function(xi,j){t+=o.alpha[j]*model.kernel(xEff,xi);});
+    if(!o){res[key]=null;res[key+"Lo"]=null;res[key+"Hi"]=null;res[key+"Sd"]=null;return;}
+    var t=o.predT(xEff);
     res[key+"T"]=t;
     res[key]=OUT_DEFS[key].inv(t);
   });
-  /* 最近實測點距離（標準化特徵空間） */
+  /* 最近實測點距離（標準化特徵空間，只算未排除的筆） */
   var dmin=Infinity,nearest=null;
-  state.rows.forEach(function(r){
-    if(!r.sih4) return;
-    var xr=model.z(model.paramsOf(r)),s=0;
-    for(var i=0;i<x.length;i++){var d=x[i]-xr[i];s+=d*d;}
+  model.rowZ.forEach(function(item){
+    var s=0;
+    for(var i=0;i<x.length;i++){var d=x[i]-item.z[i];s+=d*d;}
     var dist=Math.sqrt(s);
-    if(dist<dmin){dmin=dist;nearest=r;}
+    if(dist<dmin){dmin=dist;nearest=item.row;}
   });
   res.dmin=dmin; res.nearest=nearest;
-  var mult=1+0.6*Math.max(0,dmin-0.8);
   Object.keys(OUT_DEFS).forEach(function(key){
     var o=model.outs[key];
-    if(!o) return;
-    var sg=o.sigma*mult;
+    if(!o)return;
+    if(opts.fast){res[key+"Lo"]=null;res[key+"Hi"]=null;res[key+"Sd"]=null;return;}
+    var sg=o.sdT(xEff,dmin);
+    res[key+"Sd"]=sg;
     res[key+"Lo"]=OUT_DEFS[key].inv(res[key+"T"]-sg);
     res[key+"Hi"]=OUT_DEFS[key].inv(res[key+"T"]+sg);
     if(res[key+"Lo"]>res[key+"Hi"]){var tmp=res[key+"Lo"];res[key+"Lo"]=res[key+"Hi"];res[key+"Hi"]=tmp;}
@@ -1044,9 +1537,9 @@ function renderSummary(){
   var t=targets();
   $("targetLine").innerHTML="硬性目標（三個同時符合才算達標）：<b>Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+
     " dyne/cm²</b>、<b>U% &lt; "+t.uMax+"</b>、<b>RI "+t.riLo+" ～ "+t.riHi+"</b>；厚度目標 <b>"+fmt(t.thickness)+" Å</b>。";
-  var stressN=state.rows.filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
+  var stressN=includedRows().filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
   var n2vals={},tempvals={},lfvals={};
-  state.rows.forEach(function(r){
+  includedRows().forEach(function(r){
     if(r.n2!==null&&r.n2!==undefined)n2vals[r.n2]=1;
     if(r.temp!==null&&r.temp!==undefined)tempvals[r.temp]=1;
     if(r.lf!==null&&r.lf!==undefined)lfvals[r.lf]=1;
@@ -1055,7 +1548,9 @@ function renderSummary(){
   if(Object.keys(n2vals).length<=1) notes.push("N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化，擬合不出它的影響");
   if(Object.keys(tempvals).length<=1) notes.push("Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C，同樣擬合不出溫度影響");
   if(Object.keys(lfvals).length<=1) notes.push("LF RF Power 全部是 "+Object.keys(lfvals)[0]+" W，變 LF 的新結果填入後才會進入模型");
-  notes.push("Stress 只有 "+stressN+" 筆有量測，預測不確定度比 U%／RI 大");
+  notes.push("Stress 只有 "+stressN+" 筆有量測（未排除者），預測不確定度比 U%／RI 大");
+  if(state.excludedIds.length)notes.push("目前有 "+state.excludedIds.length+
+    " 筆被標記為雜訊排除擬合（圖上 ✕），不參與三種擬合方法，可在參數關係圖或資料庫恢復");
   var anom=anomalies(state.rows),suspect=[];
   state.rows.forEach(function(r){
     (anom[r.id]||[]).forEach(function(w){if(w.indexOf("疑似抄錯")>=0)suspect.push(r.date+" "+(r.code||"")+" "+w);});
@@ -1068,6 +1563,30 @@ function renderSummary(){
       " 筆都沒有 Stress 資料（判「資料不足」），有 Stress 的又還沒同時進 RI 窄區間");
   }
   $("dataWarn").innerHTML="<b>看數據前先知道：</b>"+notes.join("；")+"。";
+}
+function looText(key){
+  var o=model.outs[key];
+  if(!o)return "—";
+  if(key==="stress")return o.looRmse.toFixed(3);
+  if(key==="u")return "×"+Math.exp(o.looRmse).toFixed(2);
+  if(key==="ri")return "±"+o.looRmse.toFixed(4);
+  return "×"+Math.exp(o.looRmse).toFixed(3);
+}
+function renderMethod(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fit-method]"),function(btn){
+    btn.setAttribute("aria-pressed",btn.getAttribute("data-fit-method")===state.fitMethod?"true":"false");
+  });
+  $("methodDesc").innerHTML=FIT_METHODS[state.fitMethod].desc+
+    " 目前排除雜訊點 <b>"+state.excludedIds.length+" 筆</b>，參與擬合 <b>"+includedRows().length+" / "+state.rows.length+" 筆</b>。";
+  function diag(key,label){
+    var o=model.outs[key];
+    if(!o)return '<div class="diag"><div class="v">—</div><div class="t">'+label+' 無訓練資料</div></div>';
+    return '<div class="diag"><div class="v mono">'+looText(key)+
+      '</div><div class="t">'+label+' 留一誤差（n='+o.n+'）<br>'+esc(o.hyperText||"")+'</div></div>';
+  }
+  $("methodDiag").innerHTML='<div class="diag-grid">'+
+    diag("stress","Stress")+diag("u","U%")+diag("ri","RI")+diag("dr","D/R")+
+    '</div><p class="sub" style="margin:8px 0 0">留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值），可用來比較三種方法在目前資料上誰比較準；切換方法後這裡與全頁預測一起重算。</p>';
 }
 
 /* ================= 折線圖 ================= */
@@ -1241,12 +1760,16 @@ function showPointDetail(r,opts){
       '<span class="pval mono">'+(missing?"未記錄":fmtCell(p.k,r[p.k]))+'</span>'+
       '<small>'+esc(note)+"</small></div>";
   }).join("");
+  var excluded=isExcluded(r.id);
   var actions='<div class="point-actions">'+
     (opts.loadedNote?'<span class="badge pass">已載入預測區</span><span class="hint">'+esc(opts.loadedNote)+"</span>":"")+
     '<button type="button" class="small primary" id="loadPointBtn">將此筆參數載入預測區</button>'+
-    '<span class="hint">點選只看明細、不會立即載入；按此按鈕後正向預測與對齊基準才改為這筆 recipe，未記錄的參數保留目前設定。</span></div>';
+    '<button type="button" class="small'+(excluded?" primary":" danger")+'" id="toggleExcludeBtn">'+
+      (excluded?"恢復此點（重新參與擬合）":"標記為雜訊（排除擬合）")+'</button>'+
+    '<span class="hint">點選只看明細、不會立即載入；排除後此筆不參與三種擬合方法，圖上變 ✕，可隨時恢復。</span></div>';
   $("pointDetail").innerHTML=
     "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+classBadge+" "+modeBadge+
+    (excluded?' <span class="badge excluded">✕ 已排除擬合（雜訊點）</span>':"")+
     alignSummary+
     "全部參數與"+baselineLabel+"差異："+
     '<div class="param-diff-grid">'+cells+"</div>"+
@@ -1267,12 +1790,14 @@ function showPointDetail(r,opts){
       else state.forward[p.k]=Number(r[p.k]);
     });
     selectedPointId=r.id;
-    save();buildSliders();renderForward();renderChart({keepDetail:true});
+    save();buildSliders();renderForward();renderChart({keepDetail:true});renderRelation();
     showPointDetail(r,{
       prevAlignment:prevAlignment,
       loadedNote:"曲線與對齊基準已更新為這筆 recipe。"+(kept.length?kept.join("；")+"。":"")
     });
   });
+  var exBtn=$("toggleExcludeBtn");
+  if(exBtn)exBtn.addEventListener("click",function(){toggleExcluded(r.id);});
 }
 function renderChart(opts){
   opts=opts||{};
@@ -1309,6 +1834,7 @@ function renderChart(opts){
     ?"對齊後 U% ＝ 原始 U% × 模型預測（基準組合、保留該筆 "+xParam.label+"）÷ 模型預測（該筆實際參數）（log 尺度對齊，避免負 U%）"
     :"對齊值 ＝ 原始值 − 模型預測（該筆實際參數）＋ 模型預測（基準組合、保留該筆 "+xParam.label+"）";
   $("baselineInfo").innerHTML=
+    "<b>擬合方法："+esc(FIT_METHODS[state.fitMethod].label)+"</b>；"+
     "<b>"+(alignedMode?"對齊基準":"曲線基準")+"（正向預測目前 recipe）：</b>"+
     PARAMS.map(function(p){
       return esc(p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
@@ -1357,11 +1883,17 @@ function renderChart(opts){
     var p=Object.assign({},state.forward);p[xk]=xv;
     var pr=predict(p);
     var yv= yk==="thickness" ? (pr.dr!==null?pr.dr*state.depInput:null) : pr[yk];
-    if(yv!==null&&isFinite(yv)) curve.push({x:xv,y:yv,extra:xv<ob.min||xv>ob.max});
+    var yLoV= yk==="thickness" ? (pr.drLo!==null&&pr.drLo!==undefined?pr.drLo*state.depInput:null) : pr[yk+"Lo"];
+    var yHiV= yk==="thickness" ? (pr.drHi!==null&&pr.drHi!==undefined?pr.drHi*state.depInput:null) : pr[yk+"Hi"];
+    if(yv!==null&&isFinite(yv)) curve.push({x:xv,y:yv,lo:yLoV,hi:yHiV,extra:xv<ob.min||xv>ob.max});
   }
-  /* Y 範圍：依目前模式的顯示值；選取點的原始與對齊位置都納入，虛線才完整可見 */
-  var yVals=pts.map(function(r){return yPlotVal(yk,displayY(r));})
-    .concat(curve.map(function(c){return yPlotVal(yk,c.y);}));
+  /* Y 範圍：依目前模式的顯示值；曲線只納入點範圍附近的值，避免 RSM 外推爆衝壓扁圖 */
+  var ptYVals=pts.map(function(r){return yPlotVal(yk,displayY(r));});
+  var ptLo=ptYVals.length?Math.min.apply(null,ptYVals):0,
+      ptHi=ptYVals.length?Math.max.apply(null,ptYVals):1,
+      ptSpan=(ptHi-ptLo)||1;
+  var yVals=ptYVals.concat(curve.map(function(c){return yPlotVal(yk,c.y);})
+    .filter(function(v){return v>=ptLo-ptSpan&&v<=ptHi+ptSpan;}));
   if(selectedPointId&&alignById[selectedPointId]){
     var selAl=alignById[selectedPointId];
     if(selAl.raw!==null)yVals.push(yPlotVal(yk,selAl.raw));
@@ -1433,6 +1965,16 @@ function renderChart(opts){
   function pathOf(seg){
     return seg.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
   }
+  var bandPts=curve.filter(function(c){
+    return c.lo!==null&&c.lo!==undefined&&c.hi!==null&&c.hi!==undefined&&isFinite(c.lo)&&isFinite(c.hi);
+  });
+  if(bandPts.length>1){
+    var clampY=function(v){return Math.max(mT,Math.min(mT+ih,v));};
+    var bandPath=bandPts.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+clampY(Y(c.hi)).toFixed(1);}).join(" ")+
+      bandPts.slice().reverse().map(function(c){return "L"+X(c.x).toFixed(1)+" "+clampY(Y(c.lo)).toFixed(1);}).join(" ")+" Z";
+    s+='<path d="'+bandPath+'" fill="var(--accent)" fill-opacity="0.13" stroke="none"><title>±1σ 不確定度（'+
+      esc(FIT_METHODS[state.fitMethod].label)+'）</title></path>';
+  }
   var inner=curve.filter(function(c){return !c.extra;});
   var leftE=curve.filter(function(c){return c.x<=ob.min;});
   var rightE=curve.filter(function(c){return c.x>=ob.max;});
@@ -1469,7 +2011,8 @@ function renderChart(opts){
     var cy=Y(displayY(r));
     var oy=(otherY(r)===null)?cy:Y(otherY(r));
     var ghostLabel=(alignedMode?"原始位置 ":"對齊位置 ")+fmtCell(yk,otherY(r));
-    var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+"；"+
+    var excluded=isExcluded(r.id);
+    var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+(excluded?"；✕ 已排除擬合（雜訊點）":"")+"；"+
       (cls.same?"與基準相同組合":"與基準不同組合"+(cls.missingTemp?"，Temp 未記錄":""))+"；圖上顯示"+
       (alignedMode?"對齊基準點":"原始點")+"）\n"+
       yLabel+" 原始值="+fmtCell(yk,al.raw)+"、對齊後值="+fmtCell(yk,al.aligned)+
@@ -1486,10 +2029,11 @@ function renderChart(opts){
            "，對齊後值 "+fmtCell(yk,al.aligned)+"，調整量 "+fmtSignedY(yk,al.adjustment)+"，"+
            (cls.same?"與基準相同組合":"與基準不同組合"))+
        '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
-       '" r="'+(faded?"5.5":"6.5")+'" fill="'+colorOf[st]+
-       '" fill-opacity="'+(faded?"0.16":"0.92")+'" stroke="'+(faded?"var(--muted)":"var(--panel)")+
-       '" stroke-opacity="'+(faded?"0.45":"1")+'" stroke-width="'+(faded?"1.2":"1.8")+'">'+
-       '<title>'+esc(title)+'</title></circle>';
+       '" r="'+(faded?"5.5":"6.5")+'" fill="'+(excluded?"var(--panel)":colorOf[st])+
+       '" fill-opacity="'+(excluded?"0.55":(faded?"0.16":"0.92"))+'" stroke="'+(excluded?"var(--ins)":(faded?"var(--muted)":"var(--panel)"))+
+       '" stroke-opacity="'+(faded&&!excluded?"0.45":"1")+'" stroke-width="'+(excluded?"2":(faded?"1.2":"1.8"))+'">'+
+       '<title>'+esc(title)+'</title></circle>'+
+       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
   });
   /* 選取點虛線連回另一位置（對齊模式連回原始位置，原始模式連到對齊位置） */
   var selRow=selectedPointId?pts.filter(function(r){return r.id===selectedPointId;})[0]:null;
@@ -1503,6 +2047,8 @@ function renderChart(opts){
   s+='</svg>';
   $("chartBox").innerHTML=s;
   $("chartNote").textContent=pts.length+" 個"+(alignedMode?"對齊基準點（模型計算）":"原始實測點")+
+    "；"+FIT_METHODS[state.fitMethod].label+
+    (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"")+
     (ob.min===ob.max?"；"+xParam.label+" 在數據中沒有變化（全是 "+ob.min+"），曲線僅供參考":"；實測 "+xParam.label+" 範圍 "+ob.min+"～"+ob.max)+
     (yk==="thickness"?"；曲線與對齊厚度以 Dep_Time "+state.depInput+" 秒計":"");
   Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
@@ -1548,6 +2094,453 @@ function renderChart(opts){
   }
 }
 
+/* ================= 參數關係圖 =================
+   X／Y 可選任何製程參數、Dep_Time 或量測結果。
+   曲線：一軸是製程參數、另一軸是結果時，掃參數軸、其他參數固定正向預測配方；
+   兩軸都是參數時畫固定值線；兩軸都是結果時只畫散佈（Thickness–D/R 例外，依 Dep_Time 連線）。 */
+var selectedRelId=null;
+function relPlotVal(k,v){
+  if(k==="sih4")return Math.log10(Math.max(1,v));
+  if(k==="u")return Math.log10(Math.max(0.05,v));
+  if(k==="stress")return v/1e9;
+  return v;
+}
+function relIsLog(k){return k==="sih4"||k==="u";}
+function relTickLabel(k,pv){
+  if(k==="stress")return fmtStress(pv*1e9);
+  if(k==="ri")return pv.toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+  if(k==="u")return fmt(Math.pow(10,pv),Math.pow(10,pv)<10?1:0);
+  if(k==="sih4")return fmt(Math.pow(10,pv),0);
+  return fmt(pv,Math.abs(pv)<10&&!Number.isInteger(pv)?1:0);
+}
+function relValueText(k,v){
+  if(v===null||v===undefined||!isFinite(v))return "—";
+  var d=varDef(k);
+  return fmtCell(k,v)+(k==="ri"?"":" "+d.unit);
+}
+function renderExcludedList(){
+  var box=$("excludedList");
+  if(!box)return;
+  if(!state.excludedIds.length){
+    box.innerHTML='<span style="color:var(--muted)">目前沒有被排除的雜訊點。點圖上任一點，在明細按「標記為雜訊」即可排除擬合。</span>';
+    return;
+  }
+  var rows=state.excludedIds.map(function(id){
+    return state.rows.filter(function(r){return r.id===id;})[0];
+  }).filter(Boolean);
+  box.innerHTML="<b>已排除擬合 "+rows.length+" 筆：</b>"+rows.map(function(r){
+    return '<button type="button" data-restore-excluded="'+r.id+'" title="恢復此點參與擬合">'+
+      esc(r.date+" "+(r.code||""))+" ✕ 恢復</button>";
+  }).join("")+'<button type="button" id="restoreAllExcluded">全部恢復</button>';
+  Array.prototype.forEach.call(box.querySelectorAll("[data-restore-excluded]"),function(btn){
+    btn.addEventListener("click",function(){toggleExcluded(btn.getAttribute("data-restore-excluded"));});
+  });
+  var all=$("restoreAllExcluded");
+  if(all)all.addEventListener("click",function(){
+    state.excludedIds=[];save();refreshAll();
+  });
+}
+function showRelDetail(r,ctx){
+  var xk=state.rel.x,yk=state.rel.y;
+  var st=statusOf(r),excluded=isExcluded(r.id);
+  var cells=ALL_VARS.map(function(v){
+    var isAxis=v.k===xk||v.k===yk;
+    return '<div class="pdiff'+(isAxis?" mismatch":"")+'"><span class="pname">'+esc(v.label)+
+      (v.k===xk?"（X 軸）":(v.k===yk?"（Y 軸）":""))+' <span>'+esc(v.unit)+'</span></span>'+
+      '<span class="pval mono">'+(r[v.k]===null||r[v.k]===undefined?"未記錄":fmtCell(v.k,r[v.k]))+'</span></div>';
+  }).join("");
+  $("relDetail").innerHTML=
+    "<b>"+esc(r.date)+" "+esc(r.code||"")+"</b> <span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span> "+
+    (excluded?'<span class="badge excluded">✕ 已排除擬合（雜訊點）</span> ':'<span class="badge info">參與擬合</span> ')+
+    "<b>"+esc(axisName(xk))+"</b> 原始值 <b class='mono'>"+relValueText(xk,r[xk])+"</b>；"+
+    "<b>"+esc(axisName(yk))+"</b> 原始值 <b class='mono'>"+relValueText(yk,r[yk])+"</b>"+
+    (ctx&&ctx.alignedText?"<br>"+esc(ctx.alignedText):"")+
+    '<div class="param-diff-grid">'+cells+"</div>"+
+    '<div class="point-actions">'+
+    '<button type="button" class="small primary" id="relLoadBtn">將此筆參數載入預測區</button>'+
+    '<button type="button" class="small'+(excluded?" primary":" danger")+'" id="relToggleExcludeBtn">'+
+      (excluded?"恢復此點（重新參與擬合）":"標記為雜訊（排除擬合）")+"</button>"+
+    '<span class="hint">排除後此筆不參與 Gaussian Process／Kernel Ridge／RSM 任何一種擬合，'+
+    "趨勢圖、關係圖、正向預測、反向搜尋、Dep_Time 與建議實驗都會重算；資料本身不會被刪，可隨時恢復。</span></div>";
+  Array.prototype.forEach.call($("relChartBox").querySelectorAll(".pt"),function(el){
+    el.classList.toggle("selected",el.getAttribute("data-id")===r.id);
+  });
+  $("relLoadBtn").addEventListener("click",function(){
+    PARAMS.forEach(function(p){
+      if(r[p.k]!==null&&r[p.k]!==undefined)state.forward[p.k]=Number(r[p.k]);
+    });
+    selectedRelId=r.id;save();buildSliders();renderForward();renderChart();renderRelation();
+  });
+  $("relToggleExcludeBtn").addEventListener("click",function(){toggleExcluded(r.id);});
+}
+function renderRelation(){
+  var box=$("relChartBox");
+  if(!box)return;
+  var rel=state.rel,xk=rel.x,yk=rel.y;
+  var xd=varDef(xk),yd=varDef(yk);
+  /* 同步控制項（不覆寫正在打字的軸範圍輸入框） */
+  if($("relX").options.length&&document.activeElement!==$("relX"))$("relX").value=xk;
+  if($("relY").options.length&&document.activeElement!==$("relY"))$("relY").value=yk;
+  $("relModeRaw").setAttribute("aria-pressed",rel.mode==="raw"?"true":"false");
+  $("relModeAligned").setAttribute("aria-pressed",rel.mode==="aligned"?"true":"false");
+  $("relXMinLabel").textContent="X 最小（"+axisName(xk)+"）";
+  $("relXMaxLabel").textContent="X 最大（"+axisName(xk)+"）";
+  $("relYMinLabel").textContent="Y 最小（"+axisName(yk)+"）";
+  $("relYMaxLabel").textContent="Y 最大（"+axisName(yk)+"）";
+  [["relXMin",rel.xMin,xk],["relXMax",rel.xMax,xk],["relYMin",rel.yMin,yk],["relYMax",rel.yMax,yk]].forEach(function(pair){
+    var inp=$(pair[0]);
+    if(document.activeElement!==inp)
+      inp.value=pair[1]===null?"":(pair[2]==="stress"?fmtStress(pair[1]):String(pair[1]));
+  });
+  var baseline=Object.assign({},state.forward);
+  var xIsParam=xd.kind==="param",yIsParam=yd.kind==="param";
+  var xIsOut=xd.kind==="out",yIsOut=yd.kind==="out";
+  /* 對齊只在「一軸參數、一軸結果」時有意義 */
+  var canAlign=(xIsParam&&yIsOut&&yk!=="thickness")||(yIsParam&&xIsOut&&xk!=="thickness")||
+               (xIsParam&&yk==="thickness")||(yIsParam&&xk==="thickness");
+  var alignedMode=rel.mode==="aligned"&&canAlign;
+  var pts=state.rows.filter(function(r){
+    return r[xk]!==null&&r[xk]!==undefined&&r[yk]!==null&&r[yk]!==undefined;
+  });
+  function displayPos(r){
+    var raw={x:Number(r[xk]),y:Number(r[yk])};
+    if(!alignedMode)return {raw:raw,disp:raw,alignedText:""};
+    var al=null;
+    if(xIsParam&&yIsOut)al=alignmentFor(r,xk,yk,baseline);
+    else if(yIsParam&&xIsOut)al=alignmentFor(r,yk,xk,baseline);
+    if(!al||al.aligned===null)return {raw:raw,disp:raw,alignedText:""};
+    if(xIsParam&&yIsOut){
+      return {raw:raw,disp:{x:raw.x,y:al.aligned},
+        alignedText:"對齊後 "+axisName(yk)+" ＝ "+relValueText(yk,al.aligned)+
+          "（模型把其他參數換成預測區配方後的位置，非實測；調整量 "+fmtSignedY(yk,al.adjustment)+"）"};
+    }
+    return {raw:raw,disp:{x:al.aligned,y:raw.y},
+      alignedText:"對齊後 "+axisName(xk)+" ＝ "+relValueText(xk,al.aligned)+
+        "（模型把其他參數換成預測區配方後的位置，非實測；調整量 "+fmtSignedY(xk,al.adjustment)+"）"};
+  }
+  var posById={};
+  pts.forEach(function(r){posById[r.id]=displayPos(r);});
+  /* 曲線 */
+  var curve=[],curveNote="",sweepKey=null;
+  function predOut(pr,k,depVal){
+    if(k==="thickness")return pr.dr===null?null:pr.dr*depVal;
+    return pr[k];
+  }
+  function predOutLo(pr,k,depVal){
+    if(k==="thickness")return (pr.drLo===null||pr.drLo===undefined)?null:pr.drLo*depVal;
+    return pr[k+"Lo"];
+  }
+  function predOutHi(pr,k,depVal){
+    if(k==="thickness")return (pr.drHi===null||pr.drHi===undefined)?null:pr.drHi*depVal;
+    return pr[k+"Hi"];
+  }
+  function sweepRange(k){
+    /* 以圖上有 X／Y 值的點為準，避免缺結果的極端參數列把曲線掃到無數據區 */
+    var vals=pts.map(function(r){return Number(r[k]);}).filter(isFinite);
+    var lo,hi;
+    if(vals.length){lo=Math.min.apply(null,vals);hi=Math.max.apply(null,vals);}
+    else if(model.observed[k]&&model.observed[k].n){lo=model.observed[k].min;hi=model.observed[k].max;}
+    else{lo=baseline[k];hi=baseline[k];}
+    if(lo===hi){var pad=Math.max(1,Math.abs(lo)*0.2);lo-=pad;hi+=pad;}
+    var span=hi-lo;lo-=span*0.12;hi+=span*0.12;
+    if(k==="sih4"||k==="lf"||k==="dep")lo=Math.max(k==="sih4"?1:0,lo);
+    /* 手動軸範圍比自動寬時，曲線跟著掃到手動範圍 */
+    var manual=(k===xk)?[rel.xMin,rel.xMax]:(k===yk?[rel.yMin,rel.yMax]:[null,null]);
+    if(manual[0]!==null)lo=Math.min(lo,manual[0]);
+    if(manual[1]!==null)hi=Math.max(hi,manual[1]);
+    return [lo,hi];
+  }
+  function sweepVals(k,lo,hi){
+    var vals=[];
+    for(var i=0;i<=80;i++){
+      vals.push(relIsLog(k)&&lo>0
+        ?Math.pow(10,Math.log10(lo)+(Math.log10(hi)-Math.log10(lo))*i/80)
+        :lo+(hi-lo)*i/80);
+    }
+    return vals;
+  }
+  if((xIsParam||xd.kind==="dep")&&yIsOut){
+    sweepKey=xk;
+    var xr0=sweepRange(xk);
+    sweepVals(xk,xr0[0],xr0[1]).forEach(function(xv){
+      var p=Object.assign({},baseline),depVal=state.depInput;
+      if(xIsParam)p[xk]=xv;else depVal=xv;
+      var pr=predict(p);
+      var yv=predOut(pr,yk,depVal);
+      if(yv!==null&&isFinite(yv))curve.push({x:xv,y:yv,
+        lo:predOutLo(pr,yk,depVal),hi:predOutHi(pr,yk,depVal),
+        extra:xIsParam&&(xv<model.observed[xk].min||xv>model.observed[xk].max)});
+    });
+    curveNote="曲線掃 "+xd.label+"、其他參數固定預測區配方"+(yk==="thickness"?"，Thickness 以 Dep_Time "+state.depInput+" 秒換算":"");
+  }else if(xIsOut&&(yIsParam||yd.kind==="dep")){
+    sweepKey=yk;
+    var yr0=sweepRange(yk);
+    sweepVals(yk,yr0[0],yr0[1]).forEach(function(yv){
+      var p=Object.assign({},baseline),depVal=state.depInput;
+      if(yIsParam)p[yk]=yv;else depVal=yv;
+      var pr=predict(p);
+      var xv=predOut(pr,xk,depVal);
+      if(xv!==null&&isFinite(xv))curve.push({x:xv,y:yv,
+        lo:predOutLo(pr,xk,depVal),hi:predOutHi(pr,xk,depVal),
+        extra:yIsParam&&(yv<model.observed[yk].min||yv>model.observed[yk].max)});
+    });
+    curveNote="曲線掃 "+yd.label+"、其他參數固定預測區配方"+(xk==="thickness"?"，Thickness 以 Dep_Time "+state.depInput+" 秒換算":"");
+  }else if(!xIsOut&&!yIsOut){
+    var xr1=sweepRange(xk);
+    if(xk===yk){
+      curve=[{x:xr1[0],y:xr1[0]},{x:xr1[1],y:xr1[1]}];
+      curveNote="X、Y 是同一個參數，曲線為對角線";
+    }else{
+      var yFixed=yd.kind==="dep"?state.depInput:baseline[yk];
+      curve=[{x:xr1[0],y:yFixed},{x:xr1[1],y:yFixed}];
+      curveNote="兩軸都是製程參數：水平線是預測區配方的 "+yd.label+" 固定值 "+relValueText(yk,yFixed);
+    }
+  }else if((xk==="thickness"&&yk==="dr")||(xk==="dr"&&yk==="thickness")){
+    var drVals=pts.map(function(r){return Number(r.dr);}).filter(isFinite);
+    var drLo=drVals.length?Math.min.apply(null,drVals)*0.9:0,
+        drHi=drVals.length?Math.max.apply(null,drVals)*1.1:20;
+    for(var i2=0;i2<=20;i2++){
+      var drv=drLo+(drHi-drLo)*i2/20;
+      curve.push(xk==="dr"?{x:drv,y:drv*state.depInput}:{x:drv*state.depInput,y:drv});
+    }
+    curveNote="Thickness ＝ D/R × Dep_Time（"+state.depInput+" 秒）的換算線";
+  }else{
+    curveNote="兩軸都是量測結果，模型無法唯一反推曲線，只顯示實測散佈；把其中一軸換成製程參數即可畫固定其他參數的擬合曲線";
+  }
+  /* 軸範圍：自動（點＋曲線附近值＋目標區）或手動 */
+  function autoRange(k,isX){
+    var vals=pts.map(function(r){return relPlotVal(k,posById[r.id].disp[isX?"x":"y"]);});
+    var rawVals=pts.map(function(r){return relPlotVal(k,Number(r[k]));});
+    vals=vals.concat(rawVals);
+    var pLo=vals.length?Math.min.apply(null,vals):0,
+        pHi=vals.length?Math.max.apply(null,vals):1,
+        pSpan=(pHi-pLo)||1;
+    curve.forEach(function(c){
+      var v=relPlotVal(k,isX?c.x:c.y);
+      if(isFinite(v)&&v>=pLo-pSpan*0.6&&v<=pHi+pSpan*0.6)vals.push(v);
+    });
+    var t=targets();
+    if(k==="stress")vals.push(relPlotVal(k,t.stressLo),relPlotVal(k,t.stressHi));
+    if(k==="ri")vals.push(t.riLo,t.riHi);
+    if(k==="u")vals.push(relPlotVal(k,t.uMax));
+    if(k==="thickness")vals.push(t.thickness);
+    if(!vals.length)vals=[0,1];
+    var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+    if(lo===hi){lo-=0.5;hi+=0.5;}
+    var pad=(hi-lo)*0.10;
+    return [lo-pad,hi+pad];
+  }
+  var xAuto=autoRange(xk,true),yAuto=autoRange(yk,false);
+  var rangeMsg=[];
+  function applyManual(auto,minV,maxV,k,axisLabel){
+    var lo=auto[0],hi=auto[1];
+    if(minV!==null)lo=relPlotVal(k,minV);
+    if(maxV!==null)hi=relPlotVal(k,maxV);
+    if(!(hi>lo)){
+      rangeMsg.push(axisLabel+" 軸手動範圍最小必須小於最大，已改用自動範圍");
+      return auto;
+    }
+    if(relIsLog(k)&&((minV!==null&&minV<=0)||(maxV!==null&&maxV<=0)))
+      rangeMsg.push(axisLabel+" 軸是 log 軸，範圍下限已自動抬到正數");
+    return [lo,hi];
+  }
+  var xRange=applyManual(xAuto,rel.xMin,rel.xMax,xk,"X");
+  var yRange=applyManual(yAuto,rel.yMin,rel.yMax,yk,"Y");
+  $("relMsg").className="msg"+(rangeMsg.length?" err":"");
+  $("relMsg").textContent=rangeMsg.join("；");
+  ["relXMin","relXMax","relYMin","relYMax"].forEach(function(id,idx){
+    var auto=idx<2?xAuto:yAuto,k=idx<2?xk:yk;
+    var pv=auto[idx%2];
+    var raw=k==="stress"?pv*1e9:(relIsLog(k)?Math.pow(10,pv):pv);
+    $(id).placeholder="自動（約 "+(k==="stress"?fmtStress(raw):fmt(raw,Math.abs(raw)<10?3:1))+"）";
+  });
+  var W=920,H=440,mL=84,mR=18,mT=16,mB=54,iw=W-mL-mR,ih=H-mT-mB;
+  function X(v){return mL+(relPlotVal(xk,v)-xRange[0])/(xRange[1]-xRange[0])*iw;}
+  function Y(v){return mT+(yRange[1]-relPlotVal(yk,v))/(yRange[1]-yRange[0])*ih;}
+  function Xp(pv){return mL+(pv-xRange[0])/(xRange[1]-xRange[0])*iw;}
+  function Yp(pv){return mT+(yRange[1]-pv)/(yRange[1]-yRange[0])*ih;}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(axisName(xk))+" 對 "+esc(axisName(yk))+' 參數關係圖">';
+  s+='<defs><pattern id="relHatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'+
+     '<rect width="7" height="7" fill="var(--extra)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--near)" stroke-width="1" opacity="0.35"/></pattern>'+
+     '<clipPath id="relClip"><rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'"/></clipPath></defs>';
+  /* 外推區（掃描軸超出實測範圍） */
+  if(sweepKey&&varDef(sweepKey).kind==="param"){
+    var ob=model.observed[sweepKey];
+    if(sweepKey===xk){
+      if(X(ob.min)>mL)s+='<rect x="'+mL+'" y="'+mT+'" width="'+Math.max(0,Math.min(iw,X(ob.min)-mL))+'" height="'+ih+'" fill="url(#relHatch)"/>';
+      if(X(ob.max)<mL+iw)s+='<rect x="'+Math.max(mL,X(ob.max))+'" y="'+mT+'" width="'+Math.max(0,mL+iw-Math.max(mL,X(ob.max)))+'" height="'+ih+'" fill="url(#relHatch)"/>';
+    }else{
+      if(Y(ob.min)<mT+ih)s+='<rect x="'+mL+'" y="'+Math.max(mT,Y(ob.min))+'" width="'+iw+'" height="'+Math.max(0,mT+ih-Math.max(mT,Y(ob.min)))+'" fill="url(#relHatch)"/>';
+      if(Y(ob.max)>mT)s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+Math.max(0,Math.min(ih,Y(ob.max)-mT))+'" fill="url(#relHatch)"/>';
+    }
+  }
+  /* 目標區 */
+  var t2=targets();
+  function targetBand(k,isX){
+    var lo=null,hi=null;
+    if(k==="stress"){lo=t2.stressLo;hi=t2.stressHi;}
+    else if(k==="ri"){lo=t2.riLo;hi=t2.riHi;}
+    else if(k==="u"){lo=0.05;hi=t2.uMax;}
+    if(lo===null)return;
+    if(isX){
+      var x1=Math.max(mL,X(lo)),x2=Math.min(mL+iw,X(hi));
+      if(x2>x1)s+='<rect x="'+x1+'" y="'+mT+'" width="'+(x2-x1)+'" height="'+ih+'" fill="var(--band)"/>'+
+        '<text x="'+(x2-5)+'" y="'+(mT+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+    }else{
+      var y1=Math.max(mT,Y(hi)),y2=Math.min(mT+ih,Y(lo));
+      if(y2>y1)s+='<rect x="'+mL+'" y="'+y1+'" width="'+iw+'" height="'+(y2-y1)+'" fill="var(--band)"/>'+
+        '<text x="'+(mL+iw-6)+'" y="'+(y1+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+    }
+  }
+  targetBand(xk,true);targetBand(yk,false);
+  if(xk==="thickness"||yk==="thickness"){
+    if(yk==="thickness")s+='<line x1="'+mL+'" y1="'+Y(t2.thickness)+'" x2="'+(mL+iw)+'" y2="'+Y(t2.thickness)+'" stroke="var(--pass)" stroke-width="2" stroke-dasharray="7 5"/>';
+    else s+='<line x1="'+X(t2.thickness)+'" y1="'+mT+'" x2="'+X(t2.thickness)+'" y2="'+(mT+ih)+'" stroke="var(--pass)" stroke-width="2" stroke-dasharray="7 5"/>';
+  }
+  /* 格線與刻度 */
+  function ticksFor(k,range){
+    if(k==="u")return [0.5,1,2,4.5,10,20,50,100]
+      .map(function(v){return relPlotVal(k,v);})
+      .filter(function(pv){return pv>=range[0]&&pv<=range[1];});
+    if(k==="sih4"){
+      var cand=[10,15,20,30,50,75,100,150,200,250,300,400]
+        .map(function(v){return relPlotVal(k,v);})
+        .filter(function(pv){return pv>=range[0]&&pv<=range[1];});
+      if(cand.length>=3)return cand;
+    }
+    return niceTicks(range[0],range[1],6);
+  }
+  ticksFor(yk,yRange).forEach(function(pv){
+    var y=Yp(pv);
+    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+esc(relTickLabel(yk,pv))+'</text>';
+  });
+  ticksFor(xk,xRange).forEach(function(pv){
+    var x=Xp(pv);
+    s+='<line x1="'+x+'" y1="'+mT+'" x2="'+x+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
+    s+='<text x="'+x+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+esc(relTickLabel(xk,pv))+'</text>';
+  });
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  function chartAxis(k){return k==="ri"?"RI":(k==="u"?"U%":axisName(k));}
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700">'+
+     esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
+  s+='<text x="20" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="var(--ink)" font-weight="700" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
+     esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
+  s+='<g clip-path="url(#relClip)">';
+  /* ±1σ 帶 */
+  var bandPts=curve.filter(function(c){
+    return c.lo!==null&&c.lo!==undefined&&c.hi!==null&&c.hi!==undefined&&isFinite(c.lo)&&isFinite(c.hi);
+  });
+  if(bandPts.length>1){
+    var upper,lower;
+    if(xIsOut&&(yIsParam||yd.kind==="dep")){
+      upper=bandPts.map(function(c,i){return (i===0?"M":"L")+X(c.hi).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
+      lower=bandPts.slice().reverse().map(function(c){return "L"+X(c.lo).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
+    }else{
+      upper=bandPts.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.hi).toFixed(1);}).join(" ");
+      lower=bandPts.slice().reverse().map(function(c){return "L"+X(c.x).toFixed(1)+" "+Y(c.lo).toFixed(1);}).join(" ");
+    }
+    s+='<path d="'+upper+" "+lower+' Z" fill="var(--accent)" fill-opacity="0.13" stroke="none"><title>±1σ 不確定度（'+
+      esc(FIT_METHODS[state.fitMethod].label)+'）</title></path>';
+  }
+  /* 曲線：內插實線、外推虛線 */
+  function relPath(seg){
+    return seg.map(function(c,i){return (i===0?"M":"L")+X(c.x).toFixed(1)+" "+Y(c.y).toFixed(1);}).join(" ");
+  }
+  var innerC=curve.filter(function(c){return !c.extra;});
+  var extraC=curve.filter(function(c){return c.extra;});
+  if(extraC.length>1)s+='<path d="'+relPath(curve)+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>';
+  if(innerC.length>1)s+='<path d="'+relPath(innerC)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  else if(curve.length>1&&!extraC.length)s+='<path d="'+relPath(curve)+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+  /* 目前預測區配方位置 */
+  var curPr=predict(baseline);
+  function curVal(k){
+    var d=varDef(k);
+    if(d.kind==="param")return baseline[k];
+    if(d.kind==="dep")return state.depInput;
+    return predOut(curPr,k,state.depInput);
+  }
+  var curX=curVal(xk),curY=curVal(yk);
+  if(curX!==null&&curY!==null&&isFinite(curX)&&isFinite(curY)){
+    s+='<circle cx="'+X(curX).toFixed(1)+'" cy="'+Y(curY).toFixed(1)+'" r="7.5" fill="none" stroke="var(--accent2)" stroke-width="2.6">'+
+       '<title>目前預測區配方：'+esc(axisName(xk))+" "+esc(relValueText(xk,curX))+"、"+esc(axisName(yk))+" "+esc(relValueText(yk,curY))+"</title></circle>";
+  }
+  /* 實測點 */
+  var colorOf={pass:"var(--pass)",near:"var(--near)",fail:"var(--fail)",ins:"var(--ins)"};
+  var hiddenN=0;
+  pts.forEach(function(r){
+    var pos=posById[r.id];
+    var cx=X(pos.disp.x),cy=Y(pos.disp.y);
+    if(cx<mL-8||cx>mL+iw+8||cy<mT-8||cy>mT+ih+8)hiddenN++;
+    var st=statusOf(r),excluded=isExcluded(r.id);
+    var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+(excluded?"；✕ 已排除擬合（雜訊點）":"；參與擬合")+"）\n"+
+      axisName(xk)+" 原始值="+relValueText(xk,r[xk])+"\n"+axisName(yk)+" 原始值="+relValueText(yk,r[yk])+
+      (pos.alignedText?"\n"+pos.alignedText:"")+"\n點選看明細，可標記雜訊或恢復";
+    s+='<circle class="pt'+(r.id===selectedRelId?" selected":"")+'" data-id="'+r.id+
+       '" tabindex="0" role="button" aria-label="'+
+       esc(r.date+" "+(r.code||"")+"，"+axisName(xk)+" "+relValueText(xk,r[xk])+"，"+axisName(yk)+" "+relValueText(yk,r[yk])+
+           (excluded?"，已排除擬合":""))+
+       '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6.5" fill="'+(excluded?"var(--panel)":colorOf[st])+
+       '" fill-opacity="'+(excluded?"0.55":"0.92")+'" stroke="'+(excluded?"var(--ins)":"var(--panel)")+
+       '" stroke-width="'+(excluded?"2":"1.8")+'"><title>'+esc(title)+"</title></circle>"+
+       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
+  });
+  /* 選取點連回原始位置 */
+  var selRow=selectedRelId?pts.filter(function(r){return r.id===selectedRelId;})[0]:null;
+  function ghostSvg(r){
+    if(!r||!alignedMode)return "";
+    var sp=posById[r.id];
+    if(Math.abs(sp.disp.x-sp.raw.x)<=1e-12&&Math.abs(sp.disp.y-sp.raw.y)<=1e-12)return "";
+    return '<line x1="'+X(sp.disp.x).toFixed(1)+'" y1="'+Y(sp.disp.y).toFixed(1)+
+       '" x2="'+X(sp.raw.x).toFixed(1)+'" y2="'+Y(sp.raw.y).toFixed(1)+
+       '" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
+       '<circle cx="'+X(sp.raw.x).toFixed(1)+'" cy="'+Y(sp.raw.y).toFixed(1)+
+       '" r="6.5" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>';
+  }
+  s+='<g id="relSelectedLink">'+ghostSvg(selRow)+"</g>";
+  s+="</g></svg>";
+  box.innerHTML=s;
+  $("relInfo").innerHTML=
+    "<b>"+esc(axisName(xk))+" vs "+esc(axisName(yk))+"</b>；擬合方法 <b>"+
+    esc(FIT_METHODS[state.fitMethod].label)+"</b>。"+esc(curveNote)+"。"+
+    "固定配方（預測區）："+PARAMS.map(function(p){
+      return esc(p.label)+" <b class='mono'>"+fmtCell(p.k,baseline[p.k])+"</b>";
+    }).join(" · ")+" · Dep_Time <b class='mono'>"+state.depInput+"</b> s。"+
+    (canAlign
+      ?(alignedMode?"目前顯示對齊基準點（模型計算、非實測，選取點虛線連回原始位置）；切「原始點」看實測散佈。"
+                   :"目前顯示原始實測點，其他參數未固定，散佈含其他參數影響；切「對齊基準點」可看模型換成固定配方後的位置。")
+      :"此軸組合無法對齊，顯示原始實測點。")+
+    "橙圈是目前預測區配方位置。";
+  $("relNote").textContent=pts.length+" 筆有 X／Y 值"+
+    (hiddenN?"；"+hiddenN+" 筆在目前軸範圍外（調軸範圍或按自動可看回）":"")+
+    (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"");
+  Array.prototype.forEach.call(box.querySelectorAll(".pt"),function(el){
+    function show(){
+      var r=state.rows.filter(function(x){return x.id===el.getAttribute("data-id");})[0];
+      if(!r)return;
+      selectedRelId=r.id;
+      showRelDetail(r,posById[r.id]);
+      var link=$("relSelectedLink");
+      if(link)link.innerHTML=ghostSvg(r);
+    }
+    el.addEventListener("mouseenter",show);
+    el.addEventListener("focus",show);
+    el.addEventListener("click",show);
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}
+    });
+  });
+  if(selectedRelId){
+    if(selRow)showRelDetail(selRow,posById[selRow.id]);
+    else{
+      selectedRelId=null;
+      $("relDetail").textContent="點圖上的點，這裡會列出該筆 X／Y 值與全部參數，並可標記為雜訊排除擬合或恢復。";
+    }
+  }
+  renderExcludedList();
+}
+
+
 /* ================= 正向預測 + Dep_Time ================= */
 function buildSliders(){
   var box=$("sliders");box.innerHTML="";
@@ -1562,12 +2555,12 @@ function buildSliders(){
     rng.value=state.forward[p.k];num.value=state.forward[p.k];
     rng.addEventListener("input",function(){
       state.forward[p.k]=Number(rng.value);num.value=rng.value;save();
-      renderForward();renderChart();
+      renderForward();renderChart();renderRelation();
     });
     num.addEventListener("change",function(){
       var v=Number(num.value);if(!isFinite(v))return;
       state.forward[p.k]=v;rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));save();
-      renderForward();renderChart();
+      renderForward();renderChart();renderRelation();
     });
   });
 }
@@ -1595,6 +2588,7 @@ function renderForward(){
     (pr.extrap.length?'<span class="badge near">外推：'+esc(pr.extrap.join("、"))+' 超出實測範圍</span>'
                      :'<span class="badge info">內插（參數都在實測範圍內）</span>')+
     ' <span class="badge info">可信度 '+pr.confidence+'</span>'+
+    ' <span class="badge info">'+esc(FIT_METHODS[state.fitMethod].label)+'</span>'+
     (pr.unknownEffect&&pr.unknownEffect.length
       ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知，預測中心以基準值計</span>':"")+
     '<div class="sub" style="margin:7px 0 0">最接近的實測：'+esc(nearRow?nearRow.date+" "+(nearRow.code||""):"—")+
@@ -1635,11 +2629,11 @@ var REV_OUTPUTS=[
   {k:"u",label:"U%"},
   {k:"ri",label:"RI"}
 ];
-/* 訓練列定義與 buildModel 相同：該輸出有值、且 SiH4 有值才進模型 */
+/* 訓練列定義與 buildModel 相同：該輸出有值、SiH4 有值、且未被排除才進模型 */
 function reverseTrainingCounts(){
   var counts={};
   REV_OUTPUTS.forEach(function(o){
-    counts[o.k]=state.rows.filter(function(r){
+    counts[o.k]=includedRows().filter(function(r){
       return r[o.k]!==null&&r[o.k]!==undefined&&r.sih4;
     }).length;
   });
@@ -1675,8 +2669,9 @@ function showReverseEmpty(opts){
     '<div class="rev-empty" role="alert">'+
     "<h3>反向搜尋沒有結果（0 組可比較）</h3>"+
     reasonHtml+
-    "<p>目前資料庫共 <b>"+fmt(state.rows.length)+" 筆</b>，各輸出的訓練列如下"+
-    "（該欄有值、且 SiH4 有值，才算進模型）：</p>"+
+    "<p>目前資料庫共 <b>"+fmt(state.rows.length)+" 筆</b>"+
+    (state.excludedIds.length?"（其中 "+state.excludedIds.length+" 筆被標記為雜訊排除擬合）":"")+
+    "，各輸出的訓練列如下（該欄有值、SiH4 有值、且未被排除，才算進模型）：</p>"+
     '<div class="rev-counts">'+REV_OUTPUTS.map(function(o){
       var n=counts[o.k];
       return '<div class="rev-count'+(n===0?" missing":"")+'">'+
@@ -1763,7 +2758,7 @@ function runReverseInner(){
   var combo={};
   (function rec(i){
     if(i===PARAMS.length){
-      var pr=predict(combo);
+      var pr=predict(combo,{fast:true});
       if(pr.stress===null||pr.u===null||pr.ri===null||
          !isFinite(pr.stress)||!isFinite(pr.u)||!isFinite(pr.ri)) return;
       var dist=Math.abs(OUT_DEFS.stress.trans(pr.stress)-wantST)*1.2
@@ -1794,7 +2789,7 @@ function runReverseInner(){
   var passCount=results.filter(function(r){
     return checkStress(r.pr.stress)&&checkU(r.pr.u)&&checkRI(r.pr.ri);}).length;
   $("revMsg").className="msg "+(passCount?"ok":"");
-  $("revMsg").textContent="掃了 "+fmt(total)+" 組參數，其中預測三項全達標 "+fmt(passCount)+" 組"+
+  $("revMsg").textContent="以 "+FIT_METHODS[state.fitMethod].label+" 掃了 "+fmt(total)+" 組參數，其中預測三項全達標 "+fmt(passCount)+" 組"+
     (coarsened?"（範圍太大，步距已自動放粗）":"")+
     (usedDefault.length?"；留空欄位："+usedDefault.join("、"):"")+
     (passCount?"。":"；沒有一組預測全達標，下面是最接近的，考慮放寬搜尋範圍或目標。");
@@ -1825,7 +2820,7 @@ function runReverseInner(){
     btn.addEventListener("click",function(){
       var r=picked[Number(btn.getAttribute("data-apply"))];
       state.forward=Object.assign({},r.params);save();
-      buildSliders();renderForward();renderChart();
+      buildSliders();renderForward();renderChart();renderRelation();
       window.scrollTo({top:0,behavior:"smooth"});
     });
   });
@@ -1932,7 +2927,9 @@ function enrichCandidate(c){
   Object.keys(OUT_DEFS).forEach(function(key){
     var o=model.outs[key];
     if(!o||pr[key+"T"]===undefined){intervals[key]=[null,null];return;}
-    var sg=o.sigma*(1+0.6*Math.max(0,unc.dmin-0.8))*(0.9+0.2*Math.min(unc.looRatio,2.5))*((pr.unknownEffect&&pr.unknownEffect.length)?1.8:1);
+    var baseSd=(pr[key+"Sd"]!==null&&pr[key+"Sd"]!==undefined&&isFinite(pr[key+"Sd"]))
+      ?pr[key+"Sd"]:o.sigma*(1+0.6*Math.max(0,unc.dmin-0.8));
+    var sg=baseSd*(0.9+0.2*Math.min(unc.looRatio,2.5))*((pr.unknownEffect&&pr.unknownEffect.length)?1.8:1);
     sigmaEff[key]=sg;
     var lo=OUT_DEFS[key].inv(pr[key+"T"]-sg),hi=OUT_DEFS[key].inv(pr[key+"T"]+sg);
     if(lo>hi){var tmp=lo;lo=hi;hi=tmp;}
@@ -2163,7 +3160,8 @@ function renderSuggestionDiag(){
     diag("u","U%",function(v){return "×"+Math.exp(v).toFixed(2);})+
     diag("ri","RI",function(v){return "±"+v.toFixed(4);})+
     diag("dr","D/R",function(v){return "×"+Math.exp(v).toFixed(3);})+
-    '</div><p class="sub" style="margin:8px 0 0">留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值）。'+
+    '</div><p class="sub" style="margin:8px 0 0">目前擬合方法：<b>'+esc(FIT_METHODS[state.fitMethod].label)+
+    '</b>，候選預測、區間與排序都以此方法計算（在分析與預測頁切換）。留一誤差＝每筆拿掉自己後模型預測錯多少（Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值）。'+
     '候選的不確定性用了它附近實測點的留一誤差：鄰近點過去越難預測，該區建議的預測區間放得越寬。</p>';
 }
 function renderTodos(){
@@ -2291,7 +3289,7 @@ function renderSuggestionList(){
       var c=lastShownSuggestions[Number(btn.getAttribute("data-apply-sug"))];
       if(!c)return;
       state.forward=Object.assign({},c.params);save();
-      buildSliders();renderForward();renderChart();
+      buildSliders();renderForward();renderChart();renderRelation();
       document.querySelector('[data-sens-out]')&&renderSensitivity();
       window.scrollTo({top:0,behavior:"smooth"});
     });
@@ -2533,7 +3531,8 @@ function renderDB(){
   var anom=anomalies(state.rows);
   var rows=state.rows.filter(function(r){
     if(filter==="anom"&&!anom[r.id])return false;
-    if(filter!=="all"&&filter!=="anom"&&statusOf(r)!==filter)return false;
+    if(filter==="excluded"&&!isExcluded(r.id))return false;
+    if(filter!=="all"&&filter!=="anom"&&filter!=="excluded"&&statusOf(r)!==filter)return false;
     if(q){
       var hay=FIELDS.map(function(f){return String(r[f.k]===null||r[f.k]===undefined?"":r[f.k]);}).join(" ").toLowerCase();
       if(hay.indexOf(q)<0)return false;
@@ -2551,7 +3550,8 @@ function renderDB(){
   }
   var anomCount=Object.keys(anom).length;
   $("dbCount").textContent="顯示 "+rows.length+" / "+state.rows.length+" 筆；疑似異常 "+anomCount+
-    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。點表頭的小標籤可依該欄排序，點「編輯」逐筆修改，U%／RI／Stress 綠字＝該項達標、紅字＝未達標。";
+    " 筆（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）；已排除擬合 "+state.excludedIds.length+
+    " 筆（雜訊點，不參與三種擬合方法）。點表頭的小標籤可依該欄排序，點「編輯」逐筆修改，U%／RI／Stress 綠字＝該項達標、紅字＝未達標。";
   /* 欄位分組堆疊：一列只剩 9 欄，視窗不用左右拉 */
   var SHORT={sih4:"SiH4",nh3:"NH3",n2:"N2",pressure:"Press",lf:"LF",hf:"HF",es:"ES",
     temp:"Temp",dep:"Dep_Time",thickness:"Thick",dr:"D/R",u:"U%",ri:"RI",stress:"Stress"};
@@ -2599,10 +3599,12 @@ function renderDB(){
       return "<span class='badge anom'>"+esc(w)+"</span>";}).join("");
     return "<tr class='"+(anom[r.id]?"anom-row":"")+"'>"+
       "<td class='db-id' data-label='判定・日期'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span>"+
+      (isExcluded(r.id)?"<span class='badge excluded'>✕ 已排除擬合</span>":"")+
       "<span class='db-id-date'>"+esc(r.date||"—")+"</span>"+
       "<span class='db-id-code'>"+(r.code?"CODE "+esc(r.code):"")+"</span></td>"+cells+
       "<td data-label='異常' class='anom-cell'>"+(anomHtml||"<span class='db-v miss'>—</span>")+"</td>"+
-      "<td class='ops'><button type='button' data-edit='"+r.id+"'>編輯</button></td></tr>";
+      "<td class='ops'><button type='button' data-edit='"+r.id+"'>編輯</button>"+
+      "<button type='button' data-toggle-excluded='"+r.id+"'>"+(isExcluded(r.id)?"恢復擬合":"排除擬合")+"</button></td></tr>";
   }).join("")+"</tbody>";
   $("dbTable").innerHTML=head+body;
   Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-sort]"),function(th){
@@ -2614,6 +3616,9 @@ function renderDB(){
   });
   Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-edit]"),function(btn){
     btn.addEventListener("click",function(){openEditor(btn.getAttribute("data-edit"));});
+  });
+  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-toggle-excluded]"),function(btn){
+    btn.addEventListener("click",function(){toggleExcluded(btn.getAttribute("data-toggle-excluded"));});
   });
 }
 /* 編輯視窗 */
@@ -2743,7 +3748,7 @@ function renderSettings(){
     inp.addEventListener("change",function(){
       var v=Number(inp.value);if(!isFinite(v))return;
       state.settings.ranges[inp.getAttribute("data-param")][inp.getAttribute("data-range")]=v;
-      save();buildSliders();renderForward();renderChart();runReverse();
+      save();buildSliders();renderForward();renderChart();renderRelation();runReverse();
       $("setMsg").className="msg ok";$("setMsg").textContent="已儲存。";
     });
   });
@@ -2773,13 +3778,16 @@ function refreshAll(rebuildSliders){
   save();
   buildModel();
   renderSummary();
+  renderMethod();
   if(rebuildSliders!==false)buildSliders();
   renderChart();
+  renderRelation();
   renderForward();
   runReverse();
   renderDB();
   renderSettings();
   renderSuggest();
+  if(typeof updateHud==="function")updateHud();
 }
 
 /* ================= 初始化 ================= */
@@ -2793,6 +3801,82 @@ function init(){
   $("chartX").value=state.chartX;$("chartY").value=state.chartY;
   $("chartX").addEventListener("change",function(){state.chartX=this.value;save();renderChart();});
   $("chartY").addEventListener("change",function(){state.chartY=this.value;save();renderChart();});
+  /* 擬合方法切換：全頁用新方法重算 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fit-method]"),function(btn){
+    btn.addEventListener("click",function(){
+      var m=btn.getAttribute("data-fit-method");
+      if(state.fitMethod===m)return;
+      state.fitMethod=m;save();refreshAll(false);
+    });
+  });
+  /* 參數關係圖控制 */
+  function relOptions(){
+    function opts(kind){
+      return ALL_VARS.filter(function(v){return v.kind===kind;}).map(function(v){
+        return '<option value="'+v.k+'">'+esc(axisName(v.k))+"</option>";
+      }).join("");
+    }
+    return '<optgroup label="製程參數">'+opts("param")+'</optgroup>'+
+           '<optgroup label="時間">'+opts("dep")+'</optgroup>'+
+           '<optgroup label="量測結果">'+opts("out")+"</optgroup>";
+  }
+  $("relX").innerHTML=relOptions();$("relY").innerHTML=relOptions();
+  $("relX").value=state.rel.x;$("relY").value=state.rel.y;
+  $("relX").addEventListener("change",function(){
+    state.rel.x=this.value;
+    state.rel.xMin=null;state.rel.xMax=null;state.rel.yMin=null;state.rel.yMax=null;
+    save();renderRelation();
+  });
+  $("relY").addEventListener("change",function(){
+    state.rel.y=this.value;
+    state.rel.xMin=null;state.rel.xMax=null;state.rel.yMin=null;state.rel.yMax=null;
+    save();renderRelation();
+  });
+  $("relSwap").addEventListener("click",function(){
+    var r=state.rel,tmp;
+    tmp=r.x;r.x=r.y;r.y=tmp;
+    tmp=r.xMin;r.xMin=r.yMin;r.yMin=tmp;
+    tmp=r.xMax;r.xMax=r.yMax;r.yMax=tmp;
+    save();renderRelation();
+  });
+  $("relModeRaw").addEventListener("click",function(){
+    state.rel.mode="raw";save();renderRelation();
+  });
+  $("relModeAligned").addEventListener("click",function(){
+    state.rel.mode="aligned";save();renderRelation();
+  });
+  [["relXMin","xMin"],["relXMax","xMax"],["relYMin","yMin"],["relYMax","yMax"]].forEach(function(pair){
+    var debounce=null;
+    $(pair[0]).addEventListener("input",function(){
+      var el=this;
+      clearTimeout(debounce);
+      debounce=setTimeout(function(){
+        var raw=el.value.trim();
+        if(raw===""){state.rel[pair[1]]=null;save();renderRelation();return;}
+        var v=parseNum(raw);
+        if(v!==null){state.rel[pair[1]]=v;save();renderRelation();}
+      },500);
+    });
+    $(pair[0]).addEventListener("change",function(){
+      var raw=this.value.trim();
+      if(raw===""){state.rel[pair[1]]=null;}
+      else{
+        var v=parseNum(raw);
+        if(v===null){
+          $("relMsg").className="msg err";
+          $("relMsg").textContent="軸範圍打的不是有效數字（Stress 可用 -2E9 這種寫法），已保留原設定。";
+          this.value=state.rel[pair[1]]===null?"":String(state.rel[pair[1]]);
+          return;
+        }
+        state.rel[pair[1]]=v;
+      }
+      save();renderRelation();
+    });
+  });
+  $("relAutoRange").addEventListener("click",function(){
+    state.rel.xMin=null;state.rel.xMax=null;state.rel.yMin=null;state.rel.yMax=null;
+    save();renderRelation();
+  });
   syncChartModeUI();
   $("modeRaw").addEventListener("click",function(){
     if(state.chartPointMode==="raw")return;
@@ -2816,15 +3900,15 @@ function init(){
     state.settings.smoothing=Number(this.value);
     $("smoothVal").textContent=Number(this.value).toFixed(2);
     $("setSmooth").value=this.value;save();
-    buildModel();renderChart();renderForward();
+    buildModel();renderMethod();renderChart();renderRelation();renderForward();
   });
   $("smoothRange").addEventListener("change",function(){runReverse();renderSuggest();});
   /* Dep_Time */
   $("thickTarget").addEventListener("change",function(){
-    var v=Number(this.value);if(isFinite(v)&&v>0){state.settings.thickness=v;save();renderForward();renderChart();runReverse();renderSummary();renderSuggest();}
+    var v=Number(this.value);if(isFinite(v)&&v>0){state.settings.thickness=v;save();renderForward();renderChart();renderRelation();runReverse();renderSummary();renderSuggest();}
   });
   $("depInput").addEventListener("change",function(){
-    var v=Number(this.value);if(isFinite(v)&&v>0){state.depInput=v;save();renderForward();renderChart();}
+    var v=Number(this.value);if(isFinite(v)&&v>0){state.depInput=v;save();renderForward();renderChart();renderRelation();}
   });
   $("revRun").addEventListener("click",runReverse);
   ["wantStress","wantU","wantRI"].forEach(function(id){
@@ -2892,6 +3976,7 @@ function init(){
   $("modalBack").addEventListener("click",function(e){if(e.target===this)closeEditor();});
   $("modalDelete").addEventListener("click",function(){
     if(!editingId)return;
+    state.excludedIds=state.excludedIds.filter(function(id){return id!==editingId;});
     state.rows=state.rows.filter(function(r){return r.id!==editingId;});
     closeEditor();refreshAll();
   });
@@ -2903,7 +3988,7 @@ function init(){
       return;
     }
     var mode=document.querySelector('input[name="importMode"]:checked').value;
-    if(mode==="replace")state.rows=res.rows;
+    if(mode==="replace"){state.rows=res.rows;state.excludedIds=[];}
     else state.rows=state.rows.concat(res.rows);
     $("importText").value="";
     refreshAll();
@@ -2920,13 +4005,148 @@ function init(){
       return;
     }
     restoreArmed=false;this.textContent="還原原始 53 筆";
-    state.rows=originalRows();refreshAll();
+    state.rows=originalRows();state.excludedIds=[];refreshAll();
     $("importMsg").className="msg ok";$("importMsg").textContent="已還原原始 53 筆。";
   });
   bindSettings();
   refreshAll();
 }
 init();
+</script>
+
+<script>
+"use strict";
+/* ===== HUD：即時時鐘、真實數據跑馬燈、背景數據粒子與傳輸連線 =====
+   特效層全部 pointer-events:none 且在內容之下（掃描線僅極低透明度），
+   不擋點擊、不蓋數字；系統開「減少動態」時粒子靜止、動畫停用。 */
+function hudPad(n){return (n<10?"0":"")+n;}
+function hudClockTick(){
+  var el=document.getElementById("hudClock");if(!el)return;
+  var d=new Date();
+  el.textContent=d.getFullYear()+"/"+hudPad(d.getMonth()+1)+"/"+hudPad(d.getDate())+
+    "  "+hudPad(d.getHours())+":"+hudPad(d.getMinutes())+":"+hudPad(d.getSeconds());
+}
+function updateHud(){
+  try{
+    var counts={pass:0,near:0,fail:0,ins:0};
+    state.rows.forEach(function(r){counts[statusOf(r)]++;});
+    var t=targets();
+    var method=(typeof FIT_METHODS!=="undefined"&&FIT_METHODS[state.fitMethod])?
+      FIT_METHODS[state.fitMethod].label:state.fitMethod;
+    var mEl=document.getElementById("hudMethod");
+    if(mEl)mEl.textContent="FIT: "+method.toUpperCase();
+    var parts=[
+      "DATA STREAM ▸ 實驗總筆數 "+state.rows.length,
+      "參與擬合 "+includedRows().length+" 筆",
+      "三目標同時達標 "+counts.pass,
+      "接近達標 "+counts.near,
+      "未達標 "+counts.fail,
+      "資料不足 "+counts.ins,
+      "雜訊排除 "+state.excludedIds.length+" 筆",
+      "擬合方法 "+method,
+      "目標 Stress "+fmtStress(t.stressLo)+" ～ "+fmtStress(t.stressHi)+" dyne/cm²",
+      "U% < "+t.uMax,
+      "RI "+t.riLo+" ～ "+t.riHi,
+      "厚度目標 "+fmt(t.thickness)+" Å",
+      "SYS.ONLINE ▸ MODEL SYNCED"
+    ];
+    var line=parts.join("　◆　")+"　◆　";
+    var tk=document.getElementById("hudTicker");
+    if(tk)tk.textContent=line+line;
+  }catch(e){/* HUD 顯示失敗不影響工具本體 */}
+}
+hudClockTick();
+setInterval(hudClockTick,1000);
+updateHud();
+
+(function(){
+  var canvas=document.getElementById("hudCanvas");
+  if(!canvas||!canvas.getContext)return;
+  var ctx=canvas.getContext("2d");
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COLORS=["0,229,199","167,139,250","255,159,28","0,184,255"];
+  var W=0,H=0,nodes=[],pulses=[],raf=null;
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.75);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    canvas.style.width=W+"px";canvas.style.height=H+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var count=Math.max(26,Math.min(72,Math.round(W*H/26000)));
+    nodes=[];
+    for(var i=0;i<count;i++){
+      nodes.push({
+        x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,
+        r:Math.random()*1.7+.8,c:COLORS[i%COLORS.length]
+      });
+    }
+    if(reduced)draw(0);
+  }
+  function draw(now){
+    ctx.clearRect(0,0,W,H);
+    var maxDist=W<640?118:152,i,j,a,b,dx,dy,d,alpha;
+    /* 連線 */
+    for(i=0;i<nodes.length;i++){
+      a=nodes[i];
+      for(j=i+1;j<nodes.length;j++){
+        b=nodes[j];dx=a.x-b.x;dy=a.y-b.y;
+        if(Math.abs(dx)>maxDist||Math.abs(dy)>maxDist)continue;
+        d=Math.sqrt(dx*dx+dy*dy);
+        if(d<maxDist){
+          alpha=(1-d/maxDist)*.30;
+          ctx.strokeStyle="rgba("+a.c+","+alpha.toFixed(3)+")";
+          ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+    }
+    /* 沿連線傳輸的數據脈衝 */
+    for(i=pulses.length-1;i>=0;i--){
+      var p=pulses[i];
+      p.t+=p.speed;
+      if(p.t>=1){pulses.splice(i,1);continue;}
+      var x=p.a.x+(p.b.x-p.a.x)*p.t, y=p.a.y+(p.b.y-p.a.y)*p.t;
+      var fade=Math.sin(p.t*Math.PI);
+      ctx.fillStyle="rgba("+p.c+","+(0.85*fade).toFixed(3)+")";
+      ctx.shadowColor="rgba("+p.c+",.9)";ctx.shadowBlur=9;
+      ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+    }
+    if(!reduced&&pulses.length<16&&Math.random()<.30&&nodes.length>1){
+      a=nodes[Math.floor(Math.random()*nodes.length)];
+      var best=null,bestD=1e12;
+      for(j=0;j<nodes.length;j++){
+        b=nodes[j];if(b===a)continue;
+        dx=a.x-b.x;dy=a.y-b.y;d=dx*dx+dy*dy;
+        if(d<bestD){bestD=d;best=b;}
+      }
+      if(best&&bestD<maxDist*maxDist*1.7){
+        pulses.push({a:a,b:best,t:0,speed:.006+Math.random()*.012,c:a.c});
+      }
+    }
+    /* 節點 */
+    for(i=0;i<nodes.length;i++){
+      a=nodes[i];
+      if(!reduced){
+        a.x+=a.vx;a.y+=a.vy;
+        if(a.x<-12)a.x=W+12;if(a.x>W+12)a.x=-12;
+        if(a.y<-12)a.y=H+12;if(a.y>H+12)a.y=-12;
+      }
+      ctx.fillStyle="rgba("+a.c+",.75)";
+      ctx.shadowColor="rgba("+a.c+",.85)";ctx.shadowBlur=7;
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+    }
+  }
+  function loop(now){draw(now);raf=requestAnimationFrame(loop);}
+  var resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,160);
+  });
+  resize();
+  if(!reduced)raf=requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
