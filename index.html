@@ -1582,6 +1582,105 @@ table.db.excel-db thead th{top:66px}
   .shell,#sideToggle,.group-chev,.group-title{transition:none}
 }
 
+/* ===== 白色模式灰色框線＋圖表格線加深 =====
+   白色版不再整片白：頁面底色略灰、白卡片浮出來；外層區塊 1.5px 中灰框、
+   內層卡片 1px 灰框、輸入框與按鈕灰框，層級分明但不用黑色粗框
+   （資料庫／匯入表格維持原先指定的黑色格線，不在此列）。
+   圖表格線兩主題共用 --grid／--grid-axis：趨勢圖、參數關係圖、
+   不確定性地圖的背景格線與軸框都加深，清楚可見但不搶曲線與圓點。 */
+:root{--grid:rgba(126,186,235,.45);--grid-axis:rgba(168,211,245,.82)}
+html[data-theme="light"]{--line:#a7b7c6;--panel2:#e7ecf1;
+  --grid:#8ba3b8;--grid-axis:#677e93;
+  --shadow:0 1px 3px rgba(16,24,40,.10),0 10px 28px rgba(16,24,40,.09)}
+html[data-theme="light"] body{background:
+  radial-gradient(1000px 480px at 88% -8%,rgba(0,158,107,.08),transparent 60%),
+  radial-gradient(820px 460px at -8% 16%,rgba(37,99,235,.06),transparent 60%),
+  linear-gradient(rgba(18,32,46,.06) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(18,32,46,.06) 1px,transparent 1px),#e7ebef;
+  background-size:auto,auto,44px 44px,44px 44px,auto}
+/* 外層區塊：中灰框 */
+html[data-theme="light"] .card,html[data-theme="light"] .kpi,
+html[data-theme="light"] .sidebar,html[data-theme="light"] .group.collapsed .group-head,
+html[data-theme="light"] .modal,html[data-theme="light"] .chart-zoom-modal{
+  border:1.5px solid #8fa4b8}
+html[data-theme="light"] .hud-strip{background:#fff;border-bottom:1.5px solid #8fa4b8}
+html[data-theme="light"] .hud-ticker{border:1.5px solid #a7b7c6}
+html[data-theme="light"] .theme-switch{border:1.5px solid #8fa4b8}
+html[data-theme="light"] .theme-switch button+button{border-left:1px solid #a7b7c6}
+html[data-theme="light"] .group-chev{border:1.5px solid #8fa4b8;background:#fff}
+html[data-theme="light"] .side-nav .side-page>button[role="tab"]{border-color:#c3d0dc}
+html[data-theme="light"] .side-sub button{border:1px solid #c9d5e0;background:#f7f9fb}
+html[data-theme="light"] .side-sub button.active{border-color:var(--accent)}
+/* 內層卡片與面板：細灰框＋略灰底，跟外層白卡分開 */
+html[data-theme="light"] .pred,html[data-theme="light"] .rev,
+html[data-theme="light"] .sug,html[data-theme="light"] .diag,
+html[data-theme="light"] .cov,html[data-theme="light"] .todo-item,
+html[data-theme="light"] .param-set,html[data-theme="light"] .pdiff,
+html[data-theme="light"] .doe-compare-row,html[data-theme="light"] .doe-run,
+html[data-theme="light"] .rev-fixed-panel,html[data-theme="light"] .rev-count,
+html[data-theme="light"] .target-item{
+  border:1px solid #a7b7c6;background:#f7f9fb}
+html[data-theme="light"] .pred{border-top:4px solid var(--pc)}
+html[data-theme="light"] .pred.ok{border-color:#6fbf97;background:#eefaf3}
+html[data-theme="light"] .pred.bad{border-color:#e08a82;background:#fdf1f0}
+html[data-theme="light"] .rev.top,html[data-theme="light"] .sug.p1,
+html[data-theme="light"] .doe-compare-row.recommended{border-color:#6fbf97}
+html[data-theme="light"] .formula{border:1px dashed #8fa4b8;background:#f7f9fb}
+html[data-theme="light"] .baseline-info,html[data-theme="light"] .point-detail{
+  border:1px solid #93bfa8;background:#f2f7f4}
+html[data-theme="light"] .targetline{border:1px solid #93bfa8}
+html[data-theme="light"] .warn{border:1px solid #d9a94e}
+html[data-theme="light"] .file-drop{border:2px dashed #8fa4b8;background:#f7f9fb}
+html[data-theme="light"] .rev-fixed-row{border:1px solid #c3d0dc}
+/* 按鈕與輸入框：灰框看得清邊界 */
+html[data-theme="light"] button{border:1.5px solid #93a8bb;background:#fff}
+html[data-theme="light"] button.danger{border-color:#e08a82}
+html[data-theme="light"] select,html[data-theme="light"] input[type=text],
+html[data-theme="light"] input[type=number],html[data-theme="light"] textarea{
+  border:1.5px solid #93a8bb;background:#fff}
+html[data-theme="light"] .form-grid input{border:1.5px solid #93a8bb;background:#f7f9fb}
+html[data-theme="light"] .segmented{border:1.5px solid #93a8bb;background:#e7ecf1}
+html[data-theme="light"] .segmented button{border:none;background:transparent}
+html[data-theme="light"] .segmented button+button{border-left:1px solid #a7b7c6}
+html[data-theme="light"] .segmented button[aria-pressed="true"]{
+  background:linear-gradient(120deg,#00875c,#00704c);color:#fff}
+/* 通用灰框不套到無框設計的按鈕與匯入格子 */
+html[data-theme="light"] .theme-switch button{border:none;background:transparent}
+html[data-theme="light"] .theme-switch button[aria-pressed="true"]{
+  background:linear-gradient(120deg,#00875c,#00704c);color:#fff}
+html[data-theme="light"] .group-toggle{border:none;background:transparent}
+html[data-theme="light"] table.xl-grid input{border:none;background:transparent}
+html[data-theme="light"] table.xl-grid td.cell-error input{background:var(--fail-bg)}
+/* 小標籤、分隔線、表格（非資料庫） */
+html[data-theme="light"] .chips span,html[data-theme="light"] .sug-params span,
+html[data-theme="light"] .recipe-chips>span,html[data-theme="light"] .doe-levels>span{
+  border:1px solid #a7b7c6;background:#fff}
+html[data-theme="light"] .slider-row,html[data-theme="light"] .kv,
+html[data-theme="light"] .sens-row,html[data-theme="light"] .out-row,
+html[data-theme="light"] .rev-why-row{border-bottom:1px dashed #a7b7c6}
+html[data-theme="light"] .out-row:last-child,
+html[data-theme="light"] .rev-why-row:last-child{border-bottom:none}
+html[data-theme="light"] .map-table th,html[data-theme="light"] .map-table td{
+  border-bottom:1px solid #b9c7d4}
+html[data-theme="light"] .pred-table th,html[data-theme="light"] .pred-table td{
+  border-bottom:1px dashed #a7b7c6}
+html[data-theme="light"] .unc-bar,html[data-theme="light"] .sens-bar,
+html[data-theme="light"] .progress{border:1px solid #a7b7c6;background:#dde5ec}
+/* 圖表區：外框灰框＋背景格紋加深（深色版格紋同步加深） */
+#chartBox,#relChartBox,#uncMapBox{background:
+  linear-gradient(rgba(0,229,199,.09) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,199,.09) 1px,transparent 1px),
+  radial-gradient(700px 320px at 50% 0%,rgba(0,184,255,.08),transparent 65%),#040a12;
+  background-size:38px 38px,38px 38px,auto,auto}
+html[data-theme="light"] #chartBox,html[data-theme="light"] #relChartBox,
+html[data-theme="light"] #uncMapBox{border:1.5px solid #8fa4b8;background:
+  linear-gradient(rgba(18,32,46,.10) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(18,32,46,.10) 1px,transparent 1px),
+  radial-gradient(700px 320px at 50% 0%,rgba(0,158,107,.05),transparent 65%),#fdfefe;
+  background-size:38px 38px,38px 38px,auto,auto}
+html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;background:#fdfefe}
+.gauge-rings .ring-guide{stroke:color-mix(in srgb,var(--pc) 42%,transparent)}
+
 </style>
 </head>
 <body>
@@ -1798,9 +1897,9 @@ table.db.excel-db thead th{top:66px}
     <section class="card">
       <h2>反向搜尋（固定參數推斷）</h2>
       <div class="sub read">
-        <p class="lead">固定你想守住的參數，其餘交給工具推斷，列最接近的前 8 組。</p>
+        <p class="lead">固定你想守住的參數，其餘交給工具推斷，列出前 8 組候選，依可信度由高到低排序（#1 可信度最高）。</p>
         <ul class="tips">
-          <li>先填想要的 Stress／U%／RI，可只填一個；<b>留空的不列入想要值距離，只搜有填的</b>，三欄都留空則依三目標達標程度排序。</li>
+          <li>先填想要的 Stress／U%／RI，可只填一個；<b>留空的不列入想要值距離，只搜有填的</b>，三欄都留空則先依三目標達標程度挑候選。挑出的候選一律<b>依可信度由高到低排序</b>：可信度看模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差），不確定性越小、可信度越高，每張卡都標等級與百分比。</li>
           <li>再把想守住的參數切成「<b>固定</b>」，拉滑桿或直接打數字，例固定 <b>N2 3500</b>，或 <b>N2 3500＋ES 14</b> 兩個一起固定；搜尋時固定值不變，其餘未固定參數在設定頁的搜尋範圍內做網格推斷。</li>
           <li>固定值可以超出搜尋範圍（滑桿範圍內，或直接打數字）；結果每一格會標「<b>你固定／推斷／機台固定</b>」。</li>
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，永遠不參與搜尋，也不給固定選項。</li>
@@ -2177,7 +2276,7 @@ table.db.excel-db thead th{top:66px}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-es-integer-chart-zoom<br>ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-gray-borders-grid-confidence-sort<br>白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -3822,7 +3921,7 @@ function renderChart(opts){
     return {pv:pv,label:label};});
   yTicks.forEach(function(tk){
     var y=Yp(tk.pv);
-    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--grid)" stroke-width="1.1"/>';
     s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+esc(tk.label)+'</text>';
   });
   /* X 刻度 */
@@ -3833,10 +3932,10 @@ function renderChart(opts){
   }else if(xk==="es")xTicks=integerTicks(xLo,xHi,7); /* ES 軸只顯示整數刻度 */
   else xTicks=niceTicks(xLo,xHi,7);
   xTicks.forEach(function(v){
-    s+='<line x1="'+X(v)+'" y1="'+mT+'" x2="'+X(v)+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
+    s+='<line x1="'+X(v)+'" y1="'+mT+'" x2="'+X(v)+'" y2="'+(mT+ih)+'" stroke="var(--grid)" stroke-width="1"/>';
     s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
   });
-  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--grid-axis)" stroke-width="1.4"/>';
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
      esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
   s+='<text x="18" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
@@ -4308,15 +4407,15 @@ function renderRelation(){
   }
   ticksFor(yk,yRange).forEach(function(pv){
     var y=Yp(pv);
-    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--grid)" stroke-width="1.1"/>';
     s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+esc(relTickLabel(yk,pv))+'</text>';
   });
   ticksFor(xk,xRange).forEach(function(pv){
     var x=Xp(pv);
-    s+='<line x1="'+x+'" y1="'+mT+'" x2="'+x+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
+    s+='<line x1="'+x+'" y1="'+mT+'" x2="'+x+'" y2="'+(mT+ih)+'" stroke="var(--grid)" stroke-width="1"/>';
     s+='<text x="'+x+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+esc(relTickLabel(xk,pv))+'</text>';
   });
-  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--grid-axis)" stroke-width="1.4"/>';
   function chartAxis(k){return k==="ri"?"RI":(k==="u"?"U%":axisName(k));}
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
      esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
@@ -5205,6 +5304,18 @@ function runReverseInner(){
     showReverseEmpty({total:total});
     return;
   }
+  /* 候選組合依可信度由高到低排序：先照想要值／三目標達標程度挑出前 8 組候選，
+     再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）重新排序，
+     不確定性越小、可信度越高，#1 是可信度最高的一組。參數值與預測不變，只改順序。 */
+  var bestByScore=picked[0];
+  picked.forEach(function(r){
+    r.unc=uncertaintyMetrics(r.params);
+    r.confPct=Math.max(0,Math.min(100,Math.round(100-r.unc.score)));
+    r.confLabel=r.unc.score<30?"高":(r.unc.score<55?"中":"低");
+  });
+  picked.sort(function(a,b){
+    return (a.unc.score-b.unc.score)||(a.score-b.score);
+  });
   var passCount=results.filter(function(r){return r.pass;}).length;
   var baseMinViol=Math.min.apply(null,results.map(function(r){return r.viol;}));
   var wantFilled=[],wantBlank=[];
@@ -5228,8 +5339,8 @@ function runReverseInner(){
   });
   var noPassHtml="";
   if(!passCount){
-    var top=picked[0];
-    noPassHtml="<li><b>最接近的是下面 #1</b>（"+revComboText(top.params)+"）："+revPredText(top.pr)+
+    var top=bestByScore;
+    noPassHtml="<li><b>達標程度最接近的一組</b>（"+revComboText(top.params)+"；下方卡片依可信度排序，名次不代表達標程度）："+revPredText(top.pr)+
       "。<br>差多少："+revGapText(top.pr)+"。"+
       (wantFilled.length?"<br>與想要值差："+revWantDiffText(top.pr,want)+"。":"")+"</li>";
     if(fixedList.length){
@@ -5281,12 +5392,15 @@ function runReverseInner(){
     '<ul class="tips">'+
     noPassHtml+
     "<li>"+fixedText+"LF Power 0 W、Platen Temp 250 °C 為機台固定。</li>"+
+    "<li>下面 "+picked.length+" 組候選<b>依可信度由高到低排序，#1 可信度最高</b>。"+
+    "可信度依模型預測不確定性計算（距最近實測、鄰近覆蓋、鄰近留一誤差），"+
+    "不確定性越小、可信度越高；每張卡都標可信度等級與百分比。</li>"+
     (wantFilled.length
       ?"<li>想要的結果：<b>"+esc(wantFilled.join("、"))+"</b>"+
         (wantBlank.length?"；留空的 "+esc(wantBlank.join("、"))+
-          " 不列入想要值距離（只搜有填的），排序仍參考三目標達標程度，避免推斷出其他項爆掉的組合":"")+
+          " 不列入想要值距離（只搜有填的），挑候選仍參考三目標達標程度，避免推斷出其他項爆掉的組合":"")+
         "。</li>"
-      :"<li>想要的結果三欄都留空：依三目標達標程度排序。</li>")+
+      :"<li>想要的結果三欄都留空：先依三目標達標程度挑出候選，再依可信度由高到低排序。</li>")+
     unknownFixed.map(function(item){
       var ob=model.observed[item.p.k];
       return "<li><b>"+esc(item.p.label)+" 效應未知：</b>目前實測 "+esc(item.p.label)+
@@ -5318,7 +5432,9 @@ function runReverseInner(){
                        :'<span class="badge info">內插</span>')+
       (pr.unknownEffect&&pr.unknownEffect.length
         ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知</span>':"")+
-      ' <span class="badge info">可信度 '+pr.confidence+'</span></div>'+
+      ' <span class="badge '+(r.confLabel==="高"?"pass":(r.confLabel==="中"?"near":"fail"))+
+      '">可信度 '+r.confLabel+' '+r.confPct+'%</span>'+
+      (i===0?' <span class="badge pass">可信度最高</span>':"")+'</div>'+
       '<p class="sec-title">參數組合</p><div class="recipe-chips">'+PARAMS.map(function(pp){
         var role,cls;
         if(isFixedParam(pp.k)){role="機台固定";cls="rev-chip-machine";}
@@ -5338,6 +5454,7 @@ function runReverseInner(){
       '</div>'+
       '<div class="meta">最接近實測：<b>'+(pr.nearest?esc(pr.nearest.date+" "+(pr.nearest.code||"")):"—")+
       '</b><br>距離 '+pr.dmin.toFixed(2)+
+      '<br>模型不確定性 <b>'+Math.round(r.unc.score)+' / 100</b>（越小越可信，可信度 '+r.confLabel+' '+r.confPct+'%）'+
       (wantFilled.length?'<br>與想要值差：'+revWantDiffText(pr,want):"")+
       (r.pass?"":'<br>與三目標差：'+revGapText(pr))+'</div>'+
       '<div style="margin-top:9px"><button class="small" data-apply="'+i+'">套用到正向預測</button></div></div>';
@@ -6518,7 +6635,18 @@ function renderUncertaintyMap(){
     if(yk!=="es")s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+
       fmt(yv,Number.isInteger(yv)?0:1)+'</text>';
   }
-  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
+  /* 背景格線：與刻度對齊，畫在熱力格之上、實測點之下，兩主題都清楚 */
+  var gridXs=(xk==="es")?integerTicks(xr[0],xr[1],6).map(function(v){return X(v);})
+    :[0,1,2,3,4].map(function(ti){return X(xVal(ti/4));});
+  var gridYs=(yk==="es")?integerTicks(yr[0],yr[1],6).map(function(v){return Y(v);})
+    :[0,1,2,3,4].map(function(ti){return Y(yVal(ti/4));});
+  gridXs.forEach(function(gx){
+    s+='<line x1="'+gx+'" y1="'+mT+'" x2="'+gx+'" y2="'+(mT+ih)+'" stroke="var(--grid-axis)" stroke-width="1" opacity="0.55"/>';
+  });
+  gridYs.forEach(function(gy){
+    s+='<line x1="'+mL+'" y1="'+gy+'" x2="'+(mL+iw)+'" y2="'+gy+'" stroke="var(--grid-axis)" stroke-width="1" opacity="0.55"/>';
+  });
+  s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--grid-axis)" stroke-width="1.4"/>';
   s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
     esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
   s+='<text x="18" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
