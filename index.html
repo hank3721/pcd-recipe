@@ -107,6 +107,8 @@ table.db td.ops button+button{margin-top:6px;min-height:40px;font-size:.84rem}
 .slider-row .lab b{font-size:.95rem}
 .slider-row .unit{color:var(--muted);font-size:.8rem;font-weight:400}
 .slider-row input[type=number]{width:96px;text-align:right;padding:4px 8px;min-height:36px}
+.slider-row.fixed input:disabled{opacity:.5;cursor:not-allowed}
+.slider-row .fixed-note{color:var(--muted);font-size:.8rem;margin-top:2px}
 .pred-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
 .pred{border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--panel2)}
 .pred.ok{border-color:var(--pass);background:var(--pass-bg)}
@@ -1064,7 +1066,8 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
       <div class="sub read">
         <p class="lead">X、Y 軸可自由選任何參數或結果。</p>
         <ul class="tips">
-          <li><b>可選：</b>SiH4、NH3、N2、Pressure、LF／HF RF Power、ES、Platen Temp、Dep_Time、Thickness、U%、RI、Stress、D/R。<br>例如 SiH4 vs RI、HF RF Power vs Stress。</li>
+          <li><b>可選：</b>SiH4、NH3、N2、Pressure、HF RF Power、ES、Dep_Time、Thickness、U%、RI、Stress、D/R。<br>例如 SiH4 vs RI、HF RF Power vs Stress。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不列入軸選項。</li>
           <li><b>曲線：</b>掃其中一軸的製程參數，其他參數固定在下方正向預測的配方，用目前擬合方法計算；淡色帶是 ±1σ。</li>
           <li><b>軸範圍</b>可手動調整，軸名含單位。留空＝自動；Stress 可打 -2E9 這種寫法。</li>
           <li><b>點選任一點：</b>可在明細標記為雜訊、排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</li>
@@ -1108,6 +1111,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
         <div class="sub read">
           <p class="lead">拉滑桿或直接打數字，即時預測。</p>
           <p>預測三個目標與 D/R。<b>✓／✗</b> 是逐項對目標的判定。</p>
+          <p><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變、不可調，滑桿鎖住。</p>
         </div>
         <div class="sliders" id="sliders"></div>
         <div id="forwardMeta" style="margin-top:10px"></div>
@@ -1143,6 +1147,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
         <ul class="tips">
           <li>填你想要的結果，可只填一個；留空的用目標中心值。</li>
           <li>在設定頁的搜尋範圍內做網格搜尋。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，搜尋不會改變這兩個。</li>
           <li>逐項 <b>✓／✗</b> 是對三目標的判定。</li>
           <li><b>Dep_Time</b> 是長到厚度目標的秒數。</li>
         </ul>
@@ -1171,6 +1176,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
           <li>預測接近三目標的程度</li>
         </ul>
         <ul class="tips">
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不會建議改變 LF 或溫度。</li>
           <li>預測區間已依不確定性放寬。</li>
           <li>做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</li>
         </ul>
@@ -1252,6 +1258,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
         <ul class="tips">
           <li>列出目前做過的值與次數、最大間隔，以及建議補的值。</li>
           <li><b>黃色標籤</b>是還沒做過的建議值；做過之後會自動消失。</li>
+          <li>LF Power（固定 0）與 Platen Temp（固定 250）是機台固定條件，不列入覆蓋缺口。</li>
         </ul>
       </div>
       <div id="covBox" class="cov-grid"></div>
@@ -1268,7 +1275,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
           <li>任何新增／編輯／刪除／匯入，都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time。</li>
           <li>資料會存進這個瀏覽器。</li>
           <li><b>U%</b> 是原表 %mm 欄。</li>
-          <li><b>LF RF Power</b> 已是正式欄位：原始 53 筆存 0，之後變 LF 的新結果會進入模型。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變。兩欄保留記錄（原始 53 筆 LF 存 0），但模型不拿它們當可變因子。</li>
         </ul>
       </div>
       <div class="controls db-controls">
@@ -1335,6 +1342,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
           <li><b>滑桿範圍：</b>正向預測能拉的範圍。</li>
           <li><b>搜尋範圍：</b>反向搜尋網格掃的範圍。搜尋最小＝最大，表示固定該參數。</li>
           <li>範圍拉太寬，搜尋會自動放粗步距，並在結果註明。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，滑桿與搜尋範圍都鎖定、不可改。</li>
         </ul>
       </div>
       <div id="paramSettings"></div>
@@ -1345,7 +1353,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.29-text-layout<br>文字排版版（分段分點、結論先講）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・火柴人腳朝圓心加速公轉・全動畫平滑化 60fps・數據與功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-fixed-lf-temp<br>機台固定條件版：LF Power 固定 0、Platen Temp 固定 250（不給滑桿、不進模型、不建議改變）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・數據與其他功能不變</span>
   </footer>
 </div>
 
@@ -1470,11 +1478,21 @@ var PARAMS = [
   {k:"nh3",label:"NH3",unit:"sccm",step:10,searchStep:50,def:600,slider:[200,800],search:[500,600]},
   {k:"n2",label:"N2",unit:"sccm",step:100,searchStep:500,def:4000,slider:[2000,5000],search:[4000,4000]},
   {k:"pressure",label:"Pressure",unit:"mT",step:25,searchStep:50,def:1000,slider:[700,1600],search:[900,1100]},
-  {k:"lf",label:"LF RF Power",unit:"W",step:5,searchStep:25,def:0,slider:[0,100],search:[0,0]},
+  {k:"lf",label:"LF RF Power",unit:"W",step:5,searchStep:25,def:0,slider:[0,0],search:[0,0]},
   {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:250,slider:[150,450],search:[225,325]},
   {k:"es",label:"ES",unit:"mm",step:0.5,searchStep:0.5,def:16,slider:[12,22],search:[14,17]},
-  {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[150,350],search:[250,250]}
+  {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[250,250],search:[250,250]}
 ];
+/* 機台固定條件：LF Power 固定 0、Platen Temp 固定 250，不會變。
+   兩者不是可變參數：不進擬合特徵、不給可調滑桿、不進建議實驗／敏感度／覆蓋缺口／
+   不確定性地圖與圖表軸選項；資料庫欄位與歷史數據保留原樣。 */
+var FIXED_PARAMS={lf:0,temp:250};
+function isFixedParam(k){return Object.prototype.hasOwnProperty.call(FIXED_PARAMS,k);}
+var VARIABLE_PARAMS=PARAMS.filter(function(p){return !isFixedParam(p.k);});
+function applyFixedParams(p){
+  Object.keys(FIXED_PARAMS).forEach(function(k){p[k]=FIXED_PARAMS[k];});
+  return p;
+}
 var YOPTS = [
   {k:"stress",label:"Stress (dyne/cm²)"},
   {k:"ri",label:"RI"},
@@ -1590,7 +1608,7 @@ function currentVarRows(pr){
   cur.dep=Number(state.depInput);
   cur.thickness=(pr.dr===null||pr.dr===undefined)?null:pr.dr*state.depInput;
   cur.u=pr.u;cur.ri=pr.ri;cur.stress=pr.stress;cur.dr=pr.dr;
-  return ALL_VARS.map(function(v){
+  return ALL_VARS.filter(function(v){return !isFixedParam(v.k);}).map(function(v){
     var vals=state.rows.map(function(r){return r[v.k];})
       .filter(function(x){return x!==null&&x!==undefined&&isFinite(x);})
       .sort(function(a,b){return a-b;});
@@ -1599,7 +1617,7 @@ function currentVarRows(pr){
     var delta=(val!==null&&val!==undefined&&med!==null&&med!==0)
       ?(val-med)/Math.abs(med)*100:null;
     /* 公轉半徑的距離尺度：以歷史四分位距為單位，各參數才可比；
-       歷史幾乎沒變過的參數（N2／LF／Temp 等）改用滑桿範圍當尺度 */
+       歷史幾乎沒變過的參數（N2 等）改用滑桿範圍當尺度；LF／Temp 為機台固定，不進排行榜 */
     var scale=vals.length?(quantileSorted(vals,.75)-quantileSorted(vals,.25)):0;
     if(!(scale>0)){
       var p=PARAMS.filter(function(pp){return pp.k===v.k;})[0];
@@ -1887,8 +1905,12 @@ function loadState(){
     s.settings.ranges={};
     PARAMS.forEach(function(p){
       s.settings.ranges[p.k]=Object.assign({},d.ranges[p.k],storedRanges[p.k]||{});
+      if(isFixedParam(p.k)){ /* 機台固定：舊存檔的範圍一律鎖回固定值 */
+        var fv=FIXED_PARAMS[p.k];
+        s.settings.ranges[p.k]={sMin:fv,sMax:fv,qMin:fv,qMax:fv};
+      }
     });
-    s.forward=Object.assign(fallback.forward,s.forward||{});
+    s.forward=applyFixedParams(Object.assign(fallback.forward,s.forward||{}));
     /* 舊版未調整過的預設組合，改回預設基準 SiH4 300、HF 250 */
     if(s.forward.sih4===200&&s.forward.nh3===600&&s.forward.n2===4000&&
        s.forward.pressure===1000&&s.forward.hf===300&&s.forward.es===16&&s.forward.temp===250){
@@ -1916,14 +1938,15 @@ function loadState(){
     s.todos=s.todos.filter(function(t){return t&&t.params;});
     s.todos.forEach(function(t){
       if(!t.id)t.id=newId();
-      if(t.params.lf===undefined)t.params.lf=0;
+      applyFixedParams(t.params); /* 舊待做若帶了 LF／溫度，一律鎖回機台固定值 */
       if(t.status!=="done")t.status="pending";
     });
     if([5,10,20].indexOf(s.suggestCount)<0)s.suggestCount=10;
     if(!s.suggestType)s.suggestType="all";
     if(["u","ri","stress"].indexOf(s.sensOut)<0)s.sensOut="ri";
-    if(!PARAMS.some(function(p){return p.k===s.mapX;}))s.mapX="sih4";
-    if(!PARAMS.some(function(p){return p.k===s.mapY;}))s.mapY="hf";
+    if(isFixedParam(s.chartX)||!PARAMS.some(function(p){return p.k===s.chartX;}))s.chartX="sih4";
+    if(!VARIABLE_PARAMS.some(function(p){return p.k===s.mapX;}))s.mapX="sih4";
+    if(!VARIABLE_PARAMS.some(function(p){return p.k===s.mapY;}))s.mapY="hf";
     if(s.mapX===s.mapY)s.mapY=(s.mapX==="hf"?"sih4":"hf");
     if(!FIT_METHODS[s.fitMethod])s.fitMethod="krr";
     s.theme=(s.theme==="dark")?"dark":"light";
@@ -1932,8 +1955,8 @@ function loadState(){
     s.excludedIds=s.excludedIds.filter(function(id){return rowIds[id];});
     if(!s.rel||typeof s.rel!=="object")s.rel={};
     s.rel={
-      x:varDef(s.rel.x)?s.rel.x:"sih4",
-      y:varDef(s.rel.y)?s.rel.y:"ri",
+      x:(varDef(s.rel.x)&&!isFixedParam(s.rel.x))?s.rel.x:"sih4",
+      y:(varDef(s.rel.y)&&!isFixedParam(s.rel.y))?s.rel.y:"ri",
       mode:s.rel.mode==="raw"?"raw":"aligned",
       xMin:(typeof s.rel.xMin==='number'&&isFinite(s.rel.xMin))?s.rel.xMin:null,
       xMax:(typeof s.rel.xMax==='number'&&isFinite(s.rel.xMax))?s.rel.xMax:null,
@@ -2048,7 +2071,8 @@ function anomalies(rows){
 }
 
 /* ================= 擬合模型（Gaussian Process／Kernel Ridge／RSM 二次多項式） =================
-   特徵：log10(SiH4), NH3, N2, Pressure, LF, HF, ES, Temp（缺值以中位數補；LF 舊資料存 0）
+   特徵：log10(SiH4), NH3, N2, Pressure, HF, ES（缺值以中位數補）。
+   LF Power 固定 0、Platen Temp 固定 250 是機台固定條件，不進特徵、不當可變因子。
    輸出轉換：Stress 用帶號 log、U% 用 log1p、D/R 用 log、RI 原值 */
 var model=null;
 function median(arr){
@@ -2057,7 +2081,9 @@ function median(arr){
   return a[Math.floor(a.length/2)];
 }
 function rawFeatures(p){
-  return [Math.log10(Math.max(1,p.sih4)),p.nh3,p.n2,p.pressure,p.lf||0,p.hf,p.es,p.temp];
+  return VARIABLE_PARAMS.map(function(pp){
+    return pp.k==="sih4"?Math.log10(Math.max(1,p.sih4)):p[pp.k];
+  });
 }
 var OUT_DEFS={
   stress:{trans:function(v){return Math.sign(v)*Math.log10(1+Math.abs(v)/1e8);},
@@ -2155,8 +2181,9 @@ function buildModel(){
     return p;
   }
   var allF=rows.map(function(r){return rawFeatures(paramsOf(r));});
-  var means=[],scales=[],floors=[0.3,100,1000,150,15,50,1.5,50];
-  for(var i=0;i<PARAMS.length;i++){
+  var means=[],scales=[],floorByKey={sih4:0.3,nh3:100,n2:1000,pressure:150,hf:50,es:1.5};
+  var floors=VARIABLE_PARAMS.map(function(p){return floorByKey[p.k]||1;});
+  for(var i=0;i<VARIABLE_PARAMS.length;i++){
     var col=allF.map(function(f){return f[i];});
     var mean=col.length?col.reduce(function(a,b){return a+b;},0)/col.length:0;
     var sd=col.length?Math.sqrt(col.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/col.length):0;
@@ -2254,7 +2281,7 @@ function buildModel(){
       /* RSM 二次多項式：只用訓練列中有變異的參數，線性＋平方＋兩兩交互，
          嶺正則化（截距不罰），λ 以留一誤差格搜尋、平滑越大 λ 越大。 */
       var active=[];
-      PARAMS.forEach(function(p,idx){
+      VARIABLE_PARAMS.forEach(function(p,idx){
         var seen={};
         train.forEach(function(r){if(r[p.k]!==null&&r[p.k]!==undefined)seen[r[p.k]]=1;});
         if(Object.keys(seen).length>1)active.push(idx);
@@ -2356,11 +2383,11 @@ function buildModel(){
 function predict(p,opts){
   opts=opts||{};
   var x=model.z(p),res={};
-  /* 無變異參數（如目前的 N2／Temp／LF）效應不可估：預測中心固定在唯一實測值，
+  /* 無變異參數（如目前的 N2）效應不可估：預測中心固定在唯一實測值，
      不讓模型離開實測點被拉回平均值（或二次曲面外推）的假象冒充該參數效應；
      距離與區間仍依原參數放寬。 */
-  var pEff=Object.assign({},p),unknownEffect=[];
-  PARAMS.forEach(function(pp){
+  var pEff=applyFixedParams(Object.assign({},p)),unknownEffect=[];
+  VARIABLE_PARAMS.forEach(function(pp){
     var ob=model.observed[pp.k];
     if(ob&&ob.min===ob.max&&Number(p[pp.k])!==ob.min){
       pEff[pp.k]=ob.min;unknownEffect.push(pp.label);
@@ -2394,7 +2421,7 @@ function predict(p,opts){
     res[key+"Hi"]=OUT_DEFS[key].inv(res[key+"T"]+sg);
     if(res[key+"Lo"]>res[key+"Hi"]){var tmp=res[key+"Lo"];res[key+"Lo"]=res[key+"Hi"];res[key+"Hi"]=tmp;}
   });
-  res.extrap=PARAMS.filter(function(pp){
+  res.extrap=VARIABLE_PARAMS.filter(function(pp){
     var ob=model.observed[pp.k];
     return p[pp.k]<ob.min-1e-9||p[pp.k]>ob.max+1e-9;
   }).map(function(pp){return pp.label;});
@@ -2419,16 +2446,13 @@ function renderSummary(){
     '<div class="target-item"><span class="t-label">厚度目標</span><span class="t-val mono">'+fmt(t.thickness)+' Å</span></div>'+
     '</div>';
   var stressN=includedRows().filter(function(r){return r.stress!==null&&r.stress!==undefined;}).length;
-  var n2vals={},tempvals={},lfvals={};
+  var n2vals={};
   includedRows().forEach(function(r){
     if(r.n2!==null&&r.n2!==undefined)n2vals[r.n2]=1;
-    if(r.temp!==null&&r.temp!==undefined)tempvals[r.temp]=1;
-    if(r.lf!==null&&r.lf!==undefined)lfvals[r.lf]=1;
   });
   var notes=[];
+  notes.push("<b>機台固定條件：LF Power 固定 0 W、Platen Temp 固定 250 °C。</b>兩者不會變，不進模型，也不會被建議改變。");
   if(Object.keys(n2vals).length<=1) notes.push("<b>N2 全部是 "+Object.keys(n2vals)[0]+"，沒有變化。</b>擬合不出它的影響。");
-  if(Object.keys(tempvals).length<=1) notes.push("<b>Platen Temp 有記錄的全部是 "+Object.keys(tempvals)[0]+" °C。</b>同樣擬合不出溫度影響。");
-  if(Object.keys(lfvals).length<=1) notes.push("<b>LF RF Power 全部是 "+Object.keys(lfvals)[0]+" W。</b>變 LF 的新結果填入後，才會進入模型。");
   notes.push("<b>Stress 只有 "+stressN+" 筆有量測（未排除者）。</b>預測不確定度比 U%／RI 大。");
   if(state.excludedIds.length)notes.push("<b>目前有 "+state.excludedIds.length+
     " 筆被標記為雜訊、排除擬合（圖上 ✕）。</b>不參與三種擬合方法，可在參數關係圖或資料庫恢復。");
@@ -2489,12 +2513,12 @@ function niceTicks(lo,hi,n){
   for(var v=start;v<=hi+1e-9;v+=step) ticks.push(Math.round(v/step)*step);
   return ticks;
 }
-/* 同基準判定：只比 X 軸以外的其他參數，必須與正向預測 recipe 完全相同；
-   任一其他參數未記錄（包括 Temp）都不能算同基準。 */
+/* 同基準判定：只比 X 軸以外的其他可變參數，必須與正向預測 recipe 完全相同；
+   任一其他可變參數未記錄都不能算同基準。LF／Temp 是機台固定條件，不列入判定。 */
 function baselineClass(r,xk,baseline){
   baseline=baseline||state.forward;
   var mismatches=[],missing=[];
-  PARAMS.forEach(function(p){
+  VARIABLE_PARAMS.forEach(function(p){
     if(p.k===xk)return;
     if(r[p.k]===null||r[p.k]===undefined)missing.push(p);
     else if(Number(r[p.k])!==Number(baseline[p.k]))mismatches.push(p);
@@ -2502,8 +2526,7 @@ function baselineClass(r,xk,baseline){
   return {
     same:mismatches.length===0&&missing.length===0,
     mismatches:mismatches,
-    missing:missing,
-    missingTemp:xk!=="temp"&&(r.temp===null||r.temp===undefined)
+    missing:missing
   };
 }
 function fmtDiff(d){
@@ -2599,7 +2622,7 @@ function showPointDetail(r,opts){
   var alignedMode=state.chartPointMode==="aligned";
   var classBadge=cls.same
     ?'<span class="badge pass">與'+baselineLabel+'相同組合</span>'
-    :'<span class="badge ins">與'+baselineLabel+'不同組合'+(cls.missingTemp?"（Temp 未記錄）":"")+"</span>";
+    :'<span class="badge ins">與'+baselineLabel+'不同組合</span>';
   var modeBadge='<span class="badge info">圖上顯示：'+(alignedMode?"對齊基準點":"原始點")+"</span>";
   var formula;
   if(yk==="u"){
@@ -2682,9 +2705,11 @@ function showPointDetail(r,opts){
     var before=Object.assign({},state.forward);
     var kept=[];
     PARAMS.forEach(function(p){
+      if(isFixedParam(p.k))return; /* LF／Temp 機台固定，不隨載入改變 */
       if(r[p.k]===null||r[p.k]===undefined)kept.push(p.label+" 未記錄，保留 "+fmtCell(p.k,before[p.k]));
       else state.forward[p.k]=Number(r[p.k]);
     });
+    applyFixedParams(state.forward);
     selectedPointId=r.id;
     save();buildSliders();renderForward();renderChart({keepDetail:true});renderRelation();
     showPointDetail(r,{
@@ -2708,13 +2733,12 @@ function renderChart(opts){
   var pts=state.rows.filter(function(r){
     return r[xk]!==null&&r[xk]!==undefined&&r[yk]!==null&&r[yk]!==undefined;});
   var baseline=Object.assign({},state.forward);
-  var classById={},alignById={},sameCount=0,missingTempCount=0;
+  var classById={},alignById={},sameCount=0;
   pts.forEach(function(r){
     var cls=baselineClass(r,xk,baseline);
     classById[r.id]=cls;
     alignById[r.id]=alignmentFor(r,xk,yk,baseline);
     if(cls.same)sameCount++;
-    else if(cls.missingTemp)missingTempCount++;
   });
   function displayY(r){
     var al=alignById[r.id];
@@ -2746,7 +2770,7 @@ function renderChart(opts){
       ?"（實色顯示）、淡化 <b>"+fadedCount+" 筆</b>。此開關狀態只記在目前的"+(alignedMode?"對齊基準點":"原始點")+"模式。"
       :"、其他組合 <b>"+fadedCount+" 筆</b>"+(alignedMode?"（已對齊到基準）":"")+"。切換目前關閉，全部以實色顯示。")+
     "</li>"+
-    "<li>其中未記錄 Temp <b>"+missingTempCount+" 筆</b>，未記錄 Temp 不能算同基準。</li>"+
+    "<li>同基準判定不看 LF／Temp：兩者是機台固定條件（LF 固定 0、Platen Temp 固定 250）。</li>"+
     (sameCount===0&&fadeOthers
       ?"<li><b>目前沒有同基準點</b>可直接對照曲線。可關閉切換看全部點，或點淡化點看明細後載入預測區改基準。</li>"
       :(fadeOthers
@@ -2763,7 +2787,7 @@ function renderChart(opts){
     ?'<p class="lead">對齊基準點是模型計算，不是實測值。</p><ul class="tips">'+
      '<li>把每筆其他參數的影響用模型扣掉，換成基準組合後的位置。</li>'+
      '<li>對齊後仍剩下的上下散布（殘差），是量測雜訊與模型誤差。不要期待全部貼在曲線上。</li>'+
-     '<li>沒有變異的參數（目前如 N2、Temp、LF 若全部相同），模型估不出效應、無法對齊。未記錄的筆以中位數代入。</li>'+
+     '<li>沒有變異的參數（目前如 N2 若全部相同），模型估不出效應、無法對齊。未記錄的筆以中位數代入。LF／Temp 是機台固定條件，不進模型。</li>'+
      '<li>資料稀疏處（例如 SiH4 很低或參數組合少見），模型誤差較大，對齊值更不可靠。</li>'+
      '<li>點的顏色依原始實測三目標判定。</li>'+
      '<li>懸停／點選看原始值、對齊後值與調整量；選取點以虛線連回原始位置。</li></ul>'
@@ -2923,7 +2947,7 @@ function renderChart(opts){
     var ghostLabel=(alignedMode?"原始位置 ":"對齊位置 ")+fmtCell(yk,otherY(r));
     var excluded=isExcluded(r.id);
     var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+(excluded?"；✕ 已排除擬合（雜訊點）":"")+"；"+
-      (cls.same?"與基準相同組合":"與基準不同組合"+(cls.missingTemp?"，Temp 未記錄":""))+"；圖上顯示"+
+      (cls.same?"與基準相同組合":"與基準不同組合")+"；圖上顯示"+
       (alignedMode?"對齊基準點":"原始點")+"）\n"+
       yLabel+" 原始值="+fmtCell(yk,al.raw)+"、對齊後值="+fmtCell(yk,al.aligned)+
       "、調整量="+fmtSignedY(yk,al.adjustment)+
@@ -3084,6 +3108,7 @@ function showRelDetail(r,ctx){
     PARAMS.forEach(function(p){
       if(r[p.k]!==null&&r[p.k]!==undefined)state.forward[p.k]=Number(r[p.k]);
     });
+    applyFixedParams(state.forward);
     selectedRelId=r.id;save();buildSliders();renderForward();renderChart();renderRelation();
   });
   $("relToggleExcludeBtn").addEventListener("click",function(){toggleExcluded(r.id);});
@@ -3469,12 +3494,17 @@ function buildSliders(){
   var box=$("sliders");box.innerHTML="";
   PARAMS.forEach(function(p){
     var rg=state.settings.ranges[p.k];
-    var row=document.createElement("div");row.className="slider-row";
+    var fixed=isFixedParam(p.k);
+    var row=document.createElement("div");row.className="slider-row"+(fixed?" fixed":"");
     row.style.setProperty("--pc",paramColorVar(p.k));
     row.innerHTML='<div class="lab"><b>'+paramAvatar(p.k)+esc(p.label)+
-      ' <span class="unit">'+esc(p.unit)+'</span></b>'+
-      '<input type="number" id="num-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'"></div>'+
-      '<input type="range" id="rng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'" aria-label="'+esc(p.label)+'">';
+      ' <span class="unit">'+esc(p.unit)+'</span>'+
+      (fixed?' <span class="badge info">機台固定</span>':"")+'</b>'+
+      '<input type="number" id="num-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'"'+
+      (fixed?' disabled aria-label="'+esc(p.label)+' 機台固定 '+FIXED_PARAMS[p.k]+' '+esc(p.unit)+'"':"")+'></div>'+
+      '<input type="range" id="rng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+'" aria-label="'+esc(p.label)+'"'+
+      (fixed?" disabled":"")+'>'+
+      (fixed?'<div class="fixed-note">'+esc(p.label)+' 固定 '+FIXED_PARAMS[p.k]+' '+esc(p.unit)+'，不會變、不可調。</div>':"");
     box.appendChild(row);
     var rng=row.querySelector("#rng-"+p.k),num=row.querySelector("#num-"+p.k);
     rng.value=state.forward[p.k];num.value=state.forward[p.k];
@@ -3807,7 +3837,7 @@ function runReverseInner(){
   Array.prototype.forEach.call($("revGrid").querySelectorAll("[data-apply]"),function(btn){
     btn.addEventListener("click",function(){
       var r=picked[Number(btn.getAttribute("data-apply"))];
-      state.forward=Object.assign({},r.params);save();
+      state.forward=applyFixedParams(Object.assign({},r.params));save();
       buildSliders();renderForward();renderChart();renderRelation();
       window.scrollTo({top:0,behavior:"smooth"});
     });
@@ -3827,14 +3857,14 @@ var GAP_DEFS=[
   {k:"es",value:17,weight:18},{k:"es",value:19,weight:14},
   {k:"nh3",value:450,weight:20}
 ];
+/* 「從未變過」只剩 N2：LF Power 固定 0、Platen Temp 固定 250 是機台固定條件，
+   不會建議改變 LF（25／50）或溫度（230／270）。 */
 var NEVER_DEFS=[
-  {k:"n2",value:3500,weight:18},{k:"n2",value:4500,weight:16},
-  {k:"temp",value:230,weight:20},{k:"temp",value:270,weight:20},
-  {k:"lf",value:25,weight:34},{k:"lf",value:50,weight:18}
+  {k:"n2",value:3500,weight:18},{k:"n2",value:4500,weight:16}
 ];
 var SUGGESTED_VALUES={
   sih4:[75,100,150,175],nh3:[450],n2:[3500,4500],pressure:[1100,1375],
-  lf:[25,50],hf:[275,350],es:[17,19],temp:[230,270]
+  hf:[275,350],es:[17,19]
 };
 var lastAllSuggestions=[],lastShownSuggestions=[];
 function anchorParams(){
@@ -3946,6 +3976,7 @@ function dateSortValue(s){
 function generateSuggestions(){
   var anchor=anchorParams(),candidates=[],seen={};
   function add(c){
+    applyFixedParams(c.params); /* 所有候選一律 LF 固定 0、Platen Temp 固定 250 */
     enrichCandidate(c);
     if(c.type!=="repeat"&&state.todos.some(function(t){
       return t.status==="done"&&t.type===c.type&&paramsKey(t.params)===c.key;
@@ -4279,7 +4310,7 @@ function renderSuggestionList(){
     btn.addEventListener("click",function(){
       var c=lastShownSuggestions[Number(btn.getAttribute("data-apply-sug"))];
       if(!c)return;
-      state.forward=Object.assign({},c.params);save();
+      state.forward=applyFixedParams(Object.assign({},c.params));save();
       buildSliders();renderForward();renderChart();renderRelation();
       document.querySelector('[data-sens-out]')&&renderSensitivity();
       window.scrollTo({top:0,behavior:"smooth"});
@@ -4314,7 +4345,7 @@ function exportSuggestCSV(){
 }
 
 /* 參數敏感度：以目前正向預測 recipe 為基準，逐參數 ± 一個有意義步距 */
-var SENS_DELTAS={sih4:25,nh3:100,n2:500,pressure:125,lf:25,hf:25,es:1,temp:20};
+var SENS_DELTAS={sih4:25,nh3:100,n2:500,pressure:125,hf:25,es:1};
 function renderSensitivity(){
   var out=state.sensOut;
   Array.prototype.forEach.call(document.querySelectorAll("[data-sens-out]"),function(btn){
@@ -4327,13 +4358,14 @@ function renderSensitivity(){
     }).join("")+"</div>"+
     '<ul class="tips"><li>每個參數上下各變一個步距，看 '+esc(outLabel)+' 預測改變多少。</li>'+
     '<li>改正向預測參數後，回來這頁會重算。</li>'+
-    '<li>沒有變異的參數（目前如 N2／Temp／LF 若全部相同），敏感度不可估。不會用模型外推假裝有效應。</li></ul>';
-  var rows=PARAMS.map(function(p){
+    '<li>LF Power 固定 0、Platen Temp 固定 250 是機台固定條件，不列入敏感度。</li>'+
+    '<li>沒有變異的參數（目前如 N2 若全部相同），敏感度不可估。不會用模型外推假裝有效應。</li></ul>';
+  var rows=VARIABLE_PARAMS.map(function(p){
     var vals=uniqueValues(p.k),estimable=vals.length>1;
     var delta=SENS_DELTAS[p.k];
     var plus=Object.assign({},state.forward),minus=Object.assign({},state.forward);
     plus[p.k]=Number(state.forward[p.k])+delta;
-    minus[p.k]=Math.max(p.k==="lf"?0:1,Number(state.forward[p.k])-delta);
+    minus[p.k]=Math.max(1,Number(state.forward[p.k])-delta);
     var prPlus=predict(plus),prMinus=predict(minus);
     var effect=(prPlus[out]!==null&&prMinus[out]!==null)
       ?OUT_DEFS[out].trans(prPlus[out])-OUT_DEFS[out].trans(prMinus[out]):0;
@@ -4460,7 +4492,8 @@ function renderUncertaintyMap(){
 }
 /* 覆蓋缺口一覽 */
 function renderCoverage(){
-  $("covBox").innerHTML=PARAMS.map(function(p){
+  /* LF／Temp 是機台固定條件，不列入覆蓋缺口 */
+  $("covBox").innerHTML=VARIABLE_PARAMS.map(function(p){
     var counts={};
     state.rows.forEach(function(r){
       if(r[p.k]!==null&&r[p.k]!==undefined)counts[r[p.k]]=(counts[r[p.k]]||0)+1;
@@ -4646,8 +4679,10 @@ function openEditor(id,opts){
     return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
       '<div class="fld" style="--pc:'+(PARAM_META[f.k]?paramColorVar(f.k):"var(--ink)")+'"><label for="mf-'+f.k+'">'+
       (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label)+
+      (isFixedParam(f.k)?' <span class="badge info">機台固定 '+FIXED_PARAMS[f.k]+'</span>':"")+
       '</label>'+
-      '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+'></div>';
+      '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+
+      (isFixedParam(f.k)?" disabled":"")+'></div>';
   }).join("");
   $("modalBack").classList.add("open");
 }
@@ -4746,9 +4781,15 @@ function renderSettings(){
       return '<div class="fld"><label>'+label+'</label><input type="number" step="'+p.step+
         '" data-param="'+p.k+'" data-range="'+key+'" value="'+val+'"></div>';
     }
-    return '<div class="param-set" style="--pc:'+paramColorVar(p.k)+'"><h4>'+paramAvatar(p.k,"sm")+esc(p.label)+
+    var head='<div class="param-set" style="--pc:'+paramColorVar(p.k)+'"><h4>'+paramAvatar(p.k,"sm")+esc(p.label)+
       ' <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
-      '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span></h4><div class="row">'+
+      '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span>';
+    if(isFixedParam(p.k)){
+      return head+' <span class="badge info">機台固定</span></h4>'+
+        '<p class="sub" style="margin:0">'+esc(p.label)+' 固定 '+FIXED_PARAMS[p.k]+' '+esc(p.unit)+
+        '，不會變。滑桿與搜尋範圍都鎖定在固定值，不可改。</p></div>';
+    }
+    return head+'</h4><div class="row">'+
       fld("滑桿最小","sMin",rg.sMin)+fld("滑桿最大","sMax",rg.sMax)+
       fld("搜尋最小","qMin",rg.qMin)+fld("搜尋最大","qMax",rg.qMax)+"</div></div>";
   }).join("");
@@ -4810,7 +4851,7 @@ function init(){
   renderTargetGauges();
   buildModel();
   /* 圖表選項 */
-  $("chartX").innerHTML=PARAMS.map(function(p){
+  $("chartX").innerHTML=VARIABLE_PARAMS.map(function(p){
     return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
   $("chartY").innerHTML=YOPTS.map(function(o){
     return '<option value="'+o.k+'">'+esc(o.label)+"</option>";}).join("");
@@ -4828,7 +4869,7 @@ function init(){
   /* 參數關係圖控制 */
   function relOptions(){
     function opts(kind){
-      return ALL_VARS.filter(function(v){return v.kind===kind;}).map(function(v){
+      return ALL_VARS.filter(function(v){return v.kind===kind&&!isFixedParam(v.k);}).map(function(v){
         return '<option value="'+v.k+'">'+esc(axisName(v.k))+"</option>";
       }).join("");
     }
@@ -4931,9 +4972,9 @@ function init(){
     $(id).addEventListener("change",runReverse);
   });
   /* 建議實驗控制 */
-  $("mapX").innerHTML=PARAMS.map(function(p){
+  $("mapX").innerHTML=VARIABLE_PARAMS.map(function(p){
     return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
-  $("mapY").innerHTML=PARAMS.map(function(p){
+  $("mapY").innerHTML=VARIABLE_PARAMS.map(function(p){
     return '<option value="'+p.k+'">'+esc(p.label)+"</option>";}).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-sug-count]"),function(btn){
     btn.addEventListener("click",function(){
