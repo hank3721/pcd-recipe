@@ -1912,6 +1912,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
         <div class="fld"><label for="wantU"><span data-pavatar="u"></span>想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
         <div class="fld"><label for="wantRI"><span data-pavatar="ri"></span>想要的 RI</label><input type="number" id="wantRI" step="0.001" placeholder="例 1.925" style="width:110px"></div>
       </div>
+      <p class="sub" id="wantEcho" style="margin:6px 0 0">打完想要值就會即時重搜，不用按搜尋；Stress 可打科學記號，例 -3E9。</p>
       <div class="rev-fixed-panel">
         <div class="rev-fixed-head">
           <h3>2. 固定參數推斷</h3>
@@ -1926,7 +1927,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
         <div class="baseline-info" id="revFixedSummary"></div>
         <div class="rev-run-row">
           <button class="primary" id="revRun">搜尋</button>
-          <span class="sub" style="margin:0">切換固定會自動重搜；拉滑桿放開、或改數字後也會重搜。</span>
+          <span class="sub" style="margin:0">改想要值、切換固定、拉滑桿或改數字，都會即時重搜。</span>
         </div>
       </div>
       <div class="msg" id="revMsg"></div>
@@ -2276,7 +2277,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-gray-borders-grid-confidence-sort<br>白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-reverse-want-live<br>反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -4566,6 +4567,18 @@ function buildSliders(){
       renderForward();
       rafCoalesce("charts",function(){renderChart();renderRelation();});
     });
+    /* 打數字即時預測：不用離開欄位或按 Enter，預測結果就跟著目前輸入走；
+       輸入到一半（空、負號、小數點）先不更新，避免用半截值算。 */
+    num.addEventListener("input",function(){
+      var raw=num.value.trim();
+      if(raw===""||raw==="-"||raw==="."||raw==="-."||/[eE][+-]?$/.test(raw))return;
+      var v=Number(raw);if(!isFinite(v))return;
+      if(p.k==="es")v=roundES(v);
+      state.forward[p.k]=v;
+      rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));save();
+      renderForward();
+      rafCoalesce("charts",function(){renderChart();renderRelation();});
+    });
     num.addEventListener("change",function(){
       if(num.value===""){num.value=state.forward[p.k];return;}
       var v=Number(num.value);if(!isFinite(v)){num.value=state.forward[p.k];return;}
@@ -4874,9 +4887,21 @@ function buildRevFixedSliders(){
       state.revFixed[p.k].value=Number(rng.value);
       num.value=rng.value;
       save();syncRow();
+      /* 拉滑桿就即時重搜（停頓 0.4 秒），不用放開才更新結果 */
+      if(state.revFixed[p.k].on)scheduleRevWantSearch();
     });
     rng.addEventListener("change",function(){
       if(state.revFixed[p.k].on)runReverse();
+    });
+    num.addEventListener("input",function(){
+      var raw=num.value.trim();
+      if(raw===""||raw==="-"||raw==="."||raw==="-."||/[eE][+-]?$/.test(raw))return;
+      var v=Number(raw);if(!isFinite(v))return;
+      if(p.k==="es")v=roundES(v);
+      state.revFixed[p.k].value=v;
+      rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));
+      save();syncRow();
+      if(state.revFixed[p.k].on)scheduleRevWantSearch();
     });
     num.addEventListener("change",function(){
       if(num.value===""){num.value=state.revFixed[p.k].value;return;}
@@ -4902,13 +4927,53 @@ function setRevFixedPreset(preset){
   });
   save();buildRevFixedSliders();runReverse();
 }
-/* 想要的結果：任一欄可留空，留空的不列入想要值距離（只搜有填的） */
+/* 想要的結果：任一欄可留空，留空的不列入想要值距離（只搜有填的）。
+   Stress 接受科學記號：-3E9、-3e9、-3.0E+9、-3×10^9、全形負號與千分位逗號都認得，
+   解析成 -3000000000，不會被當成 -3 或解析失敗退回預設。 */
+function parseWantNum(s){
+  if(s===null||s===undefined)return null;
+  s=String(s).trim()
+    .replace(/[−–—]/g,"-")
+    .replace(/\s+/g,"")
+    .replace(/[×xX]\s*10\^?([+-]?\d+)$/,"E$1");
+  return parseNum(s);
+}
 function revWant(){
   return {
-    stress:parseNum($("wantStress").value),
-    u:parseNum($("wantU").value),
-    ri:parseNum($("wantRI").value)
+    stress:parseWantNum($("wantStress").value),
+    u:parseWantNum($("wantU").value),
+    ri:parseWantNum($("wantRI").value)
   };
+}
+/* 想要值輸入即時重搜：打字停頓約 0.4 秒就重搜，不必按「搜尋」或離開欄位。
+   輸入到一半（例 -、-3E）先不搜，避免用 -3 這種半截值算出誤導結果；
+   欄位下方即時顯示解析到的想要值，打錯格式也會明講。 */
+var revWantTimer=null;
+function revWantIncomplete(raw){
+  return /^[+-]?(\d+\.?\d*)?[eE][+-]?$/.test(raw)||/^[+-]\.?$/.test(raw)||raw===".";
+}
+function updateWantEcho(){
+  var el=$("wantEcho");if(!el)return;
+  var rawS=$("wantStress").value.trim(),rawU=$("wantU").value.trim(),rawR=$("wantRI").value.trim();
+  var want=revWant(),parts=[],bad=[];
+  if(rawS){if(want.stress!==null)parts.push("Stress "+fmtStress(want.stress));else bad.push("Stress「"+rawS+"」");}
+  if(rawU){if(want.u!==null)parts.push("U% "+fmt(want.u,2));else bad.push("U%「"+rawU+"」");}
+  if(rawR){if(want.ri!==null)parts.push("RI "+want.ri.toFixed(3));else bad.push("RI「"+rawR+"」");}
+  if(bad.length){
+    el.innerHTML="<b>"+esc(bad.join("、"))+" 看不懂，先不列入搜尋。</b>Stress 請打例 -3E9 或 -3000000000。";
+  }else if(parts.length){
+    el.innerHTML="目前想要值：<b>"+esc(parts.join("、"))+"</b>，結果已依這個目標即時重搜。";
+  }else{
+    el.textContent="打完想要值就會即時重搜，不用按搜尋；Stress 可打科學記號，例 -3E9。";
+  }
+}
+function scheduleRevWantSearch(){
+  var raws=[$("wantStress").value.trim(),$("wantU").value.trim(),$("wantRI").value.trim()];
+  if(revWantTimer)clearTimeout(revWantTimer);
+  if(raws.some(revWantIncomplete)){updateWantEcho();return;}
+  revWantTimer=setTimeout(function(){
+    revWantTimer=null;updateWantEcho();runReverse();
+  },400);
 }
 function revScore(pr,want){
   var dist=0;
@@ -5318,6 +5383,60 @@ function runReverseInner(){
   });
   var passCount=results.filter(function(r){return r.pass;}).length;
   var baseMinViol=Math.min.apply(null,results.map(function(r){return r.viol;}));
+  /* 想要值對照：明講目前搜尋網格內模型能預測到的範圍、最接近想要值的一組，
+     以及想要值是否根本超出可達範圍。否則想要 -3E9、結果卻停在 -1.2E9 附近時，
+     看起來就像工具沒照設定搜；實際上是網格內沒有組合能預測到 -3E9。 */
+  var wantHtml="";
+  var closestWant=null;
+  if(want.stress!==null||want.u!==null||want.ri!==null){
+    var passResults=results.filter(function(r){return r.pass;});
+    var byDist=function(a,b){return (a.dist-b.dist)||(a.score-b.score);};
+    var closestPass=passResults.length?passResults.slice().sort(byDist)[0]:null;
+    var closestAny=results.slice().sort(byDist)[0];
+    closestWant=closestPass||closestAny;
+    var fmtWantVal=function(k,v){
+      return k==="stress"?fmtStress(v):(k==="ri"?v.toFixed(4):fmt(v,2));
+    };
+    var rangeParts=[],unreachParts=[];
+    REV_OUTPUTS.forEach(function(o){
+      if(want[o.k]===null)return;
+      var vals=results.map(function(r){return r.pr[o.k];});
+      var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+      rangeParts.push(o.label+" "+fmtWantVal(o.k,lo)+" ～ "+fmtWantVal(o.k,hi));
+      if(want[o.k]<lo||want[o.k]>hi){
+        unreachParts.push("<b>你想要的 "+o.label+" "+fmtWantVal(o.k,want[o.k])+
+          " 超出目前搜尋範圍內模型能預測到的範圍</b>（掃了 "+fmt(total)+" 組，預測 "+
+          o.label+" 只有 "+fmtWantVal(o.k,lo)+" ～ "+fmtWantVal(o.k,hi)+
+          "），所以結果只能朝它靠近到這個程度，不會等於想要值。"+
+          "想再靠近，要到設定頁放寬搜尋範圍，或固定參數到範圍外的值再搜；"+
+          "離實測越遠，預測不確定度越大。");
+      }else if(passResults.length){
+        var pvals=passResults.map(function(r){return r.pr[o.k];});
+        var plo=Math.min.apply(null,pvals),phi=Math.max.apply(null,pvals);
+        if(want[o.k]<plo||want[o.k]>phi){
+          unreachParts.push("<b>你想要的 "+o.label+" "+fmtWantVal(o.k,want[o.k])+
+            " 在三項全達標的組合裡達不到</b>（全達標 "+fmt(passCount)+" 組的預測 "+
+            o.label+" 只有 "+fmtWantVal(o.k,plo)+" ～ "+fmtWantVal(o.k,phi)+
+            "）；硬往想要值靠，其他目標會先出界。");
+        }
+      }
+    });
+    wantHtml=unreachParts.map(function(s){return "<li>"+s+"</li>";}).join("")+
+      "<li><b>最接近想要值的一組</b>"+(closestPass?"（三項全達標裡最接近）":"")+"："+
+      revComboText(closestWant.params)+"；"+revPredText(closestWant.pr)+
+      "。<br>與想要值差："+revWantDiffText(closestWant.pr,want)+
+      "。下方卡片依可信度排序、不是依接近想要值排序，這組在卡片上標「最接近想要值」。</li>"+
+      (closestPass&&closestAny!==closestPass&&closestAny.dist<closestPass.dist-1e-9
+        ?"<li>不要求三項全達標的話，最接近想要值的是："+revComboText(closestAny.params)+
+          "；"+revPredText(closestAny.pr)+"，但它未全達標（"+revGapText(closestAny.pr)+"）。</li>"
+        :"")+
+      "<li>目前搜尋網格內模型預測範圍："+esc(rangeParts.join("；"))+"。</li>";
+  }
+  var closestPicked=null;
+  if(closestWant){
+    closestPicked=picked.slice().sort(function(a,b){
+      return (a.dist-b.dist)||(a.score-b.score);})[0];
+  }
   var wantFilled=[],wantBlank=[];
   if(want.stress!==null)wantFilled.push("Stress "+fmtStress(want.stress));else wantBlank.push("Stress");
   if(want.u!==null)wantFilled.push("U% "+fmt(want.u,2));else wantBlank.push("U%");
@@ -5401,6 +5520,7 @@ function runReverseInner(){
           " 不列入想要值距離（只搜有填的），挑候選仍參考三目標達標程度，避免推斷出其他項爆掉的組合":"")+
         "。</li>"
       :"<li>想要的結果三欄都留空：先依三目標達標程度挑出候選，再依可信度由高到低排序。</li>")+
+    wantHtml+
     unknownFixed.map(function(item){
       var ob=model.observed[item.p.k];
       return "<li><b>"+esc(item.p.label)+" 效應未知：</b>目前實測 "+esc(item.p.label)+
@@ -5420,6 +5540,7 @@ function runReverseInner(){
     (coarsened?"<li>範圍太大，步距已自動放粗。</li>":"")+
     "</ul>";
   updateRevFixedSummary();
+  updateWantEcho();
   $("revGrid").innerHTML=picked.map(function(r,i){
     var pr=r.pr,p=r.params;
     var dep=pr.dr?t.thickness/pr.dr:null;
@@ -5434,7 +5555,8 @@ function runReverseInner(){
         ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知</span>':"")+
       ' <span class="badge '+(r.confLabel==="高"?"pass":(r.confLabel==="中"?"near":"fail"))+
       '">可信度 '+r.confLabel+' '+r.confPct+'%</span>'+
-      (i===0?' <span class="badge pass">可信度最高</span>':"")+'</div>'+
+      (i===0?' <span class="badge pass">可信度最高</span>':"")+
+      (r===closestPicked?' <span class="badge info">最接近想要值</span>':"")+'</div>'+
       '<p class="sec-title">參數組合</p><div class="recipe-chips">'+PARAMS.map(function(pp){
         var role,cls;
         if(isFixedParam(pp.k)){role="機台固定";cls="rev-chip-machine";}
@@ -7869,7 +7991,11 @@ function init(){
   });
   $("revFixedClear").addEventListener("click",function(){setRevFixedPreset({});});
   ["wantStress","wantU","wantRI"].forEach(function(id){
-    $(id).addEventListener("change",runReverse);
+    $(id).addEventListener("input",scheduleRevWantSearch);
+    $(id).addEventListener("change",function(){
+      if(revWantTimer){clearTimeout(revWantTimer);revWantTimer=null;}
+      updateWantEcho();runReverse();
+    });
   });
   /* 建議實驗控制 */
   $("mapX").innerHTML=VARIABLE_PARAMS.map(function(p){
