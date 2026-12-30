@@ -998,6 +998,8 @@ table.db.excel-db td.xl-date{white-space:nowrap;font-weight:800}
 table.db.excel-db td .miss{color:var(--muted);font-weight:400}
 table.db.excel-db td.ok{color:var(--pass);font-weight:800}
 table.db.excel-db td.bad{color:var(--fail);font-weight:800}
+.dr-mark{color:var(--fail);font-weight:900;margin-left:2px;cursor:help}
+table.xl-grid input.xl-auto{font-style:normal;font-weight:800}
 table.db.excel-db td.xl-status{text-align:left}
 table.db.excel-db td.xl-status .badge{font-size:.72rem;padding:1px 7px;margin:1px 2px 1px 0}
 table.db.excel-db td.xl-status .badge.anom{display:block;white-space:normal;line-height:1.45;
@@ -1538,6 +1540,7 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
           <li>資料會存進這個瀏覽器。</li>
           <li><b>Process Film</b> 就是原來的 CODE 欄；<b>%mm</b> 就是 U%。</li>
           <li><b>LF Reflect power、HF Reflect power、APC</b> 只儲存與顯示，不進擬合模型。</li>
+          <li><b>D/R 自動計算</b>＝Thickness (Å) ÷ Dep_Time（秒），四捨五入到小數第二位（例 2007.12 ÷ 125 ＝ 16.06）。不用匯入、不可手打；匯入檔案裡有 D/R 也直接忽略。原本已有的 D/R 若與自動值不一致，該列 D/R 旁標 <b>†</b>，以自動值為準。</li>
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變。新列預設 LF 0、溫度 250 且鎖住；模型不拿它們當可變因子。</li>
           <li>點表頭可依該欄排序，再點一次反向。</li>
         </ul>
@@ -1561,6 +1564,7 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
       <div class="sub read">
         <p class="lead">三種匯入方式，欄位都照 Excel 表頭：Date、Process Film、SiH4、NH3、N2、Pressure、LF RF Power、LF Reflect power、HF RF Power、HF Reflect power、ES、Platen Temp、Dep_Time、Thickness、%mm、RI、Stress、D/R、APC。</p>
         <ul class="tips">
+          <li><b>D/R 不用匯入</b>：依 Thickness ÷ Dep_Time 自動計算。檔案裡就算有 D/R 欄也直接忽略、不寫入；沒有 D/R 欄也不會報錯或標缺欄。</li>
           <li>空白、NA、- 都當作無該值；科學記號（例 -9.09E+08）照打即可。</li>
           <li>格式有問題的儲存格會標紅讓你修正，不會整批失敗。</li>
           <li>匯入後模型、圖表與建議實驗立即重算。</li>
@@ -1577,7 +1581,7 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
       <div class="import-method">
         <h3>方式一：直接匯入 .xlsx 檔案</h3>
         <div class="sub read">
-          <p>選你的 Excel 檔（例 hansCSN_exp_20261130.xlsx），會在瀏覽器內解析、自動偵測欄位名稱對應（單位、大小寫、空格差異都能模糊比對），先顯示對應預覽與筆數，確認後才寫入。</p>
+          <p>選你的 Excel 檔（例 hansCSN_exp_20261130.xlsx），會在瀏覽器內解析、自動偵測欄位名稱對應（單位、大小寫、空格差異都能模糊比對），先顯示對應預覽與筆數，確認後才寫入。預覽的 D/R 是自動算出的值，檔案裡的 D/R 會忽略。</p>
         </div>
         <div class="file-drop" id="xlsxDrop">
           <label for="xlsxFile" style="display:block;font-weight:800;color:var(--ink);margin-bottom:6px">選擇 .xlsx 檔案，或把檔案拖到這裡</label>
@@ -1595,8 +1599,8 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
         <h3>方式二・三：空白表格手打，或從 Excel 整塊貼上</h3>
         <div class="sub read">
           <ul class="tips">
-            <li><b>手打：</b>一格一格填，LF 固定 0、Platen Temp 固定 250 已預填並鎖住。</li>
-            <li><b>貼上：</b>在 Excel 選取整塊表格複製，點任一格貼上，多列多欄會自動分散到對應儲存格；連表頭一起複製也可以，會自動對欄位。貼上後可再修改，確認後整批加入資料庫。</li>
+            <li><b>手打：</b>一格一格填，LF 固定 0、Platen Temp 固定 250 已預填並鎖住；<b>D/R 格也鎖住</b>，填了 Thickness 與 Dep_Time 就自動算出顯示，不用打。</li>
+            <li><b>貼上：</b>在 Excel 選取整塊表格複製，點任一格貼上，多列多欄會自動分散到對應儲存格；連表頭一起複製也可以，會自動對欄位；貼上內容裡的 D/R 會忽略、改自動計算。貼上後可再修改，確認後整批加入資料庫。</li>
             <li>Enter 跳下一列同欄；紅格是格式有問題，改好再匯入。</li>
           </ul>
         </div>
@@ -1618,9 +1622,10 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
           <ul class="tips">
             <li>有標題列也可以，會自動對欄名。</li>
             <li>舊版 16 欄（無 Reflect／APC）、15 欄（再無 LF）格式也接受，缺的欄自動補空白／LF 存 0。</li>
+            <li>D/R 欄可留空，有值也忽略，一律依 Thickness ÷ Dep_Time 自動計算；匯出 CSV 的 D/R 是自動算出的值，再匯入會重算。</li>
           </ul>
         </div>
-        <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,,300,40,16,250,138,2105,1.8,1.924,-1.2E9,15.25,"></textarea>
+        <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,,300,40,16,250,138,2105,1.8,1.924,-1.2E9,,"></textarea>
         <div class="controls">
           <button class="primary" id="importBtn">匯入 CSV 文字</button>
         </div>
@@ -1666,7 +1671,7 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-excel-table-grid<br>資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-auto-dr<br>D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
 </div>
 
@@ -1789,7 +1794,7 @@ var FIELDS = [
   {k:"u",label:"%mm",note:"U%",head:["%mm"],type:"num",w:4.4,cls:"xl-pink"},
   {k:"ri",label:"RI 1.91~1.95",head:["RI","1.91~1.95"],type:"num",w:4.6,cls:"xl-pink"},
   {k:"stress",label:"Stress (dyne/cm2)",head:["Stress","(dyne/cm2)"],type:"num",w:6.0,cls:"xl-orange"},
-  {k:"dr",label:"D/R",head:["D/R"],type:"num",w:3.8,cls:"xl-pink"},
+  {k:"dr",label:"D/R（自動計算）",head:["D/R","自動"],type:"num",w:3.8,cls:"xl-pink",auto:true},
   {k:"apc",label:"APC",head:["APC"],type:"text",w:3.4,cls:"xl-pink"}
 ];
 function fieldDef(k){return FIELDS.filter(function(f){return f.k===k;})[0];}
@@ -2200,6 +2205,39 @@ function parseNum(s){
   if(s===""||s==="-"||s.toUpperCase()==="NA"||s.toUpperCase()==="N/A") return null;
   var v=Number(s); return isFinite(v)?v:null;
 }
+/* D/R 一律自動計算：Thickness (Å) ÷ Dep_Time（秒），四捨五入到小數第二位。
+   不用匯入、不可手打；匯入檔案裡的 D/R 直接忽略。r.dr 永遠存自動算出的值，
+   模型／圖表／反向搜尋／Dep_Time 預測／建議實驗讀到的都是這個值。
+   原本已有的 D/R 若與自動值不一致，舊值存進 r.drImported 並在該列標 †。 */
+function computeDR(thickness,dep){
+  if(thickness===null||thickness===undefined||dep===null||dep===undefined)return null;
+  var t=Number(thickness),d=Number(dep);
+  if(!isFinite(t)||!isFinite(d)||d===0)return null;
+  return Math.round(t/d*100)/100;
+}
+function drOf(r){return r?computeDR(r.thickness,r.dep):null;}
+function normalizeRowDR(r){ /* 既有／種子／舊存檔列：舊 D/R 不一致就留標示 */
+  if(!r)return r;
+  var calc=drOf(r),old=r.dr;
+  if(old!==null&&old!==undefined&&isFinite(old)){
+    var oldR=Math.round(Number(old)*100)/100;
+    if((calc===null||Math.abs(oldR-calc)>0.001)&&
+       (r.drImported===null||r.drImported===undefined))r.drImported=oldR;
+  }
+  r.dr=calc;
+  return r;
+}
+function setAutoDR(r){ /* 新匯入列：檔案的 D/R 忽略不寫入，只存自動值 */
+  if(!r)return r;
+  delete r.drImported;
+  r.dr=drOf(r);
+  return r;
+}
+function drReplaced(r){
+  return !!(r&&r.drImported!==null&&r.drImported!==undefined&&isFinite(r.drImported)&&
+    (r.dr===null||r.dr===undefined||
+     Math.abs(Math.round(Number(r.drImported)*100)/100-r.dr)>0.001));
+}
 var OLD_FIELD_KEYS=["date","code","sih4","nh3","n2","pressure","lf","hf","es","temp",
   "dep","thickness","u","ri","stress","dr"]; /* 舊 16 欄順序（無 Reflect／APC） */
 function blankRow(){
@@ -2214,7 +2252,7 @@ function rowFromCells(cells,keys){
     var v=cells[i]===undefined||cells[i]===null?"":String(cells[i]).trim();
     r[k]= f.type==="text" ? v : parseNum(v);
   });
-  return r;
+  return normalizeRowDR(r);
 }
 function originalRows(){
   return ORIGINAL_CSV.split("\n").map(function(line){
@@ -2277,6 +2315,7 @@ function loadState(){
       if(!("apc" in r)||r.apc===undefined||r.apc===null)r.apc="";
       if(r.code===undefined||r.code===null)r.code="";
       if(r.date===undefined||r.date===null)r.date="";
+      normalizeRowDR(r); /* 舊存檔 D/R 與自動值不一致者標 †，以自動值為準 */
     });
     if(!Array.isArray(s.todos))s.todos=[];
     s.todos=s.todos.filter(function(t){return t&&t.params;});
@@ -2394,15 +2433,11 @@ function anomalies(rows){
     if(r.u!==null&&r.u!==undefined&&r.ri!==null&&r.ri!==undefined&&Math.abs(r.u-r.ri)<1e-9)
       add(r,"U% 與 RI 同為 "+r.ri+"，疑似抄錯欄");
     var missing=[];
-    [["thickness","Thickness"],["u","U%"],["ri","RI"],["dr","D/R"]].forEach(function(p){
+    [["thickness","Thickness"],["u","U%"],["ri","RI"]].forEach(function(p){
       if(r[p[0]]===null||r[p[0]]===undefined) missing.push(p[1]);
     });
     if(missing.length) add(r,"缺 "+missing.join("、"));
-    if(r.thickness&&r.dr&&r.dep){
-      var expect=r.dr*r.dep;
-      if(Math.abs(expect-r.thickness)/r.thickness>0.03)
-        add(r,"Thickness 與 D/R×Dep_Time 對不上");
-    }
+    /* D/R 為 Thickness÷Dep_Time 自動計算，不再檢查缺 D/R 或厚度對不上 */
     var key=[r.sih4,r.nh3,r.n2,r.pressure,r.hf,r.es,r.thickness,r.u,r.ri,r.dr].join("|");
     if(r.thickness!==null&&r.thickness!==undefined){
       if(seen[key]){add(r,"疑似重複列");add(seen[key],"疑似重複列");}
@@ -2839,7 +2874,7 @@ function renderMethod(){
   $("methodDiag").innerHTML='<div class="diag-grid">'+
     diag("stress","Stress")+diag("u","U%")+diag("ri","RI")+diag("dr","D/R")+
     '</div><div class="sub read" style="margin:10px 0 0"><p class="lead">留一誤差＝每筆拿掉自己後，模型預測錯多少。</p>'+
-    '<ul class="tips"><li>Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值。</li>'+
+    '<ul class="tips"><li>Stress 為帶號 log 尺度，U%／D/R 為倍率，RI 為原值。</li>'+'<li>D/R 訓練值為每列 Thickness ÷ Dep_Time 自動計算（小數第二位），不用匯入。</li>'+
     '<li>可用來比較三種方法，在目前資料上誰比較準。</li>'+
     '<li>切換方法後，這裡與全頁預測一起重算。</li></ul></div>';
 }
@@ -3039,7 +3074,7 @@ function showPointDetail(r,opts){
     '<div class="out-row"><span class="o-k">U%</span><span class="o-v mono">'+fmtCell("u",r.u)+'</span></div>'+
     '<div class="out-row"><span class="o-k">RI</span><span class="o-v mono">'+fmtCell("ri",r.ri)+'</span></div>'+
     '<div class="out-row"><span class="o-k">Stress</span><span class="o-v mono">'+fmtCell("stress",r.stress)+'</span></div>'+
-    '<div class="out-row"><span class="o-k">D/R</span><span class="o-v mono">'+fmtCell("dr",r.dr)+'</span></div>'+
+    '<div class="out-row"><span class="o-k">D/R（自動計算）</span><span class="o-v mono">'+fmtCell("dr",r.dr)+(drReplaced(r)?"<span class='dr-mark' title='原匯入 D/R "+fmt(r.drImported,2)+"，與自動計算不一致，已以自動值取代'>†</span>":"")+'</span></div>'+
     "</div>"+
     actions;
   Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
@@ -5469,9 +5504,12 @@ function renderDB(){
     if(dbSortKey==="date"&&dbSortDir<0)rows.reverse();
   }
   var anomCount=Object.keys(anom).length;
+  var drReplacedCount=state.rows.filter(drReplaced).length;
   $("dbCount").className="msg read";
   $("dbCount").innerHTML='<p class="lead">顯示 '+rows.length+" / "+state.rows.length+" 筆。</p>"+
-    '<ul class="tips"><li>疑似異常 <b>'+anomCount+" 筆</b>（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。</li>"+
+    '<ul class="tips"><li>疑似異常 <b>'+anomCount+" 筆</b>（U% 過大、U% 與 RI 相同、疑似重複、缺值）。</li>"+
+    "<li><b>D/R 自動計算</b>＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打。"+
+    (drReplacedCount?"<b>† 共 "+drReplacedCount+" 筆</b>原有 D/R 與自動值不一致，已以自動值取代，滑鼠停在 † 上看原值。":"")+"</li>"+
     "<li>已排除擬合 <b>"+state.excludedIds.length+" 筆</b>（雜訊點，不參與三種擬合方法）。</li>"+
     "<li>點表頭可依該欄排序，點「編輯」逐筆修改；<b>%mm／RI／Stress 綠字＝該項達標、紅字＝未達標</b>。</li></ul>";
   var table=$("dbTable");
@@ -5496,8 +5534,11 @@ function renderDB(){
       if(!miss&&f.k==="u")cls+=checkU(v)?" ok":" bad";
       if(!miss&&f.k==="ri")cls+=checkRI(v)?" ok":" bad";
       if(!miss&&f.k==="stress")cls+=checkStress(v)?" ok":" bad";
+      var drMark=(f.k==="dr"&&drReplaced(r))
+        ?"<span class='dr-mark' title='原匯入 D/R "+fmt(r.drImported,2)+
+          "，與自動計算（Thickness ÷ Dep_Time）不一致，已以自動值取代'>†</span>":"";
       return "<td class='"+cls+"' data-label='"+esc(f.label+(f.note?"（"+f.note+"）":""))+"'>"+
-        (miss?"<span class='miss'>—</span>":esc(fmtCell(f.k,v)))+"</td>";
+        (miss?"<span class='miss'>—</span>":esc(fmtCell(f.k,v)))+drMark+"</td>";
     }).join("");
     var anomHtml=(anom[r.id]||[]).map(function(w){
       return "<span class='badge anom'>"+esc(w)+"</span>";}).join("");
@@ -5533,29 +5574,55 @@ function openEditor(id,opts){
   $("modalDelete").style.display=r?"":"none";
   $("modalMsg").className="msg";
   $("modalMsg").innerHTML=pendingTodoId
-    ?'<p class="lead">參數與建議 Dep_Time 已帶入。</p><p>填 Thickness／%mm（U%）／RI／Stress／D/R 後儲存。<br>該待做項目會自動標記完成，並重算模型與建議。</p>':"";
+    ?'<p class="lead">參數與建議 Dep_Time 已帶入。</p><p>填 Thickness／%mm（U%）／RI／Stress 後儲存（D/R 會依 Thickness ÷ Dep_Time 自動計算，不用填）。<br>該待做項目會自動標記完成，並重算模型與建議。</p>':"";
   var GROUP_BEFORE={date:"基本",sih4:"製程參數",dep:"時間與量測結果"};
   $("modalForm").innerHTML=FIELDS.map(function(f){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
     if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
     if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
+    if(f.k==="dr"){ /* 自動計算、不可手打：依目前 Thickness／Dep_Time 顯示 */
+      var thick0=r?r.thickness:(opts.prefill?opts.prefill.thickness:null);
+      var dep0=r?r.dep:(opts.prefill?opts.prefill.dep:null);
+      var calc0=computeDR(thick0,dep0);
+      v=(calc0===null?"":calc0.toFixed(2));
+    }
     return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
       '<div class="fld" style="--pc:'+(PARAM_META[f.k]?paramColorVar(f.k):"var(--ink)")+'"><label for="mf-'+f.k+'">'+
       (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label+(f.note?"（"+f.note+"）":""))+
       (isFixedParam(f.k)?' <span class="badge info">機台固定 '+FIXED_PARAMS[f.k]+'</span>':"")+
+      (f.k==="dr"?' <span class="badge info">Thickness ÷ Dep_Time</span>':"")+
+      (f.k==="dr"&&r&&drReplaced(r)?' <span class="dr-mark" title="原匯入 D/R '+
+        fmt(r.drImported,2)+'，與自動計算不一致，已以自動值取代">† 原匯入 '+
+        fmt(r.drImported,2)+' 已取代</span>':"")+
       '</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+
-      (isFixedParam(f.k)?" disabled":"")+'></div>';
+      (isFixedParam(f.k)||f.k==="dr"?" disabled":"")+
+      (f.k==="dr"?' placeholder="填 Thickness 與 Dep_Time 後自動算" title="D/R 自動計算：Thickness ÷ Dep_Time，不可手打"':"")+
+      '></div>';
   }).join("");
+  /* 改 Thickness／Dep_Time 時 D/R 即時重算顯示 */
+  ["mf-thickness","mf-dep"].forEach(function(id){
+    var inp=$(id);
+    if(inp)inp.addEventListener("input",function(){
+      var calc=computeDR(parseNum($("mf-thickness").value),parseNum($("mf-dep").value));
+      $("mf-dr").value=(calc===null?"":calc.toFixed(2));
+    });
+  });
   $("modalBack").classList.add("open");
 }
 function closeEditor(){$("modalBack").classList.remove("open");editingId=null;pendingTodoId=null;}
 function saveEditor(){
   var r={id:editingId||newId()};
   FIELDS.forEach(function(f){
+    if(f.k==="dr"){r.dr=null;return;} /* 自動計算，不讀手打值 */
     var v=$("mf-"+f.k).value.trim();
     r[f.k]=f.type==="text"?v:parseNum(v);
   });
+  if(editingId){ /* 原有匯入值被取代的標示跟著這列保留 */
+    var prev=state.rows.filter(function(x){return x.id===editingId;})[0];
+    if(prev&&prev.drImported!==null&&prev.drImported!==undefined)r.drImported=prev.drImported;
+  }
+  r.dr=drOf(r);
   if(!r.date){$("modalMsg").className="msg err";$("modalMsg").textContent="Date 不能空白。";return;}
   var todoId=pendingTodoId;
   if(editingId){
@@ -5691,7 +5758,8 @@ function rowsFromMatrix(matrix){
       if(t&&!colMap[idx])unmapped.push({col:idx,header:t});
     });
   }
-  var missingFields=FIELDS.filter(function(f){return !mappedKeys[f.k];})
+  /* D/R 自動計算：檔案沒有 D/R 欄不算缺欄、不報錯 */
+  var missingFields=FIELDS.filter(function(f){return f.k!=="dr"&&!mappedKeys[f.k];})
     .map(function(f){return f.label;});
   var rows=[],rawRows=[],errors=[],skipped=0,blankSkipped=0;
   for(var r=startIdx;r<matrix.length;r++){
@@ -5700,7 +5768,7 @@ function rowsFromMatrix(matrix){
     colMap.forEach(function(k,idx){
       if(!k)return;
       rawByKey[k]=cells[idx];
-      if(rawCellText(cells[idx])!=="")anyValue=true;
+      if(k!=="dr"&&rawCellText(cells[idx])!=="")anyValue=true; /* 只有 D/R 不算資料列 */
     });
     if(!anyValue){blankSkipped++;continue;}
     /* 重複表頭列跳過 */
@@ -5708,6 +5776,11 @@ function rowsFromMatrix(matrix){
        cells.some(function(c){return matchHeaderField(c)==="sih4";})){skipped++;continue;}
     var row=blankRow(),rowErrors=[],rawText={};
     FIELDS.forEach(function(f){
+      if(f.k==="dr"){ /* 檔案的 D/R 直接忽略、不寫入，改自動計算 */
+        row.dr=drOf(row);
+        rawText.dr=(row.dr===null?"":String(row.dr));
+        return;
+      }
       var raw=rawByKey[f.k];
       rawText[f.k]=rawCellText(raw);
       var parsed=parseFieldValue(f,raw);
@@ -5718,18 +5791,22 @@ function rowsFromMatrix(matrix){
     if(!row.date&&!row.code&&row.sih4===null&&row.nh3===null){skipped++;continue;}
     if(row.lf===null||row.lf===undefined)row.lf=0;       /* 機台固定 */
     if(row.temp===null||row.temp===undefined)row.temp=250; /* 機台固定 */
+    setAutoDR(row);
     rows.push(row);rawRows.push(rawText);
     errors=errors.concat(rowErrors);
   }
   return{rows:rows,rawRows:rawRows,errors:errors,skipped:skipped,blankSkipped:blankSkipped,
     headerIdx:headerIdx,headerRow:headerRow,colMap:colMap,unmapped:unmapped,
-    missingFields:missingFields,positional:positional,mappedCount:Object.keys(mappedKeys).length};
+    missingFields:missingFields,positional:positional,
+    mappedCount:Object.keys(mappedKeys).filter(function(k){return k!=="dr";}).length,
+    hasDRColumn:!!mappedKeys.dr};
 }
 function importModeValue(){
   var el=document.querySelector('input[name="importMode"]:checked');
   return el?el.value:"append";
 }
 function commitImportedRows(newRows){
+  newRows.forEach(setAutoDR); /* 匯入 D/R 一律忽略，存自動算出的值 */
   if(importModeValue()==="replace"){state.rows=newRows;state.excludedIds=[];}
   else state.rows=state.rows.concat(newRows);
   refreshAll();
@@ -5774,26 +5851,47 @@ function buildImportGrid(n){
       return "<th class='"+f.cls+"'>"+fieldHeadHtml(f)+"</th>";}).join("")+"</tr></thead><tbody>";
   for(var r=0;r<n;r++){
     html+="<tr>"+FIELDS.map(function(f,c){
-      var fixed=isFixedParam(f.k);
+      var fixed=isFixedParam(f.k),auto=(f.k==="dr");
       var val=fixed?String(FIXED_PARAMS[f.k]):"";
       return "<td data-label='"+esc(f.label+(f.note?"（"+f.note+"）":""))+"'>"+
         "<input type='text' data-gr='"+r+"' data-gc='"+c+"' data-field='"+f.k+"' value='"+val+"'"+
         (f.type==="num"?" inputmode='decimal'":"")+
-        (f.type==="text"||f.k==="date"?" class='xl-left'":"")+
+        (f.type==="text"||f.k==="date"?" class='xl-left'":auto?" class='xl-auto'":"")+
         (fixed?" disabled title='機台固定 "+FIXED_PARAMS[f.k]+"，鎖住'":"")+
+        (auto?" disabled placeholder='自動' title='D/R 自動計算：Thickness ÷ Dep_Time，填了 Thickness 與 Dep_Time 就會顯示，不用手打'":"")+
         " aria-label='第 "+(r+1)+" 列 "+esc(f.label)+"'></td>";
     }).join("")+"</tr>";
   }
   $("importGrid").innerHTML=html+"</tbody>";
   updateGridCount();
 }
+var DR_COL=FIELDS.map(function(f){return f.k;}).indexOf("dr");
+var THICK_COL=FIELDS.map(function(f){return f.k;}).indexOf("thickness");
+var DEP_COL=FIELDS.map(function(f){return f.k;}).indexOf("dep");
+function updateGridRowDR(r){
+  var inp=gridInput(r,DR_COL);if(!inp)return;
+  var tInp=gridInput(r,THICK_COL),dInp=gridInput(r,DEP_COL);
+  var calc=computeDR(tInp?parseNum(tInp.value):null,dInp?parseNum(dInp.value):null);
+  inp.value=(calc===null?"":calc.toFixed(2));
+  var td=inp.parentNode;
+  if(td&&td.classList)td.classList.remove("cell-error");
+}
+function updateAllGridDR(){for(var r=0;r<importGridRows;r++)updateGridRowDR(r);}
 function setGridCell(r,c,value){
   var inp=gridInput(r,c);if(!inp)return;
+  if(inp.getAttribute("data-field")==="dr"){updateGridRowDR(r);return;} /* 貼上／載入的 D/R 忽略 */
   inp.value=value===null||value===undefined?"":String(value);
   validateGridCell(inp);
+  if(inp.getAttribute("data-field")==="thickness"||inp.getAttribute("data-field")==="dep")
+    updateGridRowDR(r);
 }
 function validateGridCell(inp){
   var f=fieldDef(inp.getAttribute("data-field"));
+  if(f.k==="dr"){ /* 自動計算格永遠不標紅、不報錯 */
+    var td0=inp.parentNode;
+    if(td0&&td0.classList)td0.classList.remove("cell-error");
+    return{value:parseNum(inp.value),error:false,blank:inp.value===""};
+  }
   var parsed=parseFieldValue(f,inp.value);
   var td=inp.parentNode;
   if(td&&td.classList)td.classList.toggle("cell-error",!!parsed.error);
@@ -5805,6 +5903,7 @@ function readImportGrid(){
   for(var r=0;r<importGridRows;r++){
     var row=blankRow(),anyValue=false,rowErr=false;
     FIELDS.forEach(function(f,c){
+      if(f.k==="dr"){row.dr=null;return;} /* 自動計算，不讀格子值 */
       var inp=gridInput(r,c);
       var raw=inp?inp.value:"";
       if(!isFixedParam(f.k)&&String(raw).trim()!=="")anyValue=true;
@@ -5819,12 +5918,14 @@ function readImportGrid(){
     filled++;
     if(row.lf===null||row.lf===undefined)row.lf=0;
     if(row.temp===null||row.temp===undefined)row.temp=250;
+    setAutoDR(row);
     rows.push({row:row,gridRow:r,hasError:rowErr});
   }
   return{entries:rows,errors:errors,errorRowIdx:errorRowIdx,filled:filled};
 }
 function updateGridCount(){
   var el=$("gridCount");if(!el)return;
+  updateAllGridDR();
   var res=readImportGrid();
   el.innerHTML="已填 <b>"+res.filled+"</b> 列"+
     (res.errors.length?"，<span class='err-n'>"+res.errors.length+" 格格式有問題（紅格）</span>":"");
@@ -5880,7 +5981,7 @@ function handleGridPaste(e){
       vals.forEach(function(v,c){setGridCell(r,c,v);});
     });
   }
-  var filledCells=0,unmappedCols=[];
+  var filledCells=0,unmappedCols=[],drIgnored=false;
   dataRows.forEach(function(cells,dr){
     cells.forEach(function(cell,dc){
       var fieldKey,colIdx;
@@ -5893,6 +5994,7 @@ function handleGridPaste(e){
         if(colIdx>=FIELDS.length)return;
         fieldKey=FIELDS[colIdx].k;
       }
+      if(fieldKey==="dr"){if(String(cell).trim()!=="")drIgnored=true;return;} /* 貼上的 D/R 忽略，自動計算 */
       var f=fieldDef(fieldKey);
       var value=cell;
       if(f.k==="date"){
@@ -5903,11 +6005,13 @@ function handleGridPaste(e){
       if(String(cell).trim()!=="")filledCells++;
     });
   });
+  updateAllGridDR();
   var res=updateGridCount();
   $("gridMsg").className="msg "+(res.errors.length?"err":"ok");
   $("gridMsg").innerHTML="<b>已貼上 "+dataRows.length+" 列</b>"+
     (hasHeader?"（已依表頭自動對欄位）":"（照貼上位置逐格填入）")+
     "，可再修改，確認後按「確認匯入表格資料」。"+
+    (drIgnored?"<br>貼上的 D/R 已忽略，改依 Thickness ÷ Dep_Time 自動計算。":"")+
     (unmappedCols.length?"<br>有 "+unmappedCols.length+" 欄對應不到欄位、未填入，請核對表頭。":"")+
     (res.errors.length?"<br>紅格 "+res.errors.length+" 格格式有問題，請修正。":"");
   var first=gridInput(startR,hasHeader?0:startC);
@@ -5981,12 +6085,14 @@ function renderXlsxPreview(){
       if(!k)return "<tr class='unmapped'><td>"+colLetter(idx)+"</td><td>"+esc(header)+
         "</td><td>對應不到，未匯入此欄</td></tr>";
       var f=fieldDef(k);
+      if(k==="dr")return "<tr><td>"+colLetter(idx)+"</td><td>"+esc(header)+
+        "</td><td>→ D/R 自動計算（Thickness ÷ Dep_Time），檔案值忽略</td></tr>";
       return "<tr><td>"+colLetter(idx)+"</td><td>"+esc(header)+"</td><td>→ "+
         esc(f.label+(f.note?"（"+f.note+"）":""))+"</td></tr>";
     }).join("");
   }
   var previewFields=["date","code","sih4","nh3","pressure","hf","hfReflect","es",
-    "thickness","u","ri","stress","dr"];
+    "dep","thickness","u","ri","stress","dr"];
   var errKey={};
   res.errors.forEach(function(e){errKey[e.row+"|"+e.field]=e;});
   var shown=res.rows.slice(0,8);
@@ -6014,8 +6120,10 @@ function renderXlsxPreview(){
     "」，偵測到 "+res.rows.length+" 筆資料"+
     (res.headerIdx>=0?"（表頭在第 "+(res.headerIdx+1)+" 列）":"")+"。</p>"+
     "<ul class='tips'>"+
-    "<li>對應到 <b>"+res.mappedCount+" / "+FIELDS.length+" 欄</b>"+
-    (res.missingFields.length?"；檔案沒有的欄："+esc(res.missingFields.join("、"))+"（匯入後為空白，LF 補 0、溫度補 250）":"")+"。</li>"+
+    "<li>對應到 <b>"+res.mappedCount+" / "+(FIELDS.length-1)+" 欄</b>"+
+    (res.missingFields.length?"；檔案沒有的欄："+esc(res.missingFields.join("、"))+"（匯入後為空白，LF 補 0、溫度補 250）":"")+
+    "。<b>D/R 不用匯入</b>，依 Thickness ÷ Dep_Time 自動計算"+
+    (res.hasDRColumn?"，檔案裡的 D/R 欄已忽略":"")+"。</li>"+
     (res.skipped?"<li>跳過 "+res.skipped+" 列備註／重複表頭列。</li>":"")+
     (res.errors.length?"<li><b style='color:var(--fail)'>"+res.errors.length+
       " 格數值格式有問題</b>（"+
@@ -6055,9 +6163,11 @@ function renderXlsxPreview(){
         setGridCell(r,c,v);
       });
     });
+    updateAllGridDR();
     var res2=updateGridCount();
     $("gridMsg").className="msg "+(res2.errors.length?"err":"ok");
     $("gridMsg").innerHTML="<b>已把檔案的 "+rawRows.length+" 筆載入空白表格。</b>"+
+      "D/R 已依 Thickness ÷ Dep_Time 自動計算（檔案值忽略）。"+
       (res2.errors.length?"紅格 "+res2.errors.length+" 格請修正，":"")+
       "確認後按「確認匯入表格資料」。";
     pendingXlsx=null;
