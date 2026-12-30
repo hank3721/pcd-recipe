@@ -1897,9 +1897,9 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
     <section class="card">
       <h2>反向搜尋（固定參數推斷）</h2>
       <div class="sub read">
-        <p class="lead">固定你想守住的參數，其餘交給工具推斷，列出前 8 組候選，依可信度由高到低排序（#1 可信度最高）。</p>
+        <p class="lead">固定你想守住的參數，其餘交給工具推斷，列出前 8 組候選。有填想要值時，<b>依接近想要值的程度排序，#1 最接近</b>；三欄都留空時，才依可信度由高到低排序（#1 可信度最高）。</p>
         <ul class="tips">
-          <li>先填想要的 Stress／U%／RI，可只填一個；<b>留空的不列入想要值距離，只搜有填的</b>，三欄都留空則先依三目標達標程度挑候選。挑出的候選一律<b>依可信度由高到低排序</b>：可信度看模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差），不確定性越小、可信度越高，每張卡都標等級與百分比。</li>
+          <li>先填想要的 Stress／U%／RI，可只填一個；<b>留空的不列入想要值距離，只搜有填的</b>。只要有填想要值，候選的挑選與排序就以「與想要值的距離」為第一優先（例想要 Stress -3E9，就先列預測 Stress 最負、最接近 -3E9 的組合），<b>即使該組合三項未全達標也會列出來</b>，並標明哪一項未達標；可信度只在每張卡上標示供參考，不會蓋過想要值排序。三欄都留空則先依三目標達標程度挑候選，再依可信度由高到低排序（可信度看模型預測不確定性：距最近實測、鄰近覆蓋、鄰近留一誤差）。</li>
           <li>再把想守住的參數切成「<b>固定</b>」，拉滑桿或直接打數字，例固定 <b>N2 3500</b>，或 <b>N2 3500＋ES 14</b> 兩個一起固定；搜尋時固定值不變，其餘未固定參數在設定頁的搜尋範圍內做網格推斷。</li>
           <li>固定值可以超出搜尋範圍（滑桿範圍內，或直接打數字）；結果每一格會標「<b>你固定／推斷／機台固定</b>」。</li>
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，永遠不參與搜尋，也不給固定選項。</li>
@@ -2277,7 +2277,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-reverse-want-live<br>反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-reverse-want-priority<br>反向搜尋想要值優先排序版：修好打想要 Stress -3E9 結果不跟著變的問題——之前候選挑選被三目標違規罰分蓋過（想要值距離用對數尺度、整段只差約 0.25 分，RI 出界 0.02 就罰 3 分），挑完又依可信度重新排序，最接近 -3E9（最負）的組合根本排不上來。現在只要有填想要值，候選挑選與排序就以與想要值的距離為第一優先，#1 是網格內最接近想要值的一組（想要 -3E9 時 #1 預測 Stress 最負），即使未全達標也照樣列出並在徽章標明哪一項未達標（例「未全達標：RI ✗」），可信度只標示供參考、不影響名次；三項全達標裡最接近想要值的另外列出供對照。三欄都留空時維持原行為（依達標程度挑選、依可信度排序）。想要值超出目前搜尋範圍可達範圍時，新增放寬試算：粗掃把未固定參數搜尋範圍放寬到滑桿範圍（N2 實測從未變過不放寬）能靠近多少、用到哪些範圍外的值、是哪個參數的搜尋上下限擋住（例 SiH4 下限），並附「一鍵放寬搜尋範圍到滑桿範圍再搜」按鈕，放寬後外推與可信度較低會明講。每組參數原理說明的鄰居好壞判斷同步改用想要值優先準則，說明與名次一致。前版：反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -4962,7 +4962,8 @@ function updateWantEcho(){
   if(bad.length){
     el.innerHTML="<b>"+esc(bad.join("、"))+" 看不懂，先不列入搜尋。</b>Stress 請打例 -3E9 或 -3000000000。";
   }else if(parts.length){
-    el.innerHTML="目前想要值：<b>"+esc(parts.join("、"))+"</b>，結果已依這個目標即時重搜。";
+    el.innerHTML="目前想要值：<b>"+esc(parts.join("、"))+"</b>，結果已依這個目標即時重搜，"+
+      "卡片依接近想要值排序，#1 最接近（未全達標也會排前面並標明哪項未達標）。";
   }else{
     el.textContent="打完想要值就會即時重搜，不用按搜尋；Stress 可打科學記號，例 -3E9。";
   }
@@ -4987,6 +4988,31 @@ function revScore(pr,want){
   var pass=checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri);
   return {dist:dist,viol:viol,pass:pass,
     score:dist+3*viol+0.15*pr.dmin+(pass?0:0.5)};
+}
+function revHasWant(want){
+  return want.stress!==null||want.u!==null||want.ri!==null;
+}
+/* 候選挑選與排序的唯一準則：
+   有填想要值 → 與想要值的距離 dist 為第一優先（例想要 Stress -3E9，
+   dist 隨預測 Stress 越負而越小，所以最負、最接近 -3E9 的排最前面），
+   三目標違規量與整體分數只在距離相同時當 tie-breaker；
+   未全達標的組合照樣入選、照樣排前面，只在卡片上標明哪項未達標。
+   三欄都留空 → 沿用原整體分數（達標程度為主），顯示再依可信度排序。 */
+function revRankCompare(want){
+  if(revHasWant(want)){
+    return function(a,b){
+      return (a.dist-b.dist)||(a.viol-b.viol)||(a.score-b.score);
+    };
+  }
+  return function(a,b){return a.score-b.score;};
+}
+/* revParamWhy 比較鄰居好壞時用的單一分數，必須跟上面的排序準則一致：
+   有想要值時違規量只給極小權重，否則「調高一格 RI 變達標、Stress 卻離
+   -3E9 更遠」會被誤判成比較好，說明就跟實際排序對不上。 */
+function revRankScore(pr,want){
+  var s=revScore(pr,want);
+  if(revHasWant(want))return s.dist+0.001*s.viol+0.0001*(pr.dmin||0);
+  return s.score;
 }
 function revLists(fixedMap){
   var lists={},steps={};
@@ -5162,15 +5188,18 @@ var REV_WHY_OUTPUTS=[
 ];
 function revWhyPenalty(pr,want){
   var t=targets(),pen={};
+  /* 有想要值時排序以想要值距離優先，違規量權重壓到極小，
+     「為什麼停在這裡」才會跟實際名次一致（見 revRankCompare）。 */
+  var vw=revHasWant(want)?0.003:3;
   pen.stress=(want.stress!==null
       ?Math.abs(OUT_DEFS.stress.trans(pr.stress)-OUT_DEFS.stress.trans(want.stress))*1.2:0)
-    +3*(pr.stress<t.stressLo?(t.stressLo-pr.stress)/1e9
+    +vw*(pr.stress<t.stressLo?(t.stressLo-pr.stress)/1e9
         :(pr.stress>t.stressHi?(pr.stress-t.stressHi)/1e9:0));
   pen.u=(want.u!==null
       ?Math.abs(OUT_DEFS.u.trans(pr.u)-OUT_DEFS.u.trans(want.u))*0.8:0)
-    +3*(pr.u>=t.uMax?(pr.u-t.uMax)/t.uMax:0);
+    +vw*(pr.u>=t.uMax?(pr.u-t.uMax)/t.uMax:0);
   pen.ri=(want.ri!==null?Math.abs(pr.ri-want.ri)/0.01:0)
-    +3*(pr.ri<t.riLo?(t.riLo-pr.ri)/0.02
+    +vw*(pr.ri<t.riLo?(t.riLo-pr.ri)/0.02
         :(pr.ri>t.riHi?(pr.ri-t.riHi)/0.02:0));
   pen.total=pen.stress+pen.u+pen.ri;
   return pen;
@@ -5242,9 +5271,9 @@ function revParamWhy(pp,r,want,fixedMap,step){
     return {o:o,mag:mag,dPlus:prPlus[o.k]-pr[o.k],dMinus:prMinus[o.k]-pr[o.k]};
   }).sort(function(a,b){return b.mag-a.mag;});
   var top=ranked[0],second=ranked[1];
-  var scoreC=revScore(pr,want).score,
-      scoreP=revScore(prPlus,want).score,
-      scoreM=revScore(prMinus,want).score;
+  var scoreC=revRankScore(pr,want),
+      scoreP=revRankScore(prPlus,want),
+      scoreM=revRankScore(prMinus,want);
   /* 方向句至少列：影響最大的輸出、夠強的第二輸出，
      以及「為什麼停在這裡」提到的那個變差輸出，避免說明與方向對不上 */
   var showKeys={};
@@ -5319,6 +5348,50 @@ function revWhyHtml(r,want,fixedMap,steps){
         "</span></div>";
     }).join("")+"</div>";
 }
+/* 想要值超出目前搜尋網格可達範圍時，試算「把搜尋範圍放寬到滑桿範圍」能靠近多少：
+   未固定參數（N2 除外，實測從未變過、放寬也推不出效應）掃
+   [min(搜尋最小,滑桿最小), max(搜尋最大,滑桿最大)]，粗掃上限 32,000 組，
+   找與想要值距離最小的一組，並指出它用到哪些目前搜尋範圍外的值
+   （例 SiH4 用到低於目前搜尋下限的值，就代表下限擋住了更負的 Stress）。
+   這只是試算、不改設定；使用者按按鈕才真的放寬搜尋範圍重搜。 */
+function revExpandedTrial(fixedMap,want){
+  var lists={},steps={},expanded={},anyWider=false;
+  PARAMS.forEach(function(p){
+    steps[p.k]=p.searchStep;
+    if(Object.prototype.hasOwnProperty.call(fixedMap,p.k)){
+      lists[p.k]=[p.k==="es"?roundES(fixedMap[p.k]):fixedMap[p.k]];
+      return;
+    }
+    var rg=state.settings.ranges[p.k];
+    var lo=Math.min(rg.qMin,rg.qMax),hi=Math.max(rg.qMin,rg.qMax);
+    if(p.k!=="n2"&&!isFixedParam(p.k)){
+      lo=Math.min(lo,rg.sMin,rg.sMax);
+      hi=Math.max(hi,rg.sMin,rg.sMax);
+    }
+    if(lo<Math.min(rg.qMin,rg.qMax)-1e-9||hi>Math.max(rg.qMin,rg.qMax)+1e-9)
+      anyWider=true;
+    expanded[p.k]=[lo,hi];
+    lists[p.k]=gridValues(lo,hi,steps[p.k]);
+    if(p.k==="es")lists.es=lists.es.map(roundES)
+      .filter(function(v,i,a){return a.indexOf(v)===i;});
+  });
+  if(!anyWider)return null;
+  var prepared=revPrepare(lists,steps,32000,null);
+  var results=revScan(prepared,want);
+  if(!results.length)return null;
+  results.sort(revRankCompare(want));
+  var best=results[0],outside=[];
+  VARIABLE_PARAMS.forEach(function(p){
+    if(Object.prototype.hasOwnProperty.call(fixedMap,p.k))return;
+    var rg=state.settings.ranges[p.k];
+    var lo=Math.min(rg.qMin,rg.qMax),hi=Math.max(rg.qMin,rg.qMax);
+    var v=best.params[p.k];
+    if(v<lo-1e-9)outside.push({p:p,value:v,side:"下限",bound:lo});
+    else if(v>hi+1e-9)outside.push({p:p,value:v,side:"上限",bound:hi});
+  });
+  return {best:best,total:prepared.total,coarsened:prepared.coarsened,
+    expanded:expanded,outside:outside};
+}
 function runReverse(){
   try{
     runReverseInner();
@@ -5354,8 +5427,11 @@ function runReverseInner(){
     showReverseEmpty({total:total});
     return;
   }
+  var hasWant=revHasWant(want);
   var results=revScan(prepared,want);
-  results.sort(function(a,b){return a.score-b.score;});
+  /* 有想要值時以與想要值的距離挑選（最接近的先入選，未全達標也入選）；
+     沒想要值時以整體分數（達標程度）挑選。見 revRankCompare。 */
+  results.sort(revRankCompare(want));
   /* 去掉幾乎相同的組合，保留多樣性 */
   var picked=[];
   results.forEach(function(r){
@@ -5369,18 +5445,22 @@ function runReverseInner(){
     showReverseEmpty({total:total});
     return;
   }
-  /* 候選組合依可信度由高到低排序：先照想要值／三目標達標程度挑出前 8 組候選，
-     再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）重新排序，
-     不確定性越小、可信度越高，#1 是可信度最高的一組。參數值與預測不變，只改順序。 */
+  /* 顯示順序：
+     有想要值 → 就照接近想要值的順序顯示，#1 是網格內最接近想要值的一組
+     （例想要 -3E9，#1 就是預測 Stress 最負的那組），可信度只標在卡片上
+     供參考、不重新排序，免得最接近想要值的被可信度蓋掉、看起來像沒跟著變。
+     沒想要值 → 依可信度由高到低排序，#1 可信度最高。 */
   var bestByScore=picked[0];
   picked.forEach(function(r){
     r.unc=uncertaintyMetrics(r.params);
     r.confPct=Math.max(0,Math.min(100,Math.round(100-r.unc.score)));
     r.confLabel=r.unc.score<30?"高":(r.unc.score<55?"中":"低");
   });
-  picked.sort(function(a,b){
-    return (a.unc.score-b.unc.score)||(a.score-b.score);
-  });
+  if(!hasWant){
+    picked.sort(function(a,b){
+      return (a.unc.score-b.unc.score)||(a.score-b.score);
+    });
+  }
   var passCount=results.filter(function(r){return r.pass;}).length;
   var baseMinViol=Math.min.apply(null,results.map(function(r){return r.viol;}));
   /* 想要值對照：明講目前搜尋網格內模型能預測到的範圍、最接近想要值的一組，
@@ -5388,28 +5468,31 @@ function runReverseInner(){
      看起來就像工具沒照設定搜；實際上是網格內沒有組合能預測到 -3E9。 */
   var wantHtml="";
   var closestWant=null;
-  if(want.stress!==null||want.u!==null||want.ri!==null){
+  var revWidenTrial=null;
+  if(hasWant){
     var passResults=results.filter(function(r){return r.pass;});
-    var byDist=function(a,b){return (a.dist-b.dist)||(a.score-b.score);};
+    var byDist=revRankCompare(want);
     var closestPass=passResults.length?passResults.slice().sort(byDist)[0]:null;
     var closestAny=results.slice().sort(byDist)[0];
-    closestWant=closestPass||closestAny;
+    /* 最接近想要值的一組不分達標與否，就是下方 #1；
+       全達標裡最接近的另外列出，讓使用者自己選要守三目標還是靠近想要值。 */
+    closestWant=closestAny;
     var fmtWantVal=function(k,v){
       return k==="stress"?fmtStress(v):(k==="ri"?v.toFixed(4):fmt(v,2));
     };
-    var rangeParts=[],unreachParts=[];
+    var rangeParts=[],unreachParts=[],wantOutsideRange=false;
     REV_OUTPUTS.forEach(function(o){
       if(want[o.k]===null)return;
       var vals=results.map(function(r){return r.pr[o.k];});
       var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
       rangeParts.push(o.label+" "+fmtWantVal(o.k,lo)+" ～ "+fmtWantVal(o.k,hi));
       if(want[o.k]<lo||want[o.k]>hi){
+        wantOutsideRange=true;
         unreachParts.push("<b>你想要的 "+o.label+" "+fmtWantVal(o.k,want[o.k])+
           " 超出目前搜尋範圍內模型能預測到的範圍</b>（掃了 "+fmt(total)+" 組，預測 "+
           o.label+" 只有 "+fmtWantVal(o.k,lo)+" ～ "+fmtWantVal(o.k,hi)+
-          "），所以結果只能朝它靠近到這個程度，不會等於想要值。"+
-          "想再靠近，要到設定頁放寬搜尋範圍，或固定參數到範圍外的值再搜；"+
-          "離實測越遠，預測不確定度越大。");
+          "），所以結果只能朝它靠近到這個程度，不會等於想要值；"+
+          "下方卡片已盡可能朝它靠近，#1 就是目前範圍內最接近的一組。");
       }else if(passResults.length){
         var pvals=passResults.map(function(r){return r.pr[o.k];});
         var plo=Math.min.apply(null,pvals),phi=Math.max.apply(null,pvals);
@@ -5421,21 +5504,55 @@ function runReverseInner(){
         }
       }
     });
+    /* 想要值在可達範圍外時，試算放寬搜尋範圍到滑桿範圍能靠近多少，
+       並指出是哪個參數的搜尋上下限擋住了更接近想要值的組合。 */
+    var widenHtml="";
+    if(wantOutsideRange){
+      revWidenTrial=revExpandedTrial(fixedMap,want);
+      if(revWidenTrial){
+        var tb=revWidenTrial.best;
+        var outsideText=revWidenTrial.outside.length
+          ?"這組用到目前搜尋範圍外的值："+revWidenTrial.outside.map(function(x){
+              return esc(x.p.label)+" "+fmtParamVal(x.p.k,x.value)+" "+esc(x.p.unit)+
+                "（"+(x.side==="下限"?"低於":"高於")+"目前搜尋"+x.side+" "+
+                fmtParamVal(x.p.k,x.bound)+" "+esc(x.p.unit)+"）";
+            }).join("、")+"，代表目前的搜尋上下限確實擋住了更接近想要值的組合。"
+          :"";
+        widenHtml="<li>"+
+          (tb.dist<closestAny.dist-1e-9
+            ?"<b>搜尋範圍有擋住：</b>試算把未固定參數的搜尋範圍放寬到滑桿範圍"+
+              "（粗掃 "+fmt(revWidenTrial.total)+" 組；N2 實測從未變過、放寬也推不出效應，不放寬）"+
+              "後，最接近想要值可到："+revComboText(tb.params)+"；"+revPredText(tb.pr)+
+              "，與想要值差："+revWantDiffText(tb.pr,want)+"。"+outsideText
+            :"試算把未固定參數的搜尋範圍放寬到滑桿範圍（粗掃 "+fmt(revWidenTrial.total)+
+              " 組）後，最接近想要值也只有："+revComboText(tb.params)+"；"+revPredText(tb.pr)+
+              "，粗掃下沒有比目前 #1 更接近，代表主要不是搜尋範圍擋住，"+
+              "而是目前模型在滑桿範圍內也推不出更接近想要值的值；要再靠近得靠新實驗補資料缺口。")+
+          "放寬後多半是外推、離實測更遠，可信度較低，卡片會標「外推」；"+
+          "這只是試算，按下面按鈕才真的放寬並重搜（設定頁的搜尋範圍也會跟著改，可再改回）。"+
+          '<br><button type="button" class="small" id="revWidenBtn">一鍵放寬搜尋範圍到滑桿範圍再搜</button></li>';
+      }else{
+        widenHtml="<li>目前搜尋範圍已放到滑桿範圍，沒得再放寬；"+
+          "想掃更外面，要先到設定頁把滑桿範圍也拉寬，或固定參數到範圍外的值再搜。</li>";
+      }
+    }
     wantHtml=unreachParts.map(function(s){return "<li>"+s+"</li>";}).join("")+
-      "<li><b>最接近想要值的一組</b>"+(closestPass?"（三項全達標裡最接近）":"")+"："+
+      "<li><b>最接近想要值的一組就是下方 #1</b>（卡片依接近想要值排序，#1 最接近、"+
+      "依序變遠；可信度只標在卡片上供參考，不影響名次）："+
       revComboText(closestWant.params)+"；"+revPredText(closestWant.pr)+
-      "。<br>與想要值差："+revWantDiffText(closestWant.pr,want)+
-      "。下方卡片依可信度排序、不是依接近想要值排序，這組在卡片上標「最接近想要值」。</li>"+
-      (closestPass&&closestAny!==closestPass&&closestAny.dist<closestPass.dist-1e-9
-        ?"<li>不要求三項全達標的話，最接近想要值的是："+revComboText(closestAny.params)+
-          "；"+revPredText(closestAny.pr)+"，但它未全達標（"+revGapText(closestAny.pr)+"）。</li>"
+      "。<br>與想要值差："+revWantDiffText(closestWant.pr,want)+"。"+
+      (closestWant.pass
+        ?"這組三項全達標。"
+        :"這組未全達標（"+revGapText(closestWant.pr)+
+          "），但因為它最接近想要值，照樣排 #1，卡片上會標明哪一項未達標。")+"</li>"+
+      (closestPass&&closestPass!==closestAny
+        ?"<li>三項全達標裡最接近想要值的是："+revComboText(closestPass.params)+
+          "；"+revPredText(closestPass.pr)+"，與想要值差："+
+          revWantDiffText(closestPass.pr,want)+
+          "。想守住三目標就看這組，想盡可能靠近想要值就看 #1。</li>"
         :"")+
+      widenHtml+
       "<li>目前搜尋網格內模型預測範圍："+esc(rangeParts.join("；"))+"。</li>";
-  }
-  var closestPicked=null;
-  if(closestWant){
-    closestPicked=picked.slice().sort(function(a,b){
-      return (a.dist-b.dist)||(a.score-b.score);})[0];
   }
   var wantFilled=[],wantBlank=[];
   if(want.stress!==null)wantFilled.push("Stress "+fmtStress(want.stress));else wantBlank.push("Stress");
@@ -5459,9 +5576,10 @@ function runReverseInner(){
   var noPassHtml="";
   if(!passCount){
     var top=bestByScore;
-    noPassHtml="<li><b>達標程度最接近的一組</b>（"+revComboText(top.params)+"；下方卡片依可信度排序，名次不代表達標程度）："+revPredText(top.pr)+
-      "。<br>差多少："+revGapText(top.pr)+"。"+
-      (wantFilled.length?"<br>與想要值差："+revWantDiffText(top.pr,want)+"。":"")+"</li>";
+    /* 有想要值時 #1 已在想要值對照裡講明（最接近想要值、未達標哪項），不重複；
+       沒想要值時才列達標程度最接近的一組（卡片依可信度排序，名次不代表達標程度）。 */
+    noPassHtml=hasWant?"":"<li><b>達標程度最接近的一組</b>（"+revComboText(top.params)+"；下方卡片依可信度排序，名次不代表達標程度）："+revPredText(top.pr)+
+      "。<br>差多少："+revGapText(top.pr)+"。</li>";
     if(fixedList.length){
       var relax=revRelaxAnalysis(fixedList,fixedMap,want);
       var ranked=relax.slice().sort(function(a,b){
@@ -5511,13 +5629,19 @@ function runReverseInner(){
     '<ul class="tips">'+
     noPassHtml+
     "<li>"+fixedText+"LF Power 0 W、Platen Temp 250 °C 為機台固定。</li>"+
-    "<li>下面 "+picked.length+" 組候選<b>依可信度由高到低排序，#1 可信度最高</b>。"+
-    "可信度依模型預測不確定性計算（距最近實測、鄰近覆蓋、鄰近留一誤差），"+
-    "不確定性越小、可信度越高；每張卡都標可信度等級與百分比。</li>"+
+    (hasWant
+      ?"<li>下面 "+picked.length+" 組候選<b>依接近想要值的程度排序，#1 最接近想要值</b>"+
+        "（與想要值的距離為第一優先，三目標達標與可信度都不蓋過它；"+
+        "未全達標的照樣入選，卡片上標明哪一項未達標）。"+
+        "可信度依模型預測不確定性計算（距最近實測、鄰近覆蓋、鄰近留一誤差），"+
+        "只標在每張卡上供參考。</li>"
+      :"<li>下面 "+picked.length+" 組候選<b>依可信度由高到低排序，#1 可信度最高</b>。"+
+        "可信度依模型預測不確定性計算（距最近實測、鄰近覆蓋、鄰近留一誤差），"+
+        "不確定性越小、可信度越高；每張卡都標可信度等級與百分比。</li>")+
     (wantFilled.length
       ?"<li>想要的結果：<b>"+esc(wantFilled.join("、"))+"</b>"+
         (wantBlank.length?"；留空的 "+esc(wantBlank.join("、"))+
-          " 不列入想要值距離（只搜有填的），挑候選仍參考三目標達標程度，避免推斷出其他項爆掉的組合":"")+
+          " 不列入想要值距離（只搜有填的）":"")+
         "。</li>"
       :"<li>想要的結果三欄都留空：先依三目標達標程度挑出候選，再依可信度由高到低排序。</li>")+
     wantHtml+
@@ -5541,22 +5665,39 @@ function runReverseInner(){
     "</ul>";
   updateRevFixedSummary();
   updateWantEcho();
+  var widenBtn=$("revWidenBtn");
+  if(widenBtn&&revWidenTrial){
+    widenBtn.addEventListener("click",function(){
+      VARIABLE_PARAMS.forEach(function(p){
+        if(p.k==="n2"||Object.prototype.hasOwnProperty.call(fixedMap,p.k))return;
+        var ex=revWidenTrial.expanded[p.k];
+        if(!ex)return;
+        state.settings.ranges[p.k].qMin=p.k==="es"?roundES(ex[0]):ex[0];
+        state.settings.ranges[p.k].qMax=p.k==="es"?roundES(ex[1]):ex[1];
+      });
+      save();buildRevFixedSliders();renderSettings();runReverse();
+    });
+  }
   $("revGrid").innerHTML=picked.map(function(r,i){
     var pr=r.pr,p=r.params;
     var dep=pr.dr?t.thickness/pr.dr:null;
+    var failItems=[];
+    if(!checkStress(pr.stress))failItems.push("Stress ✗");
+    if(!checkU(pr.u))failItems.push("U% ✗");
+    if(!checkRI(pr.ri))failItems.push("RI ✗");
     return '<div class="rev'+(i===0?" top":"")+'">'+
       '<div><span class="rank">#'+(i+1)+'</span> '+
-      (checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri)
-        ?'<span class="badge pass">預測三項全達標</span>'
-        :'<span class="badge near">未全達標</span>')+' '+
+      (failItems.length
+        ?'<span class="badge near">未全達標：'+failItems.join("、")+'</span>'
+        :'<span class="badge pass">預測三項全達標</span>')+' '+
       (pr.extrap.length?'<span class="badge near">外推 '+esc(pr.extrap.join("、"))+'</span>'
                        :'<span class="badge info">內插</span>')+
       (pr.unknownEffect&&pr.unknownEffect.length
         ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知</span>':"")+
       ' <span class="badge '+(r.confLabel==="高"?"pass":(r.confLabel==="中"?"near":"fail"))+
       '">可信度 '+r.confLabel+' '+r.confPct+'%</span>'+
-      (i===0?' <span class="badge pass">可信度最高</span>':"")+
-      (r===closestPicked?' <span class="badge info">最接近想要值</span>':"")+'</div>'+
+      (i===0&&!hasWant?' <span class="badge pass">可信度最高</span>':"")+
+      (i===0&&hasWant?' <span class="badge info">最接近想要值</span>':"")+'</div>'+
       '<p class="sec-title">參數組合</p><div class="recipe-chips">'+PARAMS.map(function(pp){
         var role,cls;
         if(isFixedParam(pp.k)){role="機台固定";cls="rev-chip-machine";}
