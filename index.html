@@ -1212,6 +1212,17 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
 html[data-theme="dark"] .rev-chip-fixed .chip-role{color:#06202e}
 .rev-chip-inferred .chip-role{background:var(--ins-bg);color:var(--ins)}
 .rev-chip-machine .chip-role{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+/* 每組候選：每個參數為什麼這樣設（模型偏效應說明） */
+.rev-why{margin:6px 0 2px}
+.rev-why-row{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start;
+  padding:7px 0;border-bottom:1px dashed var(--line)}
+.rev-why-row:last-child{border-bottom:none}
+.rev-why-param{font-weight:800;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+.rev-why-param .chip-role{margin-left:4px}
+.rev-why-text{color:var(--muted);font-size:.92rem;line-height:1.72;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .rev-why-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
+}
 @media(max-width:640px){
   .rev-fixed-panel{padding:11px}
   .rev-fixed-actions button{flex:1 1 auto}
@@ -2136,7 +2147,7 @@ table.db.excel-db thead th{top:66px}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-sidebar-layout<br>側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-reverse-param-why<br>反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -4882,6 +4893,175 @@ function revRelaxRankKey(a,baseMinViol){
   if(a.bestPass)return [0,a.bestPass.distVal/a.p.searchStep,a.bestPass.r.score];
   return [1,-(baseMinViol-a.bestAny.viol),a.bestAny.viol];
 }
+/* ===== 每組候選：每個參數為什麼這樣設 =====
+   說明一律由目前擬合模型在這組附近的實際偏效應推導：其他參數不動，
+   把該參數調高／調低一格（搜尋步距）再 predict，看 Stress／U%／RI 往哪邊走、
+   離使用者目標（想要值＋三目標區間，權重同 revScore）變遠還是變近。
+   不寫模型算不出來的物理原理；無變異參數（如 N2）明講效應與方向不可估。 */
+var REV_WHY_OUTPUTS=[
+  {k:"stress",label:"Stress",check:function(v){return checkStress(v);}},
+  {k:"u",label:"U%",check:function(v){return checkU(v);}},
+  {k:"ri",label:"RI",check:function(v){return checkRI(v);}}
+];
+function revWhyPenalty(pr,want){
+  var t=targets(),pen={};
+  pen.stress=(want.stress!==null
+      ?Math.abs(OUT_DEFS.stress.trans(pr.stress)-OUT_DEFS.stress.trans(want.stress))*1.2:0)
+    +3*(pr.stress<t.stressLo?(t.stressLo-pr.stress)/1e9
+        :(pr.stress>t.stressHi?(pr.stress-t.stressHi)/1e9:0));
+  pen.u=(want.u!==null
+      ?Math.abs(OUT_DEFS.u.trans(pr.u)-OUT_DEFS.u.trans(want.u))*0.8:0)
+    +3*(pr.u>=t.uMax?(pr.u-t.uMax)/t.uMax:0);
+  pen.ri=(want.ri!==null?Math.abs(pr.ri-want.ri)/0.01:0)
+    +3*(pr.ri<t.riLo?(t.riLo-pr.ri)/0.02
+        :(pr.ri>t.riHi?(pr.ri-t.riHi)/0.02:0));
+  pen.total=pen.stress+pen.u+pen.ri;
+  return pen;
+}
+function revWhyEffectText(o,d){
+  if(o.k==="stress")
+    return "Stress "+(d>0?"+":"")+fmtStress(d)+(d<0?"（更負）":(d>0?"（較不負）":""));
+  if(o.k==="ri")return "RI "+(d>0?"+":"")+d.toFixed(4)+(d>0?"（上升）":(d<0?"（下降）":""));
+  return "U% "+(d>0?"+":"")+fmt(d,2)+(d>0?"（上升）":(d<0?"（下降）":""));
+}
+/* 鄰居組合哪個輸出離目標變遠最多；都沒變遠回傳 null */
+function revWhyWorseOutput(prCand,prNeigh,want){
+  var penC=revWhyPenalty(prCand,want),penN=revWhyPenalty(prNeigh,want);
+  var best=null,bestDiff=1e-9;
+  REV_WHY_OUTPUTS.forEach(function(o){
+    var diff=penN[o.k]-penC[o.k];
+    if(diff>bestDiff){bestDiff=diff;best=o;}
+  });
+  return best;
+}
+function revWhyWorsePhrase(prCand,prNeigh,want){
+  var o=revWhyWorseOutput(prCand,prNeigh,want);
+  if(o){
+    if(o.check(prCand[o.k])&&!o.check(prNeigh[o.k]))
+      return "會把 "+o.label+" 推出目標區間";
+    if(want[o.k]!==null)return "會讓 "+o.label+" 離你想要的值更遠";
+    return "會讓 "+o.label+" 離目標區間更遠";
+  }
+  if(prNeigh.dmin>prCand.dmin+1e-9)
+    return "三目標不變差，但離實測更遠、可信度較差";
+  return "整體排序會變差";
+}
+function revParamWhy(pp,r,want,fixedMap,step){
+  var v=r.params[pp.k],pr=r.pr;
+  var valTxt=fmtParamVal(pp.k,v)+" "+pp.unit;
+  if(isFixedParam(pp.k))
+    return "機台固定 "+valTxt+"，不參與調整；模型推斷其他參數時都以此為條件。";
+  var userFixed=Object.prototype.hasOwnProperty.call(fixedMap,pp.k);
+  var ob=model.observed[pp.k];
+  if(ob&&ob.min===ob.max){
+    var obTxt=fmtParamVal(pp.k,ob.min)+" "+pp.unit;
+    if(userFixed&&v!==ob.min)
+      return "你指定 "+valTxt+"，模型在此條件下推斷其他參數；但實測 "+pp.label+
+        " 全是 "+obTxt+"，它的效應與調高／調低的方向都不可估，預測中心仍以 "+
+        obTxt+" 計，這個值本身要靠實做驗證。";
+    if(userFixed)
+      return "你指定 "+valTxt+"，模型在此條件下推斷其他參數；實測也全是這個值、從未變過，"+
+        "效應與調高／調低的方向都不可估。";
+    return "實測全是 "+obTxt+"、從未變過，效應與調高／調低的方向都不可估；"+
+      "設在這裡是守住唯一實測條件，讓其他參數去對齊 Stress／U%／RI 目標。";
+  }
+  var delta=step||pp.searchStep;
+  var pPlus=Object.assign({},r.params);pPlus[pp.k]=v+delta;
+  var pMinus=Object.assign({},r.params);pMinus[pp.k]=v-delta;
+  if(pp.k==="sih4")pMinus[pp.k]=Math.max(1,pMinus[pp.k]);
+  var prPlus=predict(pPlus,{fast:true}),prMinus=predict(pMinus,{fast:true});
+  if(prPlus.stress===null||prMinus.stress===null||
+     prPlus.u===null||prMinus.u===null||prPlus.ri===null||prMinus.ri===null)
+    return (userFixed?"你指定 "+valTxt+"，模型在此條件下推斷其他參數；":"")+
+      "模型在這組附近算不出可靠的偏效應，方向先不下結論。";
+  /* 哪個輸出被這個參數推得最多（權重同 revScore 的想要值距離） */
+  var ranked=REV_WHY_OUTPUTS.map(function(o){
+    var mag;
+    if(o.k==="stress")
+      mag=Math.abs(OUT_DEFS.stress.trans(prPlus.stress)-OUT_DEFS.stress.trans(prMinus.stress))*1.2;
+    else if(o.k==="u")
+      mag=Math.abs(OUT_DEFS.u.trans(prPlus.u)-OUT_DEFS.u.trans(prMinus.u))*0.8;
+    else mag=Math.abs(prPlus.ri-prMinus.ri)/0.01;
+    return {o:o,mag:mag,dPlus:prPlus[o.k]-pr[o.k],dMinus:prMinus[o.k]-pr[o.k]};
+  }).sort(function(a,b){return b.mag-a.mag;});
+  var top=ranked[0],second=ranked[1];
+  var scoreC=revScore(pr,want).score,
+      scoreP=revScore(prPlus,want).score,
+      scoreM=revScore(prMinus,want).score;
+  /* 方向句至少列：影響最大的輸出、夠強的第二輸出，
+     以及「為什麼停在這裡」提到的那個變差輸出，避免說明與方向對不上 */
+  var showKeys={};
+  showKeys[top.o.k]=1;
+  if(second.mag>=top.mag*0.45&&second.mag>0.02)showKeys[second.o.k]=1;
+  if(!userFixed){
+    if(scoreP>scoreC+1e-9){
+      var worseP=revWhyWorseOutput(pr,prPlus,want);
+      if(worseP)showKeys[worseP.k]=1;
+    }
+    if(scoreM>scoreC+1e-9){
+      var worseM=revWhyWorseOutput(pr,prMinus,want);
+      if(worseM)showKeys[worseM.k]=1;
+    }
+  }
+  var show=ranked.filter(function(s){return showKeys[s.o.k];});
+  var dirText;
+  if(top.mag<0.02){
+    dirText="模型顯示它在這組附近對 Stress／U%／RI 的影響都很小，調高或調低一格三項幾乎不動";
+  }else{
+    dirText="調高一格到 "+fmtParamVal(pp.k,v+delta)+" "+pp.unit+"，模型估 "+
+      show.map(function(s){return revWhyEffectText(s.o,s.dPlus);}).join("、");
+    var monotonic=show.every(function(s){return s.dPlus*s.dMinus<=1e-12;});
+    if(monotonic)dirText+="，調低一格則大致反向";
+    else dirText+="；調低一格到 "+fmtParamVal(pp.k,pMinus[pp.k])+" "+pp.unit+" 則估 "+
+      show.map(function(s){return revWhyEffectText(s.o,s.dMinus);}).join("、")+
+      "，這附近不是單調、不能用單一方向概括";
+  }
+  var rg=state.settings.ranges[pp.k];
+  var atLo=!userFixed&&v<=rg.qMin+1e-9,atHi=!userFixed&&v>=rg.qMax-1e-9;
+  var why;
+  if(userFixed){
+    why="你指定 "+valTxt+"，模型在此條件下推斷其他參數，這組不會動它";
+  }else if(atLo&&atHi){
+    why="搜尋範圍只掃 "+valTxt+" 這個值";
+  }else if(atLo){
+    why="已貼搜尋下限 "+fmtParamVal(pp.k,rg.qMin)+" "+pp.unit+"，搜尋不會再往下掃"+
+      (scoreP>scoreC+1e-9?"，再調高"+revWhyWorsePhrase(pr,prPlus,want)
+        :"；單看這個參數調高一格排序略好，這組是整體分數排進前 8 的對照組合");
+  }else if(atHi){
+    why="已貼搜尋上限 "+fmtParamVal(pp.k,rg.qMax)+" "+pp.unit+"，搜尋不會再往上掃"+
+      (scoreM>scoreC+1e-9?"，再調低"+revWhyWorsePhrase(pr,prMinus,want)
+        :"；單看這個參數調低一格排序略好，這組是整體分數排進前 8 的對照組合");
+  }else if(scoreP>scoreC+1e-9&&scoreM>scoreC+1e-9){
+    why="停在 "+valTxt+" 是兩邊的平衡點：再調高"+revWhyWorsePhrase(pr,prPlus,want)+
+      "，再調低"+revWhyWorsePhrase(pr,prMinus,want);
+  }else if(scoreP>scoreC+1e-9){
+    why="停在 "+valTxt+" 主要是擋住調高那邊：再調高"+revWhyWorsePhrase(pr,prPlus,want)+
+      "；調低一格整體排序略好，這組排進前 8 靠的是整體組合分數";
+  }else if(scoreM>scoreC+1e-9){
+    why="停在 "+valTxt+" 主要是擋住調低那邊：再調低"+revWhyWorsePhrase(pr,prMinus,want)+
+      "；調高一格整體排序略好，這組排進前 8 靠的是整體組合分數";
+  }else{
+    why="單看這個參數，往兩邊調一格整體排序都略好，這組排進前 8 靠的是整體組合分數，"+
+      "把它當對照組合看、不要當單參數最優";
+  }
+  return why+"；"+dirText+"。";
+}
+function revWhyHtml(r,want,fixedMap,steps){
+  return '<p class="sec-title">每個參數為什麼這樣設</p><div class="rev-why">'+
+    PARAMS.map(function(pp){
+      var role,cls;
+      if(isFixedParam(pp.k)){role="機台固定";cls="rev-chip-machine";}
+      else if(Object.prototype.hasOwnProperty.call(fixedMap,pp.k)){role="你固定";cls="rev-chip-fixed";}
+      else{role="推斷";cls="rev-chip-inferred";}
+      return '<div class="rev-why-row '+cls+'" style="--pc:'+paramColorVar(pp.k)+'">'+
+        '<span class="rev-why-param">'+paramTag(pp.k,pp.label)+" <b>"+
+        fmtParamVal(pp.k,r.params[pp.k])+"</b>"+
+        '<span class="chip-role">'+role+"</span></span>"+
+        '<span class="rev-why-text">'+
+        esc(revParamWhy(pp,r,want,fixedMap,steps?steps[pp.k]:pp.searchStep))+
+        "</span></div>";
+    }).join("")+"</div>";
+}
 function runReverse(){
   try{
     runReverseInner();
@@ -5055,6 +5235,7 @@ function runReverseInner(){
           paramTag(pp.k,pp.label)+" <b>"+fmtParamVal(pp.k,p[pp.k])+"</b>"+
           '<span class="chip-role">'+role+"</span></span>";
       }).join("")+'</div>'+
+      revWhyHtml(r,want,fixedMap,prepared.steps)+
       '<p class="sec-title">預測結果</p><div class="out-rows">'+
       '<div class="out-row"><span class="o-k">'+markHtml(checkStress(pr.stress))+' Stress</span><span class="o-v mono">'+fmtStress(pr.stress)+'</span></div>'+
       '<div class="out-row"><span class="o-k">'+markHtml(checkU(pr.u))+' U%</span><span class="o-v mono">'+fmt(pr.u,2)+'</span></div>'+
