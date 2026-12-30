@@ -58,7 +58,7 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0}
 .controls .fld{display:flex;flex-direction:column;gap:4px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:6px 0 2px}
-.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--panel)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--panel)}
 .dot.faded-dot{opacity:.25}
 .legend-note{font-size:.86rem;color:var(--muted);line-height:1.6;margin:4px 0 2px}
 .segmented{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
@@ -75,8 +75,35 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 .baseline-info{font-size:.9rem;line-height:1.65;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0 2px}
 #chartBox svg,#relChartBox svg{width:100%;height:auto;display:block}
 #chartBox .pt,#relChartBox .pt{cursor:pointer}
-#chartBox .pt:focus,#relChartBox .pt:focus{outline:none;stroke:var(--accent2);stroke-width:3}
-#chartBox .pt.selected,#relChartBox .pt.selected{stroke:var(--accent2);stroke-width:3}
+#chartBox .pt:focus,#relChartBox .pt:focus{outline:none;stroke:var(--accent2);stroke-width:2}
+#chartBox .pt.selected,#relChartBox .pt.selected{stroke:var(--accent2);stroke-width:2}
+#chartBox .pt-hit,#relChartBox .pt-hit{cursor:pointer}
+.chart-tools{display:flex;justify-content:flex-end;margin:8px 0 4px}
+.chart-tools button{min-height:40px;padding:7px 14px;font-weight:700}
+.chart-zoom-back{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  background:rgba(8,18,26,.62);padding:12px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.chart-zoom-back.open{display:flex}
+.chart-zoom-modal{background:var(--panel);color:var(--ink);width:min(1500px,97vw);max-height:94dvh;
+  overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;box-shadow:0 24px 60px rgba(16,24,40,.35)}
+.chart-zoom-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chart-zoom-head h2{margin:0;flex:1 1 180px}
+.chart-zoom-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chart-zoom-controls button{min-height:42px;min-width:44px;padding:7px 13px;font-weight:700}
+.chart-zoom-hint{margin:6px 0 8px;color:var(--muted);font-size:.9rem;line-height:1.55}
+.chart-zoom-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);min-height:0}
+.chart-zoom-body svg{display:block;height:auto;max-width:none}
+.chart-zoom-body .pt{cursor:pointer}
+.chart-zoom-body .pt:focus{outline:none;stroke:var(--accent2);stroke-width:2}
+.chart-zoom-body .pt.selected{stroke:var(--accent2);stroke-width:2}
+.chart-zoom-body .pt-hit{cursor:pointer}
+@media(max-width:640px){
+  .chart-zoom-back{padding:6px}
+  .chart-zoom-modal{width:98vw;max-height:96dvh;padding:10px}
+  .chart-zoom-controls button{min-height:44px}
+}
 .method-segmented{display:flex;flex-wrap:wrap}
 .method-segmented button{flex:1 1 150px;white-space:normal;line-height:1.35;padding:9px 10px}
 .method-desc{font-size:.9rem;line-height:1.65;color:var(--muted);margin:9px 0 0}
@@ -1763,6 +1790,7 @@ table.db.excel-db thead th{top:66px}
         <span id="chartParamTag"></span><span id="chartNote"></span>
       </div>
       <div class="legend-note read" id="legendNote"></div>
+      <div class="chart-tools"><button type="button" data-chart-zoom="chartBox" data-chart-title="趨勢折線圖" title="展開放大查看趨勢圖">⛶ 放大圖表</button></div>
       <div id="chartBox"></div>
       <div class="point-detail read" id="pointDetail"><p class="lead">懸停或點圖上的點（淡化點也可以）。</p><p>這裡會列出該筆原始值、對齊後值、調整量與全部參數。<br>點選只看明細，不會立即載入預測區。</p></div>
     </section>
@@ -1854,6 +1882,7 @@ table.db.excel-db thead th{top:66px}
         <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
         <span id="relParamTag"></span><span id="relNote"></span>
       </div>
+      <div class="chart-tools"><button type="button" data-chart-zoom="relChartBox" data-chart-title="參數關係圖" title="展開放大查看參數關係圖">⛶ 放大圖表</button></div>
       <div id="relChartBox"></div>
       <div class="point-detail read" id="relDetail"><p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p></div>
       <div class="excluded-list" id="excludedList"></div>
@@ -1980,6 +2009,7 @@ table.db.excel-db thead th{top:66px}
         <div class="fld"><label for="mapX">X 軸參數</label><select id="mapX"></select></div>
         <div class="fld"><label for="mapY">Y 軸參數</label><select id="mapY"></select></div>
       </div>
+      <div class="chart-tools"><button type="button" data-chart-zoom="uncMapBox" data-chart-title="不確定性地圖" title="展開放大查看不確定性地圖">⛶ 放大圖表</button></div>
       <div id="uncMapBox"></div>
       <div class="legend">
         <span>顏色越深＝不確定性越高（離實測越遠、鄰近覆蓋越少）</span>
@@ -2147,7 +2177,7 @@ table.db.excel-db thead th{top:66px}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-reverse-param-why<br>反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-es-integer-chart-zoom<br>ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -2163,6 +2193,21 @@ table.db.excel-db thead th{top:66px}
       <button id="modalCancel">取消</button>
       <button class="danger" id="modalDelete">刪除這筆</button>
     </div>
+  </div>
+</div>
+<div class="chart-zoom-back" id="chartZoomBack" aria-hidden="true">
+  <div class="chart-zoom-modal" role="dialog" aria-modal="true" aria-labelledby="chartZoomTitle">
+    <div class="chart-zoom-head">
+      <h2 id="chartZoomTitle">圖表放大</h2>
+      <div class="chart-zoom-controls">
+        <button type="button" id="chartZoomOut" aria-label="縮小圖表">－</button>
+        <button type="button" id="chartZoomReset" aria-label="圖表回到適合寬度">100%</button>
+        <button type="button" id="chartZoomIn" aria-label="再放大圖表">＋</button>
+        <button type="button" id="chartZoomClose">關閉 ✕</button>
+      </div>
+    </div>
+    <p class="chart-zoom-hint">放大後可滑動查看曲線、目標帶、圓點與數值；點圓點會回到原圖顯示該筆明細。按關閉、點背景或 Esc 回到原版面。</p>
+    <div class="chart-zoom-scroll" id="chartZoomScroll"><div class="chart-zoom-body" id="chartZoomBody"></div></div>
   </div>
 </div>
 
@@ -2286,7 +2331,7 @@ var PARAMS = [
   {k:"pressure",label:"Pressure",unit:"mT",step:25,searchStep:50,def:1000,slider:[700,1600],search:[900,1100]},
   {k:"lf",label:"LF RF Power",unit:"W",step:5,searchStep:25,def:0,slider:[0,0],search:[0,0]},
   {k:"hf",label:"HF RF Power",unit:"W",step:5,searchStep:25,def:250,slider:[150,450],search:[225,325]},
-  {k:"es",label:"ES",unit:"mm",step:0.5,searchStep:0.5,def:16,slider:[12,22],search:[14,17]},
+  {k:"es",label:"ES",unit:"mm",step:1,searchStep:1,def:16,slider:[12,22],search:[14,17]} /* ES 沒有小數點：整數、步距 1 */,
   {k:"temp",label:"Platen Temp",unit:"°C",step:5,searchStep:25,def:250,slider:[250,250],search:[250,250]}
 ];
 /* 機台固定條件：LF Power 固定 0、Platen Temp 固定 250，不會變。
@@ -2295,8 +2340,19 @@ var PARAMS = [
 var FIXED_PARAMS={lf:0,temp:250};
 function isFixedParam(k){return Object.prototype.hasOwnProperty.call(FIXED_PARAMS,k);}
 var VARIABLE_PARAMS=PARAMS.filter(function(p){return !isFixedParam(p.k);});
+/* ES（mm）沒有小數點：所有 ES 值一律正規化為整數（四捨五入） */
+function roundES(v){
+  if(v===null||v===undefined||v==="")return v;
+  var n=Number(v);
+  return isFinite(n)?Math.round(n):v;
+}
+function normalizeESParams(p){
+  if(p&&p.es!==null&&p.es!==undefined)p.es=roundES(p.es);
+  return p;
+}
 function applyFixedParams(p){
   Object.keys(FIXED_PARAMS).forEach(function(k){p[k]=FIXED_PARAMS[k];});
+  normalizeESParams(p); /* 候選／待做／套用配方等一律 ES 整數 */
   return p;
 }
 var YOPTS = [
@@ -2729,6 +2785,7 @@ function rowFromCells(cells,keys){
     var f=fieldDef(k);if(!f)return;
     var v=cells[i]===undefined||cells[i]===null?"":String(cells[i]).trim();
     r[k]= f.type==="text" ? v : parseNum(v);
+    if(k==="es")r.es=roundES(r.es);
   });
   return normalizeRowDR(r);
 }
@@ -2758,6 +2815,12 @@ function loadState(){
     s.settings.ranges={};
     PARAMS.forEach(function(p){
       s.settings.ranges[p.k]=Object.assign({},d.ranges[p.k],storedRanges[p.k]||{});
+      if(p.k==="es"){ /* ES 整數：舊存檔的滑桿／搜尋範圍一律取整 */
+        ["sMin","sMax","qMin","qMax"].forEach(function(key){
+          if(isFinite(Number(s.settings.ranges.es[key])))
+            s.settings.ranges.es[key]=roundES(s.settings.ranges.es[key]);
+        });
+      }
       if(isFixedParam(p.k)){ /* 機台固定：舊存檔的範圍一律鎖回固定值 */
         var fv=FIXED_PARAMS[p.k];
         s.settings.ranges[p.k]={sMin:fv,sMax:fv,qMin:fv,qMax:fv};
@@ -2772,7 +2835,7 @@ function loadState(){
       var cur=(storedRevFixed[p.k]&&typeof storedRevFixed[p.k]==="object")?storedRevFixed[p.k]:{};
       var v=Number(cur.value);
       if(!isFinite(v))v=isFinite(Number(s.forward[p.k]))?Number(s.forward[p.k]):p.def;
-      s.revFixed[p.k]={on:cur.on===true,value:v};
+      s.revFixed[p.k]={on:cur.on===true,value:(p.k==="es"?roundES(v):v)};
     });
     /* 舊版未調整過的預設組合，改回預設基準 SiH4 300、HF 250 */
     if(s.forward.sih4===200&&s.forward.nh3===600&&s.forward.n2===4000&&
@@ -2801,6 +2864,7 @@ function loadState(){
         if(!(k in r)||r[k]===undefined)r[k]=null;
       });
       if(!("apc" in r)||r.apc===undefined||r.apc===null)r.apc="";
+      r.es=roundES(r.es); /* ES 整數：舊存檔小數 ES 取整 */
       if(r.code===undefined||r.code===null)r.code="";
       if(r.date===undefined||r.date===null)r.date="";
       normalizeRowDR(r); /* 舊存檔 D/R 與自動值不一致者標 †，以自動值為準 */
@@ -2835,6 +2899,8 @@ function loadState(){
       yMin:(typeof s.rel.yMin==='number'&&isFinite(s.rel.yMin))?s.rel.yMin:null,
       yMax:(typeof s.rel.yMax==='number'&&isFinite(s.rel.yMax))?s.rel.yMax:null
     };
+    if(s.rel.x==="es"){s.rel.xMin=roundES(s.rel.xMin);s.rel.xMax=roundES(s.rel.xMax);}
+    if(s.rel.y==="es"){s.rel.yMin=roundES(s.rel.yMin);s.rel.yMax=roundES(s.rel.yMax);}
     return s;
   }catch(e){return fallback;}
 }
@@ -2873,7 +2939,7 @@ function fmtCell(k,v){
   if(k==="u") return Number(v).toFixed(4).replace(/0+$/,"").replace(/\.$/,"");
   if(k==="thickness") return fmt(v,Number.isInteger(v)?0:2);
   if(k==="dr") return fmt(v,2);
-  if(k==="es") return fmt(v,Number.isInteger(v)?0:1);
+  if(k==="es") return fmt(Math.round(Number(v)),0); /* ES 整數顯示，不出小數點 */
   if(k==="lfReflect"||k==="hfReflect") return fmt(v,Number.isInteger(v)?0:2);
   return fmt(v,Number.isInteger(v)?0:2);
 }
@@ -3043,6 +3109,7 @@ function buildModel(){
   var medians={};
   PARAMS.forEach(function(p){
     medians[p.k]=median(rows.map(function(r){return r[p.k];}).filter(function(v){return v!==null&&v!==undefined;}));
+    if(p.k==="es")medians.es=roundES(medians.es); /* ES 缺值補中位數也取整 */
   });
   function paramsOf(r){
     var p={};
@@ -3382,6 +3449,15 @@ function niceTicks(lo,hi,n){
   for(var v=start;v<=hi+1e-9;v+=step) ticks.push(Math.round(v/step)*step);
   return ticks;
 }
+/* ES 軸刻度：只用整數，範圍大時步距取整數倍（至少 1） */
+function integerTicks(lo,hi,n){
+  var span=hi-lo;
+  var step=Math.max(1,Math.ceil(span/Math.max(1,n||6)));
+  var ticks=[],start=Math.ceil(lo/step)*step;
+  for(var v=start;v<=hi+1e-9;v+=step)ticks.push(Math.round(v));
+  if(!ticks.length)ticks.push(Math.round(lo));
+  return ticks;
+}
 /* 同基準判定：只比 X 軸以外的其他可變參數，必須與正向預測 recipe 完全相同；
    任一其他可變參數未記錄都不能算同基準。LF／Temp 是機台固定條件，不列入判定。 */
 function baselineClass(r,xk,baseline){
@@ -3473,7 +3549,7 @@ function selectedLinkSvg(cx,cy,oy,label,W){
   var ty=Math.max(24,Math.min(402,oy+4));
   return '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+oy.toFixed(1)+
     '" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
-    '<circle cx="'+cx.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="6.5" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>'+
+    '<circle cx="'+cx.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="4.5" fill="none" stroke="var(--accent2)" stroke-width="2"/>'+
     '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="15" text-anchor="'+anchor+
     '" fill="var(--accent2)" font-weight="700" stroke="var(--panel)" stroke-width="3.5" style="paint-order:stroke">'+
     esc(label)+'</text>';
@@ -3722,8 +3798,8 @@ function renderChart(opts){
   /* 外推區 */
   if(ob.min>xLo) s+='<rect x="'+X(xLo)+'" y="'+mT+'" width="'+(X(ob.min)-X(xLo))+'" height="'+ih+'" fill="url(#hatch)"/>';
   if(ob.max<xHi) s+='<rect x="'+X(ob.max)+'" y="'+mT+'" width="'+(X(xHi)-X(ob.max))+'" height="'+ih+'" fill="url(#hatch)"/>';
-  if(ob.min>xLo) s+='<text x="'+(X(xLo)+5)+'" y="'+(mT+15)+'" font-size="15" fill="var(--near)" font-weight="700">外推 &lt;'+ob.min+'</text>';
-  if(ob.max<xHi) s+='<text x="'+(X(xHi)-5)+'" y="'+(mT+15)+'" font-size="15" text-anchor="end" fill="var(--near)" font-weight="700">外推 &gt;'+ob.max+'</text>';
+  if(ob.min>xLo) s+='<text x="'+(X(xLo)+5)+'" y="'+(mT+15)+'" font-size="15" fill="var(--near)" font-weight="700">外推 &lt;'+fmtCell(xk,ob.min)+'</text>';
+  if(ob.max<xHi) s+='<text x="'+(X(xHi)-5)+'" y="'+(mT+15)+'" font-size="15" text-anchor="end" fill="var(--near)" font-weight="700">外推 &gt;'+fmtCell(xk,ob.max)+'</text>';
   /* 目標色帶 */
   if(band){
     var bTop=Yp(Math.max(band[0],band[1])),bBot=Yp(Math.min(band[0],band[1]));
@@ -3754,7 +3830,8 @@ function renderChart(opts){
   if(logX){
     xTicks=[10,15,20,30,50,75,100,150,200,250,300,400].filter(function(v){return v>=xLo&&v<=xHi;});
     if(xTicks.length<3)xTicks=niceTicks(xLo,xHi,6);
-  }else xTicks=niceTicks(xLo,xHi,7);
+  }else if(xk==="es")xTicks=integerTicks(xLo,xHi,7); /* ES 軸只顯示整數刻度 */
+  else xTicks=niceTicks(xLo,xHi,7);
   xTicks.forEach(function(v){
     s+='<line x1="'+X(v)+'" y1="'+mT+'" x2="'+X(v)+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
     s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
@@ -3789,7 +3866,7 @@ function renderChart(opts){
   var curY= yk==="thickness"?(curPr.dr!==null?curPr.dr*state.depInput:null):curPr[yk];
   if(curY!==null&&curP[xk]>=xLo&&curP[xk]<=xHi){
     s+='<line x1="'+X(curP[xk])+'" y1="'+mT+'" x2="'+X(curP[xk])+'" y2="'+(mT+ih)+'" stroke="'+paramColorVar(xk)+'" stroke-width="1.8" stroke-dasharray="4 4"/>';
-    s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.8"/>';
+    s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="5" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.2"/>';
     s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="14" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
   }
   /* 點（同 X 值微錯開避免完全重疊）；淡化點先畫，同基準實色點在上層。
@@ -3823,6 +3900,8 @@ function renderChart(opts){
       (al.factor!==null?"（×"+al.factor.toFixed(3)+"）":"")+"\n"+
       paramDiffLines(r,xk,baseline).join("\n")+
       "\n點選只看明細，不立即載入預測區";
+    s+='<circle class="pt-hit" data-id="'+r.id+'" aria-hidden="true" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
+       '" r="10" fill="transparent" stroke="none"><title>'+esc(title)+'</title></circle>';
     s+='<circle class="pt'+(faded?" faded":" same")+(r.id===selectedPointId?" selected":"")+
        '" data-id="'+r.id+
        '" data-same="'+(cls.same?"1":"0")+'" data-cx="'+cx.toFixed(1)+'" data-cy="'+cy.toFixed(1)+
@@ -3832,9 +3911,9 @@ function renderChart(opts){
            "，對齊後值 "+fmtCell(yk,al.aligned)+"，調整量 "+fmtSignedY(yk,al.adjustment)+"，"+
            (cls.same?"與基準相同組合":"與基準不同組合"))+
        '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
-       '" r="'+(faded?"5.5":"6.5")+'" fill="'+(excluded?"var(--panel)":colorOf[st])+
+       '" r="'+(faded?"2.8":"3.3")+'" fill="'+(excluded?"var(--panel)":colorOf[st])+
        '" fill-opacity="'+(excluded?"0.55":(faded?"0.16":"0.92"))+'" stroke="'+(excluded?"var(--ins)":(faded?"var(--muted)":"var(--panel)"))+
-       '" stroke-opacity="'+(faded&&!excluded?"0.45":"1")+'" stroke-width="'+(excluded?"2":(faded?"1.2":"1.8"))+'">'+
+       '" stroke-opacity="'+(faded&&!excluded?"0.45":"1")+'" stroke-width="'+(excluded?"1.2":(faded?"0.9":"1.1"))+'">'+
        '<title>'+esc(title)+'</title></circle>'+
        (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12.5" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
   });
@@ -3853,9 +3932,9 @@ function renderChart(opts){
   $("chartNote").textContent=pts.length+" 個"+(alignedMode?"對齊基準點（模型計算）":"原始實測點")+
     "；"+FIT_METHODS[state.fitMethod].label+
     (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"")+
-    (ob.min===ob.max?"；"+xParam.label+" 在數據中沒有變化（全是 "+ob.min+"），曲線僅供參考":"；實測 "+xParam.label+" 範圍 "+ob.min+"～"+ob.max)+
+    (ob.min===ob.max?"；"+xParam.label+" 在數據中沒有變化（全是 "+fmtCell(xk,ob.min)+"），曲線僅供參考":"；實測 "+xParam.label+" 範圍 "+fmtCell(xk,ob.min)+"～"+fmtCell(xk,ob.max))+
     (yk==="thickness"?"；曲線與對齊厚度以 Dep_Time "+state.depInput+" 秒計":"");
-  Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt"),function(el){
+  Array.prototype.forEach.call($("chartBox").querySelectorAll(".pt,.pt-hit"),function(el){
     function show(restoreFocus){
       var r=state.rows.filter(function(x){return x.id===el.getAttribute("data-id");})[0];
       if(!r)return;
@@ -3911,6 +3990,7 @@ function relPlotVal(k,v){
 }
 function relIsLog(k){return k==="sih4"||k==="u";}
 function relTickLabel(k,pv){
+  if(k==="es")return fmt(Math.round(pv),0); /* ES 軸整數 */
   if(k==="stress")return fmtStress(pv*1e9);
   if(k==="ri")return pv.toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
   if(k==="u")return fmt(Math.pow(10,pv),Math.pow(10,pv)<10?1:0);
@@ -4003,7 +4083,8 @@ function renderRelation(){
   [["relXMin",rel.xMin,xk],["relXMax",rel.xMax,xk],["relYMin",rel.yMin,yk],["relYMax",rel.yMax,yk]].forEach(function(pair){
     var inp=$(pair[0]);
     if(document.activeElement!==inp)
-      inp.value=pair[1]===null?"":(pair[2]==="stress"?fmtStress(pair[1]):String(pair[1]));
+      inp.value=pair[1]===null?"":(pair[2]==="stress"?fmtStress(pair[1])
+        :(pair[2]==="es"?String(roundES(pair[1])):String(pair[1])));
   });
   var baseline=Object.assign({},state.forward);
   var xIsParam=xd.kind==="param",yIsParam=yd.kind==="param";
@@ -4165,7 +4246,8 @@ function renderRelation(){
     var auto=idx<2?xAuto:yAuto,k=idx<2?xk:yk;
     var pv=auto[idx%2];
     var raw=k==="stress"?pv*1e9:(relIsLog(k)?Math.pow(10,pv):pv);
-    $(id).placeholder="自動（約 "+(k==="stress"?fmtStress(raw):fmt(raw,Math.abs(raw)<10?3:1))+"）";
+    $(id).placeholder="自動（約 "+(k==="stress"?fmtStress(raw)
+      :(k==="es"?fmt(Math.round(raw),0):fmt(raw,Math.abs(raw)<10?3:1)))+"）";
   });
   var W=920,H=440,mL=102,mR=18,mT=16,mB=56,iw=W-mL-mR,ih=H-mT-mB;
   function X(v){return mL+(relPlotVal(xk,v)-xRange[0])/(xRange[1]-xRange[0])*iw;}
@@ -4212,6 +4294,7 @@ function renderRelation(){
   }
   /* 格線與刻度 */
   function ticksFor(k,range){
+    if(k==="es")return integerTicks(range[0],range[1],6); /* ES 軸只用整數刻度 */
     if(k==="u")return [0.5,1,2,4.5,10,20,50,100]
       .map(function(v){return relPlotVal(k,v);})
       .filter(function(pv){return pv>=range[0]&&pv<=range[1];});
@@ -4275,7 +4358,7 @@ function renderRelation(){
   }
   var curX=curVal(xk),curY=curVal(yk);
   if(curX!==null&&curY!==null&&isFinite(curX)&&isFinite(curY)){
-    s+='<circle cx="'+X(curX).toFixed(1)+'" cy="'+Y(curY).toFixed(1)+'" r="7.5" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.8">'+
+    s+='<circle cx="'+X(curX).toFixed(1)+'" cy="'+Y(curY).toFixed(1)+'" r="5.5" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.2">'+
        '<title>目前預測區配方：'+esc(axisName(xk))+" "+esc(relValueText(xk,curX))+"、"+esc(axisName(yk))+" "+esc(relValueText(yk,curY))+"</title></circle>";
   }
   /* 實測點 */
@@ -4289,14 +4372,16 @@ function renderRelation(){
     var title=r.date+" "+(r.code||"")+"（"+STATUS_LABEL[st]+(excluded?"；✕ 已排除擬合（雜訊點）":"；參與擬合")+"）\n"+
       axisName(xk)+" 原始值="+relValueText(xk,r[xk])+"\n"+axisName(yk)+" 原始值="+relValueText(yk,r[yk])+
       (pos.alignedText?"\n"+pos.alignedText:"")+"\n點選看明細，可標記雜訊或恢復";
+    s+='<circle class="pt-hit" data-id="'+r.id+'" aria-hidden="true" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+
+       '" r="10" fill="transparent" stroke="none"><title>'+esc(title)+'</title></circle>';
     s+='<circle class="pt'+(r.id===selectedRelId?" selected":"")+'" data-id="'+r.id+
        '" tabindex="0" role="button" aria-label="'+
        esc(r.date+" "+(r.code||"")+"，"+axisName(xk)+" "+relValueText(xk,r[xk])+"，"+axisName(yk)+" "+relValueText(yk,r[yk])+
            (excluded?"，已排除擬合":""))+
-       '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6.5" fill="'+(excluded?"var(--panel)":colorOf[st])+
+       '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="3.3" fill="'+(excluded?"var(--panel)":colorOf[st])+
        '" fill-opacity="'+(excluded?"0.55":"0.92")+'" stroke="'+(excluded?"var(--ins)":"var(--panel)")+
-       '" stroke-width="'+(excluded?"2":"1.8")+'"><title>'+esc(title)+"</title></circle>"+
-       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12.5" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
+       '" stroke-width="'+(excluded?"1.2":"1.1")+'"><title>'+esc(title)+'</title></circle>'+
+       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+2.8).toFixed(1)+'" font-size="8" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
   });
   /* 選取點連回原始位置 */
   var selRow=selectedRelId?pts.filter(function(r){return r.id===selectedRelId;})[0]:null;
@@ -4308,7 +4393,7 @@ function renderRelation(){
        '" x2="'+X(sp.raw.x).toFixed(1)+'" y2="'+Y(sp.raw.y).toFixed(1)+
        '" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
        '<circle cx="'+X(sp.raw.x).toFixed(1)+'" cy="'+Y(sp.raw.y).toFixed(1)+
-       '" r="6.5" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>';
+       '" r="4.5" fill="none" stroke="var(--accent2)" stroke-width="2"/>';
   }
   s+='<g id="relSelectedLink">'+ghostSvg(selRow)+"</g>";
   s+="</g></svg>";
@@ -4331,7 +4416,7 @@ function renderRelation(){
   $("relNote").textContent=pts.length+" 筆有 X／Y 值"+
     (hiddenN?"；"+hiddenN+" 筆在目前軸範圍外（調軸範圍或按自動可看回）":"")+
     (state.excludedIds.length?"；已排除 "+state.excludedIds.length+" 筆":"");
-  Array.prototype.forEach.call(box.querySelectorAll(".pt"),function(el){
+  Array.prototype.forEach.call(box.querySelectorAll(".pt,.pt-hit"),function(el){
     function show(){
       var r=state.rows.filter(function(x){return x.id===el.getAttribute("data-id");})[0];
       if(!r)return;
@@ -4383,7 +4468,9 @@ function buildSliders(){
       rafCoalesce("charts",function(){renderChart();renderRelation();});
     });
     num.addEventListener("change",function(){
-      var v=Number(num.value);if(!isFinite(v))return;
+      if(num.value===""){num.value=state.forward[p.k];return;}
+      var v=Number(num.value);if(!isFinite(v)){num.value=state.forward[p.k];return;}
+      if(p.k==="es"){v=roundES(v);num.value=v;} /* ES 整數 */
       state.forward[p.k]=v;rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));save();
       renderForward();renderChart();renderRelation();
     });
@@ -4594,7 +4681,7 @@ function ensureRevFixed(){
     var cur=(state.revFixed[p.k]&&typeof state.revFixed[p.k]==="object")?state.revFixed[p.k]:{};
     var v=Number(cur.value);
     if(!isFinite(v))v=isFinite(Number(state.forward[p.k]))?Number(state.forward[p.k]):p.def;
-    state.revFixed[p.k]={on:cur.on===true,value:v};
+    state.revFixed[p.k]={on:cur.on===true,value:(p.k==="es"?roundES(v):v)};
   });
   return state.revFixed;
 }
@@ -4610,6 +4697,7 @@ function revFixedMap(){
 }
 function fmtParamVal(k,v){
   if(v===null||v===undefined||!isFinite(v))return "—";
+  if(k==="es")return fmt(Math.round(Number(v)),0); /* ES 整數顯示 */
   if(Number.isInteger(v))return fmt(v,0);
   return fmt(v,Math.abs(v*10-Math.round(v*10))<1e-9?1:2);
 }
@@ -4692,8 +4780,10 @@ function buildRevFixedSliders(){
       if(state.revFixed[p.k].on)runReverse();
     });
     num.addEventListener("change",function(){
+      if(num.value===""){num.value=state.revFixed[p.k].value;return;}
       var v=Number(num.value);
       if(!isFinite(v)){num.value=state.revFixed[p.k].value;return;}
+      if(p.k==="es"){v=roundES(v);num.value=v;} /* ES 整數 */
       state.revFixed[p.k].value=v;
       rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));
       save();syncRow();
@@ -4706,7 +4796,7 @@ function setRevFixedPreset(preset){
   ensureRevFixed();
   VARIABLE_PARAMS.forEach(function(p){
     if(Object.prototype.hasOwnProperty.call(preset,p.k)){
-      state.revFixed[p.k]={on:true,value:preset[p.k]};
+      state.revFixed[p.k]={on:true,value:(p.k==="es"?roundES(preset[p.k]):preset[p.k])};
     }else{
       state.revFixed[p.k].on=false;
     }
@@ -4739,10 +4829,12 @@ function revLists(fixedMap){
   PARAMS.forEach(function(p){
     steps[p.k]=p.searchStep;
     if(Object.prototype.hasOwnProperty.call(fixedMap,p.k)){
-      lists[p.k]=[fixedMap[p.k]];
+      lists[p.k]=[p.k==="es"?roundES(fixedMap[p.k]):fixedMap[p.k]];
     }else{
       var rg=state.settings.ranges[p.k];
       lists[p.k]=gridValues(rg.qMin,rg.qMax,steps[p.k]);
+      if(p.k==="es")lists.es=lists.es.map(roundES)
+        .filter(function(v,i,a){return a.indexOf(v)===i;}); /* ES 網格只掃整數 */
     }
   });
   return {lists:lists,steps:steps};
@@ -4853,6 +4945,7 @@ function revRelaxValues(p,fixedValue){
       vals.push(Math.round(v*1000)/1000);
     }
   }
+  if(p.k==="es"){fixedValue=roundES(fixedValue);vals=vals.map(roundES);}
   var seen={},out=[];
   vals.forEach(function(v){
     if(Math.abs(v-fixedValue)<=1e-9||seen[v])return;
@@ -5476,7 +5569,7 @@ function generateSuggestions(){
   var boundaryPool=[];
   [180,190,200,210,220].forEach(function(sih4){
     [225,250,275,300].forEach(function(hf){
-      [14,14.5,15,15.5,16].forEach(function(es){
+      [14,15,16].forEach(function(es){ /* ES 整數候選 */
         [950,1000,1050].forEach(function(pressure){
           var p=Object.assign({},anchor,{sih4:sih4,hf:hf,es:es,pressure:pressure});
           if(seen[paramsKey(p)])return;
@@ -6408,11 +6501,21 @@ function renderUncertaintyMap(){
           "，鄰近覆蓋 "+unc.neighbors+" 筆")+'</title></rect>';
     }
   }
+  if(xk==="es"||yk==="es"){ /* ES 軸只顯示整數刻度 */
+    if(xk==="es")integerTicks(xr[0],xr[1],6).forEach(function(xv){
+      s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+
+        fmt(xv,0)+'</text>';
+    });
+    if(yk==="es")integerTicks(yr[0],yr[1],6).forEach(function(yv){
+      s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+
+        fmt(yv,0)+'</text>';
+    });
+  }
   for(var ti=0;ti<=4;ti++){
     var xv=xVal(ti/4),yv=yVal(ti/4);
-    s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+
+    if(xk!=="es")s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+
       fmt(xv,Number.isInteger(xv)?0:1)+'</text>';
-    s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+
+    if(yk!=="es")s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+
       fmt(yv,Number.isInteger(yv)?0:1)+'</text>';
   }
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
@@ -6424,7 +6527,7 @@ function renderUncertaintyMap(){
     if(r[xk]===null||r[xk]===undefined||r[yk]===null||r[yk]===undefined)return;
     if(r[xk]<xr[0]||r[xk]>xr[1]||r[yk]<yr[0]||r[yk]>yr[1])return;
     s+='<circle cx="'+X(r[xk]).toFixed(1)+'" cy="'+Y(r[yk]).toFixed(1)+
-      '" r="4.5" fill="var(--panel)" fill-opacity="0.9" stroke="var(--ink)" stroke-width="1.4"><title>'+
+      '" r="2.3" fill="var(--panel)" fill-opacity="0.9" stroke="var(--ink)" stroke-width="1"><title>'+
       esc(r.date+" "+(r.code||"")+" "+xParam.label+" "+fmtCell(xk,r[xk])+"、"+yParam.label+" "+fmtCell(yk,r[yk]))+
       '</title></circle>';
   });
@@ -6614,6 +6717,7 @@ function openEditor(id,opts){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
     if(!r&&PARAMS.some(function(p){return p.k===f.k;}))v=state.forward[f.k];
     if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
+    if(f.k==="es"&&v!=="")v=roundES(v); /* ES 整數 */
     if(f.k==="dr"){ /* 自動計算、不可手打：依目前 Thickness／Dep_Time 顯示 */
       var thick0=r?r.thickness:(opts.prefill?opts.prefill.thickness:null);
       var dep0=r?r.dep:(opts.prefill?opts.prefill.dep:null);
@@ -6629,7 +6733,7 @@ function openEditor(id,opts){
         fmt(r.drImported,2)+'，與自動計算不一致，已以自動值取代">† 原匯入 '+
         fmt(r.drImported,2)+' 已取代</span>':"")+
       '</label>'+
-      '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+
+      '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.k==="es"?'inputmode="numeric" title="ES 只能整數 mm"':(f.type==="num"?'inputmode="decimal"':''))+
       (isFixedParam(f.k)||f.k==="dr"?" disabled":"")+
       (f.k==="dr"?' placeholder="填 Thickness 與 Dep_Time 後自動算" title="D/R 自動計算：Thickness ÷ Dep_Time，不可手打"':"")+
       '></div>';
@@ -6651,6 +6755,7 @@ function saveEditor(){
     if(f.k==="dr"){r.dr=null;return;} /* 自動計算，不讀手打值 */
     var v=$("mf-"+f.k).value.trim();
     r[f.k]=f.type==="text"?v:parseNum(v);
+    if(f.k==="es")r.es=roundES(r.es);
   });
   if(editingId){ /* 原有匯入值被取代的標示跟著這列保留 */
     var prev=state.rows.filter(function(x){return x.id===editingId;})[0];
@@ -6740,14 +6845,15 @@ function parseFieldValue(f,raw){
     return{value:tv,error:false,blank:tv===""};
   }
   if(typeof raw==="number"){
-    return isFinite(raw)?{value:raw,error:false}:{value:null,error:true};
+    if(!isFinite(raw))return{value:null,error:true};
+    return{value:(f.k==="es"?roundES(raw):raw),error:false}; /* ES 整數 */
   }
   var t=String(raw).trim().replace(/,/g,"").replace(/%$/,"").trim();
   if(t===""||/^(na|n\/a|-+|—|#n\/a|null)$/i.test(t))
     return{value:null,error:false,blank:true};
   if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)){
     var v=Number(t);
-    if(isFinite(v))return{value:v,error:false};
+    if(isFinite(v))return{value:(f.k==="es"?roundES(v):v),error:false}; /* ES 整數 */
   }
   return{value:null,error:true};
 }
@@ -6819,6 +6925,8 @@ function rowsFromMatrix(matrix){
       rawText[f.k]=rawCellText(raw);
       var parsed=parseFieldValue(f,raw);
       row[f.k]=parsed.value;
+      if(f.k==="es"&&!parsed.error&&parsed.value!==null)
+        rawText.es=String(parsed.value); /* ES 整數：預覽／載入表格都不出小數 */
       if(parsed.error)rowErrors.push({row:r+1,field:f.k,label:f.label,raw:rawText[f.k]});
     });
     /* 備註列（例目標說明文字）沒有日期／Process Film／流量，不當資料 */
@@ -6861,7 +6969,8 @@ function csvEscape(v){
 function exportCSV(){
   var head=FIELDS.map(function(f){return csvEscape(f.label);}).join(",");
   var lines=state.rows.map(function(r){
-    return FIELDS.map(function(f){return csvEscape(r[f.k]);}).join(",");
+    return FIELDS.map(function(f){
+      return csvEscape(f.k==="es"?roundES(r.es):r[f.k]);}).join(",");
   });
   var blob=new Blob(["\ufeff"+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");
@@ -6889,7 +6998,7 @@ function buildImportGrid(n){
       var val=fixed?String(FIXED_PARAMS[f.k]):"";
       return "<td data-label='"+esc(f.label+(f.note?"（"+f.note+"）":""))+"'>"+
         "<input type='text' data-gr='"+r+"' data-gc='"+c+"' data-field='"+f.k+"' value='"+val+"'"+
-        (f.type==="num"?" inputmode='decimal'":"")+
+        (f.k==="es"?" inputmode='numeric' title='ES 只能整數 mm'":(f.type==="num"?" inputmode='decimal'":""))+
         (f.type==="text"||f.k==="date"?" class='xl-left'":auto?" class='xl-auto'":"")+
         (fixed?" disabled title='機台固定 "+FIXED_PARAMS[f.k]+"，鎖住'":"")+
         (auto?" disabled placeholder='自動' title='D/R 自動計算：Thickness ÷ Dep_Time，填了 Thickness 與 Dep_Time 就會顯示，不用手打'":"")+
@@ -6914,6 +7023,10 @@ function updateAllGridDR(){for(var r=0;r<importGridRows;r++)updateGridRowDR(r);}
 function setGridCell(r,c,value){
   var inp=gridInput(r,c);if(!inp)return;
   if(inp.getAttribute("data-field")==="dr"){updateGridRowDR(r);return;} /* 貼上／載入的 D/R 忽略 */
+  if(inp.getAttribute("data-field")==="es"&&value!==null&&value!==undefined&&String(value).trim()!==""){
+    var esParsed=parseFieldValue(fieldDef("es"),value);
+    if(!esParsed.error&&esParsed.value!==null)value=esParsed.value; /* ES 整數顯示 */
+  }
   inp.value=value===null||value===undefined?"":String(value);
   validateGridCell(inp);
   if(inp.getAttribute("data-field")==="thickness"||inp.getAttribute("data-field")==="dep")
@@ -7270,6 +7383,14 @@ function initImportSystem(){
       validateGridCell(e.target);updateGridCount();
     }
   });
+  grid.addEventListener("change",function(e){
+    var t=e.target;
+    if(t&&t.getAttribute&&t.getAttribute("data-field")==="es"){
+      var parsed=parseFieldValue(fieldDef("es"),t.value);
+      if(!parsed.error&&parsed.value!==null)t.value=String(parsed.value);
+      validateGridCell(t);updateGridCount();
+    }
+  });
   grid.addEventListener("keydown",function(e){
     if(e.key!=="Enter")return;
     var t=e.target;
@@ -7340,7 +7461,7 @@ function renderSettings(){
     }
     var head='<div class="param-set" style="--pc:'+paramColorVar(p.k)+'"><h4>'+paramAvatar(p.k,"sm")+esc(p.label)+
       ' <span style="color:var(--muted);font-weight:400">'+esc(p.unit)+
-      '（實測 '+model.observed[p.k].min+'～'+model.observed[p.k].max+'）</span>';
+      '（實測 '+fmtCell(p.k,model.observed[p.k].min)+'～'+fmtCell(p.k,model.observed[p.k].max)+'）</span>';
     if(isFixedParam(p.k)){
       return head+' <span class="badge info">機台固定</span></h4>'+
         '<p class="sub" style="margin:0">'+esc(p.label)+' 固定 '+FIXED_PARAMS[p.k]+' '+esc(p.unit)+
@@ -7353,6 +7474,7 @@ function renderSettings(){
   Array.prototype.forEach.call($("paramSettings").querySelectorAll("input[data-param]"),function(inp){
     inp.addEventListener("change",function(){
       var v=Number(inp.value);if(!isFinite(v))return;
+      if(inp.getAttribute("data-param")==="es"){v=roundES(v);inp.value=v;} /* ES 整數範圍 */
       state.settings.ranges[inp.getAttribute("data-param")][inp.getAttribute("data-range")]=v;
       save();buildSliders();buildRevFixedSliders();renderForward();renderChart();renderRelation();runReverse();
       $("setMsg").className="msg ok";$("setMsg").textContent="已儲存。";
@@ -7394,6 +7516,86 @@ function refreshAll(rebuildSliders){
   renderSettings();
   renderSuggest();
   if(typeof updateHud==="function")updateHud();
+}
+
+/* ================= 圖表展開放大 =================
+   趨勢圖／參數關係圖／不確定性地圖共用：複製目前 SVG 到大圖視窗，
+   可再放大縮小與滑動查看；點圓點關閉大圖並回到原圖顯示明細。 */
+var chartZoomScale=1,chartZoomSourceId=null,chartZoomReturnFocus=null;
+function chartZoomApply(){
+  var svg=$("chartZoomBody").querySelector("svg");
+  if(svg){svg.style.width=(chartZoomScale*100)+"%";}
+  $("chartZoomReset").textContent=Math.round(chartZoomScale*100)+"%";
+}
+function openChartZoom(sourceId,title,btn){
+  var box=$(sourceId),svg=box?box.querySelector("svg"):null;
+  if(!svg)return;
+  chartZoomSourceId=sourceId;
+  chartZoomReturnFocus=btn||document.activeElement;
+  var clone=svg.cloneNode(true);
+  clone.removeAttribute("id");
+  Array.prototype.forEach.call(clone.querySelectorAll("[id]"),function(el){
+    el.removeAttribute("id"); /* 避免與原圖 id 重複，漸層／裁切仍引用原圖定義 */
+  });
+  var body=$("chartZoomBody");
+  body.innerHTML="";body.appendChild(clone);
+  $("chartZoomTitle").textContent=title||"圖表放大";
+  chartZoomScale=(window.innerWidth<700)?1.7:1;
+  chartZoomApply();
+  var back=$("chartZoomBack");
+  back.classList.add("open");back.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  var sc=$("chartZoomScroll");
+  sc.scrollLeft=0;sc.scrollTop=0;
+  sc.scrollTop=0;
+  $("chartZoomClose").focus();
+}
+function closeChartZoom(){
+  var back=$("chartZoomBack");
+  if(!back.classList.contains("open"))return;
+  back.classList.remove("open");back.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+  $("chartZoomBody").innerHTML="";
+  if(chartZoomReturnFocus&&chartZoomReturnFocus.focus)
+    chartZoomReturnFocus.focus({preventScroll:true});
+}
+function initChartZoom(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chart-zoom]"),function(btn){
+    btn.addEventListener("click",function(){
+      openChartZoom(btn.getAttribute("data-chart-zoom"),
+        btn.getAttribute("data-chart-title"),btn);
+    });
+  });
+  $("chartZoomClose").addEventListener("click",closeChartZoom);
+  $("chartZoomBack").addEventListener("click",function(e){
+    if(e.target===this)closeChartZoom();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape")closeChartZoom();
+  });
+  $("chartZoomIn").addEventListener("click",function(){
+    chartZoomScale=Math.min(3,chartZoomScale+0.25);chartZoomApply();
+  });
+  $("chartZoomOut").addEventListener("click",function(){
+    chartZoomScale=Math.max(0.75,chartZoomScale-0.25);chartZoomApply();
+  });
+  $("chartZoomReset").addEventListener("click",function(){
+    chartZoomScale=1;chartZoomApply();
+    var sc=$("chartZoomScroll");sc.scrollLeft=0;sc.scrollTop=0;
+  });
+  $("chartZoomBody").addEventListener("click",function(e){
+    var el=e.target;
+    while(el&&el!==this&&!(el.getAttribute&&el.getAttribute("data-id")))el=el.parentNode;
+    if(!el||el===this||!chartZoomSourceId)return;
+    var id=el.getAttribute("data-id");
+    var box=$(chartZoomSourceId);
+    var orig=box?box.querySelector('.pt[data-id="'+id+'"]'):null;
+    closeChartZoom();
+    if(orig){
+      orig.scrollIntoView({behavior:"smooth",block:"center"});
+      orig.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    }
+  });
 }
 
 /* ================= 初始化 ================= */
@@ -7451,6 +7653,8 @@ function init(){
     tmp=r.x;r.x=r.y;r.y=tmp;
     tmp=r.xMin;r.xMin=r.yMin;r.yMin=tmp;
     tmp=r.xMax;r.xMax=r.yMax;r.yMax=tmp;
+    if(r.x==="es"){r.xMin=roundES(r.xMin);r.xMax=roundES(r.xMax);}
+    if(r.y==="es"){r.yMin=roundES(r.yMin);r.yMax=roundES(r.yMax);}
     save();renderRelation();
   });
   $("relModeRaw").addEventListener("click",function(){
@@ -7459,7 +7663,7 @@ function init(){
   $("relModeAligned").addEventListener("click",function(){
     state.rel.mode="aligned";save();renderRelation();
   });
-  [["relXMin","xMin"],["relXMax","xMax"],["relYMin","yMin"],["relYMax","yMax"]].forEach(function(pair){
+  [["relXMin","xMin","x"],["relXMax","xMax","x"],["relYMin","yMin","y"],["relYMax","yMax","y"]].forEach(function(pair){
     var debounce=null;
     $(pair[0]).addEventListener("input",function(){
       var el=this;
@@ -7468,7 +7672,10 @@ function init(){
         var raw=el.value.trim();
         if(raw===""){state.rel[pair[1]]=null;save();renderRelation();return;}
         var v=parseNum(raw);
-        if(v!==null){state.rel[pair[1]]=v;save();renderRelation();}
+        if(v!==null){
+          if(state.rel[pair[2]]==="es")v=roundES(v); /* ES 軸整數 */
+          state.rel[pair[1]]=v;save();renderRelation();
+        }
       },500);
     });
     $(pair[0]).addEventListener("change",function(){
@@ -7482,6 +7689,7 @@ function init(){
           this.value=state.rel[pair[1]]===null?"":String(state.rel[pair[1]]);
           return;
         }
+        if(state.rel[pair[2]]==="es"){v=roundES(v);this.value=String(v);}
         state.rel[pair[1]]=v;
       }
       save();renderRelation();
@@ -7631,6 +7839,7 @@ function init(){
   });
   bindSettings();
   initImportSystem();
+  initChartZoom();
   refreshAll();
 }
 init();
