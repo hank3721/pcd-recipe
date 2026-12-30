@@ -9,7 +9,7 @@
 <title>PCD Recipe 靜態版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -1192,6 +1192,191 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
   html[data-theme="dark"] table.xl-grid tbody tr:nth-child(even) td{background:#101f31}
 }
 
+/* ===== 反向搜尋：固定參數推斷 ===== */
+.rev-fixed-panel{border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:12px 0;background:var(--panel2)}
+.rev-fixed-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.rev-fixed-head h3{margin:0}
+.rev-fixed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rev-fixed-row{padding:8px 10px;border-radius:10px}
+.rev-fixed-row .lab{flex-wrap:wrap}
+.rev-fixed-row.is-fixed{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--pc)}
+.rev-toggle button{min-height:36px;padding:4px 12px;font-size:.86rem}
+.rev-fixed-note{font-size:.82rem;color:var(--muted);line-height:1.6;margin-top:2px}
+.rev-fixed-row.is-fixed .rev-fixed-note{color:var(--ink);font-weight:700}
+.rev-run-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.recipe-chips>span.rev-chip-fixed{border-color:var(--pc);background:var(--accent-soft);font-weight:700}
+.recipe-chips>span.rev-chip-inferred{border-color:color-mix(in srgb,var(--pc) 45%,var(--line))}
+.chip-role{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;
+  font-size:.72rem;font-weight:800;line-height:1.7;vertical-align:1px;white-space:nowrap}
+.rev-chip-fixed .chip-role{background:var(--accent);color:#fff}
+html[data-theme="dark"] .rev-chip-fixed .chip-role{color:#06202e}
+.rev-chip-inferred .chip-role{background:var(--ins-bg);color:var(--ins)}
+.rev-chip-machine .chip-role{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+@media(max-width:640px){
+  .rev-fixed-panel{padding:11px}
+  .rev-fixed-actions button{flex:1 1 auto}
+  .rev-run-row button{flex:1 1 140px}
+}
+
+/* ===== 文字清晰化：拿掉讓文字變糊的發光／遮罩／模糊，放大字體字重、提高對比 =====
+   HUD 動態特效保留（粒子、掃描光、跑動小人），但一律在文字後面，不再蓋住字。 */
+html{font-size:16.5px;text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:subpixel-antialiased;font-optical-sizing:auto}
+body{font-weight:500;line-height:1.6;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font-size:1rem;font-weight:600}
+.mono,table.db,table.xl-grid input,table.preview-table{font-variant-numeric:tabular-nums}
+/* 對比：深色版次要文字提亮，白色版次要文字與狀態色加深 */
+:root{--muted:#aecadd;--ins:#a8bfd2;--fail:#ff6b87}
+html[data-theme="light"]{--muted:#47596b;--ins:#54687c;--near:#96650f;
+  --pass:#007547;--accent:#00875c;--accent2:#c2410c}
+html[data-theme="light"]{
+  --pc-sih4:#b45309;--pc-nh3:#6d28d9;--pc-n2:#0369a1;--pc-pressure:#155e75;
+  --pc-lf:#4d7c0f;--pc-hf:#b91c1c;--pc-es:#be185d;--pc-temp:#c2410c;
+  --pc-dep:#475569;--pc-u:#15803d;--pc-ri:#1d4ed8;--pc-stress:#a21caf;--pc-dr:#854d0e}
+.sub,.legend,.legend-note,label{color:#b7d4e6}
+html[data-theme="light"] .sub,html[data-theme="light"] .legend,
+html[data-theme="light"] .legend-note,html[data-theme="light"] label{color:var(--muted)}
+footer{color:#a9c4d6;font-family:inherit;font-size:.9rem}
+html[data-theme="light"] footer{color:var(--muted)}
+/* 遮罩與掃描光移到內容後面，不再蓋在文字上；粒子降低不透明度 */
+.hud-scanlines,.hud-vignette,.hud-beam{z-index:0}
+.hud-scanlines{opacity:.55}
+#hudCanvas{opacity:.45}
+html[data-theme="light"] #hudCanvas{opacity:.28}
+/* 面板改實色，粒子與背景格線不再透到文字底下 */
+.card,.kpi{background:linear-gradient(165deg,#0e1a2e,#070d18)}
+.pred,.rev,.sug,.diag,.cov,.todo-item,.param-set,.pdiff{background:#081220}
+select,input[type=text],input[type=number],textarea,.form-grid input{background:#050c16}
+.segmented,.theme-switch{background:#050c16}
+.baseline-info,.point-detail{background:#05101c}
+.topbar{background:#040a12;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="light"] .topbar{background:#ffffff}
+.tabs button{background:#0a1626}
+#chartBox,#relChartBox,#uncMapBox{background:
+  linear-gradient(rgba(0,229,199,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,199,.035) 1px,transparent 1px),
+  radial-gradient(700px 320px at 50% 0%,rgba(0,184,255,.08),transparent 65%),#040a12;
+  background-size:38px 38px,38px 38px,auto,auto}
+html[data-theme="light"] #chartBox,html[data-theme="light"] #relChartBox,
+html[data-theme="light"] #uncMapBox{background:
+  linear-gradient(rgba(18,32,46,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(18,32,46,.04) 1px,transparent 1px),
+  radial-gradient(700px 320px at 50% 0%,rgba(0,158,107,.06),transparent 65%),#ffffff;
+  background-size:38px 38px,38px 38px,auto,auto}
+/* 編輯視窗不再 backdrop blur */
+.modal-back{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,6,12,.78)}
+html[data-theme="light"] .modal-back{background:rgba(18,32,46,.55)}
+/* 文字發光全拿掉，數字改等寬字體粗體，不再用展示字體與假粗體 */
+.hud-strip .sys,.hud-strip .brand,.hud-strip .brand em,.hud-strip .clock,
+.card h2,.card h2::before,.kpi .n,.kpi.pass .n,.kpi.near .n,.kpi.ins .n,
+.pred .val,.big-sec,.rev .rank,.sug-head .rank,.form-group-title{text-shadow:none}
+.kpi .n,.big-sec,.board-rank{font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-weight:700;letter-spacing:0;animation:none}
+.kpi .n{font-size:2rem}
+.pred .val,.board-val,.db-v.big,.doe-compare-row .doe-runs,.rev-count .n{font-weight:700}
+.badge,.dot{box-shadow:none}
+#chartBox svg path,#relChartBox svg path,
+html[data-theme="dark"] #chartBox svg path.fit-line,
+html[data-theme="dark"] #relChartBox svg path.fit-line,
+html[data-theme="light"] #chartBox svg path.fit-line,
+html[data-theme="light"] #relChartBox svg path.fit-line{filter:none}
+#chartBox svg text,#relChartBox svg text,#uncMapBox svg text{font-weight:600}
+/* 字距收回正常範圍，字太開也顯得糊 */
+.hud-strip .sys{letter-spacing:.06em}
+.hud-strip .brand{letter-spacing:.08em}
+.hud-strip .clock{letter-spacing:.04em}
+.hud-fps{letter-spacing:.03em}
+.tabs button{letter-spacing:.02em}
+.card h2{letter-spacing:.02em}
+label{letter-spacing:.01em}
+.theme-switch button{letter-spacing:.01em}
+.gauge-center{letter-spacing:.03em}
+.board-row.head{letter-spacing:.02em}
+/* 字體放大：內文、標籤、徽章、表格、圖表說明 */
+.card h2{font-size:1.28rem}
+.card h3{font-size:1.08rem}
+.sub{font-size:.97rem}
+.lead{font-size:1.05rem}
+label{font-size:.92rem;font-weight:700}
+.legend{font-size:.92rem}
+.legend-note,.method-desc,.baseline-info,.point-detail,.msg{font-size:.95rem}
+.badge{font-size:.84rem;padding:3px 10px}
+.chip-role{font-size:.78rem}
+.kpi .t{font-size:.9rem}
+.pred .name{font-size:.95rem}
+.pred .val{font-size:1.5rem}
+.pred .tgt{font-size:.9rem}
+.rev .meta{font-size:.9rem}
+.recipe-chips>span{font-size:.94rem}
+.chips span{font-size:.9rem}
+.sug-params span,.doe-levels>span{font-size:.92rem}
+.sug-meta{font-size:.92rem}
+.pdiff .pname,.pdiff small,.formula .f-label,.target-item .t-label,
+.diag .t,.pred-table th{font-size:.87rem}
+.slider-row .lab b{font-size:1rem}
+.slider-row .unit{font-size:.87rem;font-weight:600}
+.slider-row .fixed-note,.rev-fixed-note{font-size:.89rem}
+.rev-toggle button{font-size:.92rem}
+.hud-strip,.hud-ticker .track{font-size:.9rem}
+.hud-ticker .track{font-weight:600;color:#d8fff4}
+html[data-theme="light"] .hud-ticker .track{color:#17452f}
+.theme-switch button{font-size:.88rem}
+.gauge-value{font-size:1.38rem}
+.gauge-boundary-label{font-size:.78rem;font-weight:800;background:var(--panel)}
+.gauge-center{font-size:.74rem}
+.gauge-cap{font-size:.86rem}
+.board-row{font-size:.98rem}
+.board-row.head{font-size:.84rem}
+.board-val{font-size:1.02rem}
+.board-val small{font-size:.84rem}
+.version-stamp{font-size:.86rem;font-weight:600}
+textarea{font-size:.92rem}
+.db-gu{font-size:.79rem;font-weight:700}
+.db-k{font-size:.82rem}
+button.db-sort{font-size:.8rem}
+table.db td.anom-cell .badge.anom{font-size:.82rem}
+.wrap{max-width:1240px}
+html[data-theme] table.db.excel-db{font-size:.82rem;line-height:1.45}
+html[data-theme] table.db.excel-db th,html[data-theme] table.db.excel-db td{padding:2px 3px}
+html[data-theme] table.db.excel-db td.xl-num{font-size:.75rem;font-weight:700;letter-spacing:-.01em}
+html[data-theme] table.db.excel-db td.xl-date{font-size:.79rem}
+html[data-theme] button.xl-head{font-size:.74rem;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.xl-meta-head{font-size:.8rem}
+html[data-theme] table.db.excel-db td.xl-status .badge{font-size:.78rem}
+html[data-theme] table.db.excel-db td.ops button{font-size:.82rem;min-height:30px}
+html[data-theme] table.db.excel-db td.ops button+button{font-size:.82rem;min-height:30px}
+table.xl-grid th{font-size:.77rem}
+html[data-theme] table.xl-grid input{font-size:.88rem;min-height:34px;font-weight:600}
+table.preview-table{font-size:.84rem;font-weight:600}
+.map-table th{font-size:.87rem}
+/* 半透明文字改回接近不透明：停用欄位、已完成待做 */
+.slider-row.fixed input:disabled{opacity:.9}
+table.xl-grid input:disabled{opacity:.9}
+.todo-item.done{opacity:.93}
+/* 白色版主按鈕加深，白字對比才夠 */
+html[data-theme="light"] button.primary,
+html[data-theme="light"] .tabs button[aria-selected="true"],
+html[data-theme="light"] .segmented button[aria-pressed="true"],
+html[data-theme="light"] .theme-switch button[aria-pressed="true"],
+html[data-theme="light"] .badge.p1,
+html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
+  background:linear-gradient(120deg,#00875c,#00704c);border-color:#00704c;color:#fff}
+@media(max-width:820px){
+  table.db.excel-db tbody td{font-size:.97rem}
+  table.db.excel-db td::before{font-size:.82rem}
+  table.xl-grid td::before{font-size:.82rem}
+  table.preview-table{font-size:.8rem}
+  .map-table{font-size:.92rem}
+  .board-row{font-size:.94rem;grid-template-columns:24px 1.3fr 1.22fr .68fr;gap:6px}
+  .board-name{font-size:.92rem;white-space:nowrap}
+  .board-name .pavatar.sm{width:14px;height:18px;margin-right:3px}
+}
+@media(max-width:640px){
+  .sub{font-size:.95rem}
+  .lead{font-size:1.02rem}
+  .recipe-chips>span{font-size:.91rem}
+}
+
 </style>
 </head>
 <body>
@@ -1399,22 +1584,39 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
     </div>
 
     <section class="card">
-      <h2>反向搜尋</h2>
+      <h2>反向搜尋（固定參數推斷）</h2>
       <div class="sub read">
-        <p class="lead">列最接近的前 8 組。</p>
+        <p class="lead">固定你想守住的參數，其餘交給工具推斷，列最接近的前 8 組。</p>
         <ul class="tips">
-          <li>填你想要的結果，可只填一個；留空的用目標中心值。</li>
-          <li>在設定頁的搜尋範圍內做網格搜尋。</li>
-          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，搜尋不會改變這兩個。</li>
-          <li>逐項 <b>✓／✗</b> 是對三目標的判定。</li>
-          <li><b>Dep_Time</b> 是長到厚度目標的秒數。</li>
+          <li>先填想要的 Stress／U%／RI，可只填一個；<b>留空的不列入想要值距離，只搜有填的</b>，三欄都留空則依三目標達標程度排序。</li>
+          <li>再把想守住的參數切成「<b>固定</b>」，拉滑桿或直接打數字，例固定 <b>N2 3500</b>，或 <b>N2 3500＋ES 14</b> 兩個一起固定；搜尋時固定值不變，其餘未固定參數在設定頁的搜尋範圍內做網格推斷。</li>
+          <li>固定值可以超出搜尋範圍（滑桿範圍內，或直接打數字）；結果每一格會標「<b>你固定／推斷／機台固定</b>」。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，永遠不參與搜尋，也不給固定選項。</li>
+          <li>逐項 <b>✓／✗</b> 是對三目標的判定；<b>Dep_Time</b> 是長到厚度目標的秒數。固定條件下找不到全達標組合時，會列最接近的、說明差多少，並試算建議先放寬哪個固定值。</li>
         </ul>
       </div>
+      <h3>1. 想要的結果（可留空）</h3>
       <div class="controls">
         <div class="fld"><label for="wantStress"><span data-pavatar="stress"></span>想要的 Stress (dyne/cm²)</label><input type="text" id="wantStress" placeholder="例 -1.5E9" style="width:150px"></div>
         <div class="fld"><label for="wantU"><span data-pavatar="u"></span>想要的 U%</label><input type="number" id="wantU" step="0.1" placeholder="例 2.0" style="width:110px"></div>
         <div class="fld"><label for="wantRI"><span data-pavatar="ri"></span>想要的 RI</label><input type="number" id="wantRI" step="0.001" placeholder="例 1.925" style="width:110px"></div>
-        <button class="primary" id="revRun">搜尋</button>
+      </div>
+      <div class="rev-fixed-panel">
+        <div class="rev-fixed-head">
+          <h3>2. 固定參數推斷</h3>
+          <div class="rev-fixed-actions">
+            <button type="button" class="small" data-rev-preset="n2">範例：固定 N2 3500</button>
+            <button type="button" class="small" data-rev-preset="n2es">範例：N2 3500＋ES 14</button>
+            <button type="button" class="small" id="revFixedClear">全部取消固定</button>
+          </div>
+        </div>
+        <p class="sub" style="margin:8px 0 4px">每個可變參數旁邊切「固定／不固定」，滑桿跟正向預測區一樣；切成固定後，搜尋時該參數就停在目前滑桿值，其餘參數由工具推斷。LF Power 固定 0、Platen Temp 固定 250 是機台固定條件，不在這裡。</p>
+        <div class="sliders" id="revFixedSliders"></div>
+        <div class="baseline-info" id="revFixedSummary"></div>
+        <div class="rev-run-row">
+          <button class="primary" id="revRun">搜尋</button>
+          <span class="sub" style="margin:0">切換固定會自動重搜；拉滑桿放開、或改數字後也會重搜。</span>
+        </div>
       </div>
       <div class="msg" id="revMsg"></div>
       <div class="rev-grid" id="revGrid"></div>
@@ -1658,7 +1860,7 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
         <p class="lead">兩種範圍，別搞混。</p>
         <ul class="tips">
           <li><b>滑桿範圍：</b>正向預測能拉的範圍。</li>
-          <li><b>搜尋範圍：</b>反向搜尋網格掃的範圍。搜尋最小＝最大，表示固定該參數。</li>
+          <li><b>搜尋範圍：</b>反向搜尋未固定參數的網格範圍。在反向搜尋切成「固定」的參數以固定值為準，不受搜尋範圍限制；搜尋最小＝最大，表示未固定時也只掃該值。</li>
           <li>範圍拉太寬，搜尋會自動放粗步距，並在結果註明。</li>
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，滑桿與搜尋範圍都鎖定、不可改。</li>
         </ul>
@@ -1670,8 +1872,8 @@ html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{backgrou
 
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
-    <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-auto-dr<br>D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
+    <span class="version-stamp">版本戳記：2026.12.30-reverse-fixed-params<br>反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
 </div>
 
@@ -2267,7 +2469,7 @@ function loadState(){
     fitMethod:"krr",excludedIds:[],theme:"light",
     rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null},
     todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf",
-    doeMethod:"sequential"};
+    doeMethod:"sequential",revFixed:{}};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
   try{
     var raw=localStorage.getItem(LS_KEY);
@@ -2286,6 +2488,16 @@ function loadState(){
       }
     });
     s.forward=applyFixedParams(Object.assign(fallback.forward,s.forward||{}));
+    /* 反向搜尋固定參數：只收六個可變參數，舊存檔沒有就以目前正向配方為滑桿起點、全部不固定。
+       LF Power 固定 0、Platen Temp 固定 250 是機台固定條件，不給固定選項。 */
+    var storedRevFixed=(s.revFixed&&typeof s.revFixed==="object")?s.revFixed:{};
+    s.revFixed={};
+    VARIABLE_PARAMS.forEach(function(p){
+      var cur=(storedRevFixed[p.k]&&typeof storedRevFixed[p.k]==="object")?storedRevFixed[p.k]:{};
+      var v=Number(cur.value);
+      if(!isFinite(v))v=isFinite(Number(s.forward[p.k]))?Number(s.forward[p.k]):p.def;
+      s.revFixed[p.k]={on:cur.on===true,value:v};
+    });
     /* 舊版未調整過的預設組合，改回預設基準 SiH4 300、HF 250 */
     if(s.forward.sih4===200&&s.forward.nh3===600&&s.forward.n2===4000&&
        s.forward.pressure===1000&&s.forward.hf===300&&s.forward.es===16&&s.forward.temp===250){
@@ -2986,7 +3198,7 @@ function selectedLinkSvg(cx,cy,oy,label,W){
   return '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+oy.toFixed(1)+
     '" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
     '<circle cx="'+cx.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="6.5" fill="none" stroke="var(--accent2)" stroke-width="2.6"/>'+
-    '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="12" text-anchor="'+anchor+
+    '<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="15" text-anchor="'+anchor+
     '" fill="var(--accent2)" font-weight="700" stroke="var(--panel)" stroke-width="3.5" style="paint-order:stroke">'+
     esc(label)+'</text>';
 }
@@ -3223,7 +3435,7 @@ function renderChart(opts){
   var yLo=Math.min.apply(null,yVals),yHi=Math.max.apply(null,yVals);
   var yPad=(yHi-yLo)*0.12||1; yLo-=yPad;yHi+=yPad;
   if(yk==="u"){yLo=Math.min(yLo,Math.log10(0.3));}
-  var W=920,H=430,mL=78,mR=18,mT=16,mB=52;
+  var W=920,H=430,mL=96,mR=18,mT=16,mB=54;
   var iw=W-mL-mR,ih=H-mT-mB;
   function X(v){return mL+(xPlot(v)-xPlot(xLo))/(xPlot(xHi)-xPlot(xLo))*iw;}
   function Y(v){return mT+(yHi-yPlotVal(yk,v))/(yHi-yLo)*ih;}
@@ -3234,20 +3446,20 @@ function renderChart(opts){
   /* 外推區 */
   if(ob.min>xLo) s+='<rect x="'+X(xLo)+'" y="'+mT+'" width="'+(X(ob.min)-X(xLo))+'" height="'+ih+'" fill="url(#hatch)"/>';
   if(ob.max<xHi) s+='<rect x="'+X(ob.max)+'" y="'+mT+'" width="'+(X(xHi)-X(ob.max))+'" height="'+ih+'" fill="url(#hatch)"/>';
-  if(ob.min>xLo) s+='<text x="'+(X(xLo)+5)+'" y="'+(mT+15)+'" font-size="12" fill="var(--near)" font-weight="700">外推 &lt;'+ob.min+'</text>';
-  if(ob.max<xHi) s+='<text x="'+(X(xHi)-5)+'" y="'+(mT+15)+'" font-size="12" text-anchor="end" fill="var(--near)" font-weight="700">外推 &gt;'+ob.max+'</text>';
+  if(ob.min>xLo) s+='<text x="'+(X(xLo)+5)+'" y="'+(mT+15)+'" font-size="15" fill="var(--near)" font-weight="700">外推 &lt;'+ob.min+'</text>';
+  if(ob.max<xHi) s+='<text x="'+(X(xHi)-5)+'" y="'+(mT+15)+'" font-size="15" text-anchor="end" fill="var(--near)" font-weight="700">外推 &gt;'+ob.max+'</text>';
   /* 目標色帶 */
   if(band){
     var bTop=Yp(Math.max(band[0],band[1])),bBot=Yp(Math.min(band[0],band[1]));
     bTop=Math.max(mT,bTop);bBot=Math.min(mT+ih,bBot);
     if(bBot>bTop){
       s+='<rect x="'+mL+'" y="'+bTop+'" width="'+iw+'" height="'+(bBot-bTop)+'" fill="var(--band)"/>';
-      s+='<text x="'+(mL+iw-6)+'" y="'+(bTop+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+      s+='<text x="'+(mL+iw-6)+'" y="'+(bTop+15)+'" font-size="15" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
     }
   }
   if(yk==="thickness"){
     s+='<line x1="'+mL+'" y1="'+Y(t.thickness)+'" x2="'+(mL+iw)+'" y2="'+Y(t.thickness)+'" stroke="var(--pass)" stroke-width="2" stroke-dasharray="7 5"/>';
-    s+='<text x="'+(mL+iw-6)+'" y="'+(Y(t.thickness)-7)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標 '+fmt(t.thickness)+' Å</text>';
+    s+='<text x="'+(mL+iw-6)+'" y="'+(Y(t.thickness)-7)+'" font-size="15" text-anchor="end" fill="var(--pass)" font-weight="700">目標 '+fmt(t.thickness)+' Å</text>';
   }
   /* 格線與 Y 刻度 */
   var yTicks;
@@ -3259,7 +3471,7 @@ function renderChart(opts){
   yTicks.forEach(function(tk){
     var y=Yp(tk.pv);
     s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
-    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+esc(tk.label)+'</text>';
+    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+esc(tk.label)+'</text>';
   });
   /* X 刻度 */
   var xTicks;
@@ -3269,12 +3481,12 @@ function renderChart(opts){
   }else xTicks=niceTicks(xLo,xHi,7);
   xTicks.forEach(function(v){
     s+='<line x1="'+X(v)+'" y1="'+mT+'" x2="'+X(v)+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
-    s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
+    s+='<text x="'+X(v)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+fmt(v,Number.isInteger(v)?0:1)+'</text>';
   });
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
      esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
-  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
      esc(yLabel)+(yk==="u"?'（log 軸）':'')+'</text>';
   /* 擬合曲線：內插實線、外推虛線 */
   function pathOf(seg){
@@ -3302,7 +3514,7 @@ function renderChart(opts){
   if(curY!==null&&curP[xk]>=xLo&&curP[xk]<=xHi){
     s+='<line x1="'+X(curP[xk])+'" y1="'+mT+'" x2="'+X(curP[xk])+'" y2="'+(mT+ih)+'" stroke="'+paramColorVar(xk)+'" stroke-width="1.8" stroke-dasharray="4 4"/>';
     s+='<circle cx="'+X(curP[xk])+'" cy="'+Y(curY)+'" r="7" fill="none" stroke="'+paramColorVar(xk)+'" stroke-width="2.8"/>';
-    s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="11.5" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
+    s+='<text x="'+X(curP[xk])+'" y="'+(mT+ih+38)+'" font-size="14" text-anchor="middle" fill="var(--accent2)" font-weight="700">目前設定</text>';
   }
   /* 點（同 X 值微錯開避免完全重疊）；淡化點先畫，同基準實色點在上層。
      對齊模式畫對齊後值，原始模式畫原始值；顏色一律依原始實測三目標判定。 */
@@ -3348,7 +3560,7 @@ function renderChart(opts){
        '" fill-opacity="'+(excluded?"0.55":(faded?"0.16":"0.92"))+'" stroke="'+(excluded?"var(--ins)":(faded?"var(--muted)":"var(--panel)"))+
        '" stroke-opacity="'+(faded&&!excluded?"0.45":"1")+'" stroke-width="'+(excluded?"2":(faded?"1.2":"1.8"))+'">'+
        '<title>'+esc(title)+'</title></circle>'+
-       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
+       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12.5" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
   });
   /* 選取點虛線連回另一位置（對齊模式連回原始位置，原始模式連到對齊位置） */
   var selRow=selectedPointId?pts.filter(function(r){return r.id===selectedPointId;})[0]:null;
@@ -3679,7 +3891,7 @@ function renderRelation(){
     var raw=k==="stress"?pv*1e9:(relIsLog(k)?Math.pow(10,pv):pv);
     $(id).placeholder="自動（約 "+(k==="stress"?fmtStress(raw):fmt(raw,Math.abs(raw)<10?3:1))+"）";
   });
-  var W=920,H=440,mL=84,mR=18,mT=16,mB=54,iw=W-mL-mR,ih=H-mT-mB;
+  var W=920,H=440,mL=102,mR=18,mT=16,mB=56,iw=W-mL-mR,ih=H-mT-mB;
   function X(v){return mL+(relPlotVal(xk,v)-xRange[0])/(xRange[1]-xRange[0])*iw;}
   function Y(v){return mT+(yRange[1]-relPlotVal(yk,v))/(yRange[1]-yRange[0])*ih;}
   function Xp(pv){return mL+(pv-xRange[0])/(xRange[1]-xRange[0])*iw;}
@@ -3710,11 +3922,11 @@ function renderRelation(){
     if(isX){
       var x1=Math.max(mL,X(lo)),x2=Math.min(mL+iw,X(hi));
       if(x2>x1)s+='<rect x="'+x1+'" y="'+mT+'" width="'+(x2-x1)+'" height="'+ih+'" fill="var(--band)"/>'+
-        '<text x="'+(x2-5)+'" y="'+(mT+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+        '<text x="'+(x2-5)+'" y="'+(mT+15)+'" font-size="15" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
     }else{
       var y1=Math.max(mT,Y(hi)),y2=Math.min(mT+ih,Y(lo));
       if(y2>y1)s+='<rect x="'+mL+'" y="'+y1+'" width="'+iw+'" height="'+(y2-y1)+'" fill="var(--band)"/>'+
-        '<text x="'+(mL+iw-6)+'" y="'+(y1+15)+'" font-size="12" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
+        '<text x="'+(mL+iw-6)+'" y="'+(y1+15)+'" font-size="15" text-anchor="end" fill="var(--pass)" font-weight="700">目標區</text>';
     }
   }
   targetBand(xk,true);targetBand(yk,false);
@@ -3738,18 +3950,18 @@ function renderRelation(){
   ticksFor(yk,yRange).forEach(function(pv){
     var y=Yp(pv);
     s+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+iw)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
-    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+esc(relTickLabel(yk,pv))+'</text>';
+    s+='<text x="'+(mL-8)+'" y="'+(y+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+esc(relTickLabel(yk,pv))+'</text>';
   });
   ticksFor(xk,xRange).forEach(function(pv){
     var x=Xp(pv);
     s+='<line x1="'+x+'" y1="'+mT+'" x2="'+x+'" y2="'+(mT+ih)+'" stroke="var(--line)" stroke-width="0.6" opacity="0.6"/>';
-    s+='<text x="'+x+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+esc(relTickLabel(xk,pv))+'</text>';
+    s+='<text x="'+x+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+esc(relTickLabel(xk,pv))+'</text>';
   });
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
   function chartAxis(k){return k==="ri"?"RI":(k==="u"?"U%":axisName(k));}
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
      esc(chartAxis(xk))+(relIsLog(xk)?"（log 軸）":"")+"</text>";
-  s+='<text x="20" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
+  s+='<text x="20" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
      esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
   s+='<g clip-path="url(#relClip)">';
   /* ±1σ 帶 */
@@ -3808,7 +4020,7 @@ function renderRelation(){
        '" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6.5" fill="'+(excluded?"var(--panel)":colorOf[st])+
        '" fill-opacity="'+(excluded?"0.55":"0.92")+'" stroke="'+(excluded?"var(--ins)":"var(--panel)")+
        '" stroke-width="'+(excluded?"2":"1.8")+'"><title>'+esc(title)+"</title></circle>"+
-       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
+       (excluded?'<text x="'+cx.toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="12.5" text-anchor="middle" font-weight="900" fill="var(--ins)" pointer-events="none">✕</text>':"");
   });
   /* 選取點連回原始位置 */
   var selRow=selectedRelId?pts.filter(function(r){return r.id===selectedRelId;})[0]:null;
@@ -4096,6 +4308,315 @@ function showReverseEmpty(opts){
     });
   });
 }
+/* ===== 反向搜尋：固定參數推斷 =====
+   六個可變參數各可切「固定／不固定」：固定時搜尋只用滑桿值（可超出搜尋範圍），
+   未固定者在設定頁搜尋範圍內網格推斷。LF Power 固定 0、Platen Temp 固定 250
+   是機台固定條件，永遠不參與搜尋、也不給固定選項。 */
+function ensureRevFixed(){
+  if(!state.revFixed||typeof state.revFixed!=="object")state.revFixed={};
+  VARIABLE_PARAMS.forEach(function(p){
+    var cur=(state.revFixed[p.k]&&typeof state.revFixed[p.k]==="object")?state.revFixed[p.k]:{};
+    var v=Number(cur.value);
+    if(!isFinite(v))v=isFinite(Number(state.forward[p.k]))?Number(state.forward[p.k]):p.def;
+    state.revFixed[p.k]={on:cur.on===true,value:v};
+  });
+  return state.revFixed;
+}
+function revFixedList(){
+  var fixed=ensureRevFixed();
+  return VARIABLE_PARAMS.filter(function(p){return fixed[p.k].on;})
+    .map(function(p){return {p:p,value:fixed[p.k].value};});
+}
+function revFixedMap(){
+  var map={};
+  revFixedList().forEach(function(item){map[item.p.k]=item.value;});
+  return map;
+}
+function fmtParamVal(k,v){
+  if(v===null||v===undefined||!isFinite(v))return "—";
+  if(Number.isInteger(v))return fmt(v,0);
+  return fmt(v,Math.abs(v*10-Math.round(v*10))<1e-9?1:2);
+}
+function revFixedSummaryHtml(){
+  var fixed=revFixedList();
+  var inferred=VARIABLE_PARAMS.filter(function(p){
+    return !fixed.some(function(item){return item.p.k===p.k;});
+  });
+  if(!fixed.length){
+    return '<p class="lead">目前沒有固定參數。</p>'+
+      '<p>六個可變參數全部由工具在設定頁搜尋範圍內推斷，就是原本的反向搜尋。</p>';
+  }
+  return '<p class="lead">你固定：'+fixed.map(function(item){
+      return esc(item.p.label)+" "+fmtParamVal(item.p.k,item.value)+" "+esc(item.p.unit);
+    }).join("、")+"</p>"+
+    '<p>工具推斷：'+(inferred.length
+      ?inferred.map(function(p){return esc(p.label);}).join("、")
+      :"無（六個都固定，只剩一組可評估）")+
+    "。LF Power 0 W、Platen Temp 250 °C 為機台固定。</p>";
+}
+function updateRevFixedSummary(){
+  var el=$("revFixedSummary");
+  if(el)el.innerHTML=revFixedSummaryHtml();
+}
+function revFixedNote(p){
+  var f=ensureRevFixed()[p.k],rg=state.settings.ranges[p.k];
+  if(f.on)return "已固定 "+p.label+" = "+fmtParamVal(p.k,f.value)+" "+p.unit+"，搜尋時不變，其餘參數由工具推斷。";
+  return "未固定：工具在搜尋範圍 "+fmtParamVal(p.k,rg.qMin)+"～"+fmtParamVal(p.k,rg.qMax)+" "+p.unit+" 內推斷。";
+}
+function buildRevFixedSliders(){
+  var box=$("revFixedSliders");
+  if(!box)return;
+  ensureRevFixed();
+  box.innerHTML="";
+  VARIABLE_PARAMS.forEach(function(p){
+    var rg=state.settings.ranges[p.k],f=state.revFixed[p.k];
+    var row=document.createElement("div");
+    row.className="slider-row rev-fixed-row"+(f.on?" is-fixed":"");
+    row.style.setProperty("--pc",paramColorVar(p.k));
+    row.innerHTML='<div class="lab"><b>'+paramAvatar(p.k)+esc(p.label)+
+      ' <span class="unit">'+esc(p.unit)+'</span></b>'+
+      '<span class="segmented rev-toggle" role="group" aria-label="'+esc(p.label)+' 固定或不固定">'+
+      '<button type="button" data-rev-toggle="off" aria-pressed="'+(!f.on)+'">不固定</button>'+
+      '<button type="button" data-rev-toggle="on" aria-pressed="'+(!!f.on)+'">固定</button></span>'+
+      '<input type="number" id="revnum-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+
+      '" aria-label="'+esc(p.label)+' 固定值"></div>'+
+      '<input type="range" id="revrng-'+p.k+'" step="'+p.step+'" min="'+rg.sMin+'" max="'+rg.sMax+
+      '" aria-label="'+esc(p.label)+' 固定值滑桿">'+
+      '<div class="rev-fixed-note" id="revnote-'+p.k+'">'+esc(revFixedNote(p))+"</div>";
+    box.appendChild(row);
+    var rng=row.querySelector("#revrng-"+p.k),
+        num=row.querySelector("#revnum-"+p.k),
+        note=row.querySelector("#revnote-"+p.k);
+    rng.value=Math.max(rg.sMin,Math.min(rg.sMax,f.value));
+    num.value=f.value;
+    function syncRow(){
+      var cur=state.revFixed[p.k];
+      row.className="slider-row rev-fixed-row"+(cur.on?" is-fixed":"");
+      Array.prototype.forEach.call(row.querySelectorAll("[data-rev-toggle]"),function(btn){
+        btn.setAttribute("aria-pressed",
+          ((btn.getAttribute("data-rev-toggle")==="on")===cur.on)?"true":"false");
+      });
+      note.textContent=revFixedNote(p);
+      updateRevFixedSummary();
+    }
+    Array.prototype.forEach.call(row.querySelectorAll("[data-rev-toggle]"),function(btn){
+      btn.addEventListener("click",function(){
+        var on=btn.getAttribute("data-rev-toggle")==="on";
+        if(state.revFixed[p.k].on===on)return;
+        state.revFixed[p.k].on=on;
+        save();syncRow();runReverse();
+      });
+    });
+    rng.addEventListener("input",function(){
+      state.revFixed[p.k].value=Number(rng.value);
+      num.value=rng.value;
+      save();syncRow();
+    });
+    rng.addEventListener("change",function(){
+      if(state.revFixed[p.k].on)runReverse();
+    });
+    num.addEventListener("change",function(){
+      var v=Number(num.value);
+      if(!isFinite(v)){num.value=state.revFixed[p.k].value;return;}
+      state.revFixed[p.k].value=v;
+      rng.value=Math.max(rg.sMin,Math.min(rg.sMax,v));
+      save();syncRow();
+      if(state.revFixed[p.k].on)runReverse();
+    });
+  });
+  updateRevFixedSummary();
+}
+function setRevFixedPreset(preset){
+  ensureRevFixed();
+  VARIABLE_PARAMS.forEach(function(p){
+    if(Object.prototype.hasOwnProperty.call(preset,p.k)){
+      state.revFixed[p.k]={on:true,value:preset[p.k]};
+    }else{
+      state.revFixed[p.k].on=false;
+    }
+  });
+  save();buildRevFixedSliders();runReverse();
+}
+/* 想要的結果：任一欄可留空，留空的不列入想要值距離（只搜有填的） */
+function revWant(){
+  return {
+    stress:parseNum($("wantStress").value),
+    u:parseNum($("wantU").value),
+    ri:parseNum($("wantRI").value)
+  };
+}
+function revScore(pr,want){
+  var dist=0;
+  if(want.stress!==null)
+    dist+=Math.abs(OUT_DEFS.stress.trans(pr.stress)-OUT_DEFS.stress.trans(want.stress))*1.2;
+  if(want.u!==null)
+    dist+=Math.abs(OUT_DEFS.u.trans(pr.u)-OUT_DEFS.u.trans(want.u))*0.8;
+  if(want.ri!==null)
+    dist+=Math.abs(pr.ri-want.ri)/0.01;
+  var viol=violation(pr.stress,pr.u,pr.ri);
+  var pass=checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri);
+  return {dist:dist,viol:viol,pass:pass,
+    score:dist+3*viol+0.15*pr.dmin+(pass?0:0.5)};
+}
+function revLists(fixedMap){
+  var lists={},steps={};
+  PARAMS.forEach(function(p){
+    steps[p.k]=p.searchStep;
+    if(Object.prototype.hasOwnProperty.call(fixedMap,p.k)){
+      lists[p.k]=[fixedMap[p.k]];
+    }else{
+      var rg=state.settings.ranges[p.k];
+      lists[p.k]=gridValues(rg.qMin,rg.qMax,steps[p.k]);
+    }
+  });
+  return {lists:lists,steps:steps};
+}
+/* 組合太多時自動放粗（每隔一個取一點，保留頭尾）；protectKey 是放寬試算的那個參數，先不動它 */
+function revPrepare(lists,steps,cap,protectKey){
+  var outLists={},outSteps={},total=1,coarsened=false,guard=0;
+  PARAMS.forEach(function(p){
+    outLists[p.k]=lists[p.k].slice();
+    outSteps[p.k]=steps[p.k];
+    total*=outLists[p.k].length;
+  });
+  while(total>cap&&guard<24){
+    guard++;
+    var widest=null;
+    PARAMS.forEach(function(p){
+      if(p.k!==protectKey&&outLists[p.k].length>2&&
+         (!widest||outLists[p.k].length>outLists[widest.k].length))widest=p;
+    });
+    if(!widest){
+      PARAMS.forEach(function(p){
+        if(outLists[p.k].length>2&&
+           (!widest||outLists[p.k].length>outLists[widest.k].length))widest=p;
+      });
+    }
+    if(!widest)break;
+    coarsened=true;
+    outLists[widest.k]=outLists[widest.k].filter(function(v,i,a){
+      return i%2===0||i===a.length-1;
+    });
+    outSteps[widest.k]*=2;
+    total=1;
+    PARAMS.forEach(function(p){total*=outLists[p.k].length;});
+  }
+  return {lists:outLists,steps:outSteps,total:total,coarsened:coarsened};
+}
+function revScan(prepared,want){
+  var results=[],combo={};
+  (function rec(i){
+    if(i===PARAMS.length){
+      var pr=predict(combo,{fast:true});
+      if(pr.stress===null||pr.u===null||pr.ri===null||
+         !isFinite(pr.stress)||!isFinite(pr.u)||!isFinite(pr.ri))return;
+      var s=revScore(pr,want);
+      results.push({params:Object.assign({},combo),pr:pr,
+        score:s.score,dist:s.dist,viol:s.viol,pass:s.pass});
+      return;
+    }
+    var p=PARAMS[i];
+    prepared.lists[p.k].forEach(function(v){combo[p.k]=v;rec(i+1);});
+  })(0);
+  return results;
+}
+function revGapText(pr){
+  var t=targets(),parts=[];
+  if(checkStress(pr.stress))parts.push("Stress ✓ 已在目標內");
+  else if(pr.stress<t.stressLo)
+    parts.push("Stress ✗ 比下限 "+fmtStress(t.stressLo)+" 還低（太壓縮），差 "+fmtStress(Math.abs(pr.stress-t.stressLo)));
+  else
+    parts.push("Stress ✗ 比上限 "+fmtStress(t.stressHi)+" 高（不夠壓縮），差 "+fmtStress(pr.stress-t.stressHi));
+  if(checkU(pr.u))parts.push("U% ✓ 已在目標內");
+  else parts.push("U% ✗ "+fmt(pr.u,2)+"，比上限 "+t.uMax+" 高 "+fmt(pr.u-t.uMax,2));
+  if(checkRI(pr.ri))parts.push("RI ✓ 已在目標內");
+  else if(pr.ri<t.riLo)
+    parts.push("RI ✗ 比下限 "+t.riLo+" 低 "+(t.riLo-pr.ri).toFixed(4));
+  else
+    parts.push("RI ✗ 比上限 "+t.riHi+" 高 "+(pr.ri-t.riHi).toFixed(4));
+  return parts.join("；");
+}
+function revWantDiffText(pr,want){
+  var parts=[],d;
+  if(want.stress!==null){
+    d=pr.stress-want.stress;
+    parts.push("Stress 差 "+(d>0?"+":"")+fmtStress(d)+"（想要 "+fmtStress(want.stress)+"）");
+  }
+  if(want.u!==null){
+    d=pr.u-want.u;
+    parts.push("U% 差 "+(d>0?"+":"")+fmt(d,2)+"（想要 "+fmt(want.u,2)+"）");
+  }
+  if(want.ri!==null){
+    d=pr.ri-want.ri;
+    parts.push("RI 差 "+(d>0?"+":"")+d.toFixed(4)+"（想要 "+want.ri.toFixed(3)+"）");
+  }
+  return parts.join("；");
+}
+function revComboText(params){
+  return VARIABLE_PARAMS.map(function(p){
+    return esc(p.label)+" "+fmtParamVal(p.k,params[p.k]);
+  }).join("、");
+}
+function revPredText(pr){
+  var dep=(pr.dr&&pr.dr>0)?targets().thickness/pr.dr:null;
+  return "預測 Stress "+fmtStress(pr.stress)+"、U% "+fmt(pr.u,2)+"、RI "+pr.ri.toFixed(4)+
+    (dep?"，Dep_Time 約 "+fmt(dep,1)+" 秒":"");
+}
+/* 放寬試算的候選值：搜尋範圍網格，加上固定值與搜尋範圍之間的值（最多約 6 點）。
+   排除固定值本身，放寬後一定是不同的值。 */
+function revRelaxValues(p,fixedValue){
+  var rg=state.settings.ranges[p.k];
+  var vals=gridValues(rg.qMin,rg.qMax,p.searchStep);
+  var lo=Math.min(rg.qMin,rg.qMax),hi=Math.max(rg.qMin,rg.qMax);
+  if(fixedValue<lo||fixedValue>hi){
+    var edge=fixedValue<lo?lo:hi;
+    var dir=fixedValue<lo?-1:1;
+    var step=p.searchStep;
+    while(Math.abs(fixedValue-edge)/step>6)step*=2;
+    for(var v=edge+dir*step;dir>0?v<fixedValue:v>fixedValue;v+=dir*step){
+      vals.push(Math.round(v*1000)/1000);
+    }
+  }
+  var seen={},out=[];
+  vals.forEach(function(v){
+    if(Math.abs(v-fixedValue)<=1e-9||seen[v])return;
+    seen[v]=1;out.push(v);
+  });
+  return out.sort(function(a,b){return a-b;});
+}
+/* 逐一試放寬每個固定值（其他固定值不變）：找得到全達標就記離原固定值最近的那組，
+   找不到就記離三目標最近的一組，供建議先放寬哪個。 */
+function revRelaxAnalysis(fixedList,fixedMap,want){
+  return fixedList.map(function(item){
+    var p=item.p,vals=revRelaxValues(p,item.value);
+    if(!vals.length)return {p:p,value:item.value,empty:true};
+    var built=revLists(fixedMap);
+    built.lists[p.k]=vals;
+    var prepared=revPrepare(built.lists,built.steps,20000,p.k);
+    var results=revScan(prepared,want);
+    var bestPass=null,bestAny=null,passCount=0;
+    results.forEach(function(r){
+      if(r.pass)passCount++;
+      if(!bestAny||r.viol<bestAny.viol-1e-12||
+         (Math.abs(r.viol-bestAny.viol)<=1e-12&&r.score<bestAny.score))bestAny=r;
+      if(r.pass){
+        var d=Math.abs(r.params[p.k]-item.value);
+        if(!bestPass||d<bestPass.distVal-1e-9||
+           (Math.abs(d-bestPass.distVal)<=1e-9&&r.score<bestPass.r.score)){
+          bestPass={r:r,distVal:d};
+        }
+      }
+    });
+    return {p:p,value:item.value,empty:false,total:prepared.total,
+      coarsened:prepared.coarsened,passCount:passCount,
+      bestPass:bestPass,bestAny:bestAny};
+  });
+}
+function revRelaxRankKey(a,baseMinViol){
+  if(a.empty||!a.bestAny)return [2,Infinity,Infinity];
+  if(a.bestPass)return [0,a.bestPass.distVal/a.p.searchStep,a.bestPass.r.score];
+  return [1,-(baseMinViol-a.bestAny.viol),a.bestAny.viol];
+}
 function runReverse(){
   try{
     runReverseInner();
@@ -4106,39 +4627,21 @@ function runReverse(){
 }
 function runReverseInner(){
   var t=targets();
-  var wantS=parseNum($("wantStress").value),
-      wantU=parseNum($("wantU").value),
-      wantRI=parseNum($("wantRI").value);
-  var defS=-1.5e9,defU=Math.min(2,t.uMax*0.5),defRI=(t.riLo+t.riHi)/2;
-  var usedDefault=[];
-  if(wantS===null){wantS=defS;usedDefault.push("Stress 用目標內 "+fmtStress(defS));}
-  if(wantU===null){wantU=defU;usedDefault.push("U% 用 "+defU.toFixed(1));}
-  if(wantRI===null){wantRI=defRI;usedDefault.push("RI 用中心 "+defRI.toFixed(3));}
-  /* 網格，總組合太多時自動放粗 */
-  var steps={},lists={},total=1,coarsened=false;
-  PARAMS.forEach(function(p){
-    var rg=state.settings.ranges[p.k];
-    steps[p.k]=p.searchStep;
-    lists[p.k]=gridValues(rg.qMin,rg.qMax,steps[p.k]);
-    total*=lists[p.k].length;
+  var want=revWant();
+  var fixedList=revFixedList(),fixedMap=revFixedMap();
+  var inferred=VARIABLE_PARAMS.filter(function(p){
+    return !Object.prototype.hasOwnProperty.call(fixedMap,p.k);
   });
-  var guard=0;
-  while(total>60000&&guard<12){
-    guard++;coarsened=true;
-    var widest=null;
-    PARAMS.forEach(function(p){if(lists[p.k].length>2&&(!widest||lists[p.k].length>lists[widest.k].length))widest=p;});
-    if(!widest)break;
-    steps[widest.k]*=2;
-    var rg2=state.settings.ranges[widest.k];
-    total=total/lists[widest.k].length;
-    lists[widest.k]=gridValues(rg2.qMin,rg2.qMax,steps[widest.k]);
-    total*=lists[widest.k].length;
-  }
+  /* 網格：固定參數只用固定值，未固定者在搜尋範圍內掃；總組合太多時自動放粗。
+     沒有固定參數時就是原本的網格（預設 6,300 組）。 */
+  var built=revLists(fixedMap);
+  var prepared=revPrepare(built.lists,built.steps,60000,null);
+  var total=prepared.total,coarsened=prepared.coarsened;
   /* 空結果先診斷，不要掃完只留空白網格加誤導訊息 */
   var invalidRange=PARAMS.some(function(p){
     var rg=state.settings.ranges[p.k];
     return !isFinite(rg.qMin)||!isFinite(rg.qMax)||
-      lists[p.k].some(function(v){return !isFinite(v);});
+      prepared.lists[p.k].some(function(v){return !isFinite(v);});
   });
   if(invalidRange||!isFinite(total)||total<=0){
     showReverseEmpty({total:isFinite(total)?total:null,invalidRange:true});
@@ -4149,25 +4652,7 @@ function runReverseInner(){
     showReverseEmpty({total:total});
     return;
   }
-  var wantST=OUT_DEFS.stress.trans(wantS),wantUT=OUT_DEFS.u.trans(wantU);
-  var results=[];
-  var combo={};
-  (function rec(i){
-    if(i===PARAMS.length){
-      var pr=predict(combo,{fast:true});
-      if(pr.stress===null||pr.u===null||pr.ri===null||
-         !isFinite(pr.stress)||!isFinite(pr.u)||!isFinite(pr.ri)) return;
-      var dist=Math.abs(OUT_DEFS.stress.trans(pr.stress)-wantST)*1.2
-              +Math.abs(OUT_DEFS.u.trans(pr.u)-wantUT)*0.8
-              +Math.abs(pr.ri-wantRI)/0.01;
-      var viol=violation(pr.stress,pr.u,pr.ri);
-      var score=dist+3*viol+0.15*pr.dmin+((checkStress(pr.stress)&&checkU(pr.u)&&checkRI(pr.ri))?0:0.5);
-      results.push({params:Object.assign({},combo),pr:pr,score:score,viol:viol});
-      return;
-    }
-    var p=PARAMS[i];
-    lists[p.k].forEach(function(v){combo[p.k]=v;rec(i+1);});
-  })(0);
+  var results=revScan(prepared,want);
   results.sort(function(a,b){return a.score-b.score;});
   /* 去掉幾乎相同的組合，保留多樣性 */
   var picked=[];
@@ -4182,15 +4667,107 @@ function runReverseInner(){
     showReverseEmpty({total:total});
     return;
   }
-  var passCount=results.filter(function(r){
-    return checkStress(r.pr.stress)&&checkU(r.pr.u)&&checkRI(r.pr.ri);}).length;
+  var passCount=results.filter(function(r){return r.pass;}).length;
+  var baseMinViol=Math.min.apply(null,results.map(function(r){return r.viol;}));
+  var wantFilled=[],wantBlank=[];
+  if(want.stress!==null)wantFilled.push("Stress "+fmtStress(want.stress));else wantBlank.push("Stress");
+  if(want.u!==null)wantFilled.push("U% "+fmt(want.u,2));else wantBlank.push("U%");
+  if(want.ri!==null)wantFilled.push("RI "+want.ri.toFixed(3));else wantBlank.push("RI");
+  var fixedText=fixedList.length
+    ?"你固定 <b>"+fixedList.map(function(item){
+        return esc(item.p.label)+" "+fmtParamVal(item.p.k,item.value)+" "+esc(item.p.unit);
+      }).join("、")+"</b>；工具推斷 <b>"+
+      (inferred.length?inferred.map(function(p){return esc(p.label);}).join("、"):"無")+"</b>。"
+    :"沒有固定參數，六個可變參數全部由工具推斷。";
+  /* 固定到實測從未變過的值：效應不可估，預測中心以唯一實測值計，必須講清楚 */
+  var unknownFixed=fixedList.filter(function(item){
+    var ob=model.observed[item.p.k];
+    return ob&&ob.min===ob.max&&item.value!==ob.min;
+  });
+  var extrapFixed=fixedList.filter(function(item){
+    var ob=model.observed[item.p.k];
+    return ob&&ob.min!==ob.max&&(item.value<ob.min||item.value>ob.max);
+  });
+  var noPassHtml="";
+  if(!passCount){
+    var top=picked[0];
+    noPassHtml="<li><b>最接近的是下面 #1</b>（"+revComboText(top.params)+"）："+revPredText(top.pr)+
+      "。<br>差多少："+revGapText(top.pr)+"。"+
+      (wantFilled.length?"<br>與想要值差："+revWantDiffText(top.pr,want)+"。":"")+"</li>";
+    if(fixedList.length){
+      var relax=revRelaxAnalysis(fixedList,fixedMap,want);
+      var ranked=relax.slice().sort(function(a,b){
+        var ka=revRelaxRankKey(a,baseMinViol),kb=revRelaxRankKey(b,baseMinViol);
+        for(var i=0;i<ka.length;i++){if(ka[i]!==kb[i])return ka[i]-kb[i];}
+        return 0;
+      });
+      var best=ranked[0];
+      if(best&&best.bestPass){
+        var bp=best.bestPass.r;
+        noPassHtml+="<li><b>建議先放寬 "+esc(best.p.label)+"："+
+          fmtParamVal(best.p.k,best.value)+" → "+fmtParamVal(best.p.k,bp.params[best.p.k])+" "+
+          esc(best.p.unit)+"</b>（其他固定值不變）。這樣就有預測三項全達標的組合（放寬後共 "+
+          fmt(best.passCount)+" 組全達標，掃了 "+fmt(best.total)+" 組）；最近的那組推斷參數："+
+          revComboText(bp.params)+"；"+revPredText(bp.pr)+"。</li>";
+      }else if(best&&best.bestAny){
+        var ba=best.bestAny;
+        noPassHtml+="<li><b>只放寬一個固定值，仍找不到預測全達標組合。</b>其中放寬 "+
+          esc(best.p.label)+" 到 "+fmtParamVal(best.p.k,ba.params[best.p.k])+" "+esc(best.p.unit)+
+          " 最接近（"+revComboText(ba.params)+"）："+revPredText(ba.pr)+
+          "。<br>還差："+revGapText(ba.pr)+
+          "。<br>可再放寬第二個固定值，或放寬設定頁搜尋範圍／目標。</li>";
+      }else{
+        noPassHtml+="<li>固定值本身就是搜尋範圍唯一的值，單獨放寬沒有其他候選可試；"+
+          "可取消固定、放寬設定頁搜尋範圍或目標。</li>";
+      }
+      if(ranked.length>1){
+        noPassHtml+="<li>其他固定值單獨放寬："+ranked.slice(1).map(function(a){
+          if(a.empty)return esc(a.p.label)+" 無其他候選值可試";
+          if(a.bestPass)return esc(a.p.label)+" 放寬到 "+
+            fmtParamVal(a.p.k,a.bestPass.r.params[a.p.k])+" "+esc(a.p.unit)+" 也可全達標";
+          var ob=model.observed[a.p.k];
+          if(ob&&ob.min===ob.max)
+            return esc(a.p.label)+" 效應未知，放寬在模型上預測不變、仍無全達標";
+          return esc(a.p.label)+" 放寬到 "+fmtParamVal(a.p.k,a.bestAny.params[a.p.k])+" "+
+            esc(a.p.unit)+" 仍無全達標";
+        }).join("；")+"。</li>";
+      }
+    }else{
+      noPassHtml+="<li>可考慮放寬設定頁的搜尋範圍或目標，或固定某個參數後看放寬建議。</li>";
+    }
+  }
   $("revMsg").className="msg read "+(passCount?"ok":"");
-  $("revMsg").innerHTML='<p class="lead">掃了 '+fmt(total)+" 組，預測三項全達標 "+fmt(passCount)+" 組。</p>"+
-    '<ul class="tips"><li>擬合方法：<b>'+esc(FIT_METHODS[state.fitMethod].label)+"</b></li>"+
+  $("revMsg").innerHTML='<p class="lead">掃了 '+fmt(total)+" 組，"+
+    (fixedList.length?"固定條件下":"")+"預測三項全達標 "+fmt(passCount)+" 組"+
+    (passCount?"。":"，下面是最接近的。")+"</p>"+
+    '<ul class="tips">'+
+    noPassHtml+
+    "<li>"+fixedText+"LF Power 0 W、Platen Temp 250 °C 為機台固定。</li>"+
+    (wantFilled.length
+      ?"<li>想要的結果：<b>"+esc(wantFilled.join("、"))+"</b>"+
+        (wantBlank.length?"；留空的 "+esc(wantBlank.join("、"))+
+          " 不列入想要值距離（只搜有填的），排序仍參考三目標達標程度，避免推斷出其他項爆掉的組合":"")+
+        "。</li>"
+      :"<li>想要的結果三欄都留空：依三目標達標程度排序。</li>")+
+    unknownFixed.map(function(item){
+      var ob=model.observed[item.p.k];
+      return "<li><b>"+esc(item.p.label)+" 效應未知：</b>目前實測 "+esc(item.p.label)+
+        " 全是 "+fmtParamVal(item.p.k,ob.min)+" "+esc(item.p.unit)+"，固定 "+
+        fmtParamVal(item.p.k,item.value)+" 的實際影響無法由現有資料推斷；下方預測中心以 "+
+        esc(item.p.label)+" "+fmtParamVal(item.p.k,ob.min)+" 計，其餘參數是依這個模型推斷，"+
+        esc(item.p.label)+" "+fmtParamVal(item.p.k,item.value)+" 本身要靠實做驗證。</li>";
+    }).join("")+
+    extrapFixed.map(function(item){
+      var ob=model.observed[item.p.k];
+      return "<li><b>固定值超出實測範圍：</b>"+esc(item.p.label)+" "+
+        fmtParamVal(item.p.k,item.value)+" "+esc(item.p.unit)+"（實測 "+
+        fmtParamVal(item.p.k,ob.min)+"～"+fmtParamVal(item.p.k,ob.max)+
+        "），屬於外推，預測不確定度較大。</li>";
+    }).join("")+
+    '<li>擬合方法：<b>'+esc(FIT_METHODS[state.fitMethod].label)+"</b></li>"+
     (coarsened?"<li>範圍太大，步距已自動放粗。</li>":"")+
-    (usedDefault.length?"<li>留空欄位："+esc(usedDefault.join("、"))+"</li>":"")+
-    (passCount?"":"<li><b>沒有一組預測全達標</b>，下面是最接近的。可考慮放寬搜尋範圍或目標。</li>")+
     "</ul>";
+  updateRevFixedSummary();
   $("revGrid").innerHTML=picked.map(function(r,i){
     var pr=r.pr,p=r.params;
     var dep=pr.dr?t.thickness/pr.dr:null;
@@ -4201,9 +4778,18 @@ function runReverseInner(){
         :'<span class="badge near">未全達標</span>')+' '+
       (pr.extrap.length?'<span class="badge near">外推 '+esc(pr.extrap.join("、"))+'</span>'
                        :'<span class="badge info">內插</span>')+
+      (pr.unknownEffect&&pr.unknownEffect.length
+        ?' <span class="badge near">'+esc(pr.unknownEffect.join("、"))+' 效應未知</span>':"")+
       ' <span class="badge info">可信度 '+pr.confidence+'</span></div>'+
       '<p class="sec-title">參數組合</p><div class="recipe-chips">'+PARAMS.map(function(pp){
-        return '<span style="--pc:'+paramColorVar(pp.k)+'">'+paramTag(pp.k,pp.label)+" <b>"+fmt(p[pp.k],Number.isInteger(p[pp.k])?0:1)+"</b></span>";}).join("")+'</div>'+
+        var role,cls;
+        if(isFixedParam(pp.k)){role="機台固定";cls="rev-chip-machine";}
+        else if(Object.prototype.hasOwnProperty.call(fixedMap,pp.k)){role="你固定";cls="rev-chip-fixed";}
+        else{role="推斷";cls="rev-chip-inferred";}
+        return '<span class="'+cls+'" style="--pc:'+paramColorVar(pp.k)+'">'+
+          paramTag(pp.k,pp.label)+" <b>"+fmtParamVal(pp.k,p[pp.k])+"</b>"+
+          '<span class="chip-role">'+role+"</span></span>";
+      }).join("")+'</div>'+
       '<p class="sec-title">預測結果</p><div class="out-rows">'+
       '<div class="out-row"><span class="o-k">'+markHtml(checkStress(pr.stress))+' Stress</span><span class="o-v mono">'+fmtStress(pr.stress)+'</span></div>'+
       '<div class="out-row"><span class="o-k">'+markHtml(checkU(pr.u))+' U%</span><span class="o-v mono">'+fmt(pr.u,2)+'</span></div>'+
@@ -4212,7 +4798,9 @@ function runReverseInner(){
       '<div class="out-row"><span class="o-k">Dep_Time</span><span class="o-v mono">'+(dep?fmt(dep,1):"—")+' 秒（整數 '+(dep?Math.round(dep):"—")+' 秒）</span></div>'+
       '</div>'+
       '<div class="meta">最接近實測：<b>'+(pr.nearest?esc(pr.nearest.date+" "+(pr.nearest.code||"")):"—")+
-      '</b><br>距離 '+pr.dmin.toFixed(2)+'</div>'+
+      '</b><br>距離 '+pr.dmin.toFixed(2)+
+      (wantFilled.length?'<br>與想要值差：'+revWantDiffText(pr,want):"")+
+      (r.pass?"":'<br>與三目標差：'+revGapText(pr))+'</div>'+
       '<div style="margin-top:9px"><button class="small" data-apply="'+i+'">套用到正向預測</button></div></div>';
   }).join("");
   Array.prototype.forEach.call($("revGrid").querySelectorAll("[data-apply]"),function(btn){
@@ -5347,7 +5935,7 @@ function renderUncertaintyMap(){
     return logY?Math.pow(10,Math.log10(yr[0])+(Math.log10(yr[1])-Math.log10(yr[0]))*frac)
                :yr[0]+(yr[1]-yr[0])*frac;
   }
-  var W=920,H=460,mL=78,mR=18,mT=16,mB=52,iw=W-mL-mR,ih=H-mT-mB;
+  var W=920,H=460,mL=96,mR=18,mT=16,mB=54,iw=W-mL-mR,ih=H-mT-mB;
   function X(v){
     var f=logX?(Math.log10(Math.max(1,v))-Math.log10(xr[0]))/(Math.log10(xr[1])-Math.log10(xr[0]))
               :(v-xr[0])/(xr[1]-xr[0]);
@@ -5376,15 +5964,15 @@ function renderUncertaintyMap(){
   }
   for(var ti=0;ti<=4;ti++){
     var xv=xVal(ti/4),yv=yVal(ti/4);
-    s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+
+    s+='<text x="'+X(xv)+'" y="'+(mT+ih+20)+'" font-size="15" text-anchor="middle" fill="var(--muted)">'+
       fmt(xv,Number.isInteger(xv)?0:1)+'</text>';
-    s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+
+    s+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4)+'" font-size="15" text-anchor="end" fill="var(--muted)">'+
       fmt(yv,Number.isInteger(yv)?0:1)+'</text>';
   }
   s+='<rect x="'+mL+'" y="'+mT+'" width="'+iw+'" height="'+ih+'" fill="none" stroke="var(--line)"/>';
-  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
+  s+='<text x="'+(mL+iw/2)+'" y="'+(H-6)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(xk)+'" font-weight="800">'+
     esc(xParam.label)+' ('+esc(xParam.unit)+')'+(logX?'（log 軸）':'')+'</text>';
-  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="13.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
+  s+='<text x="18" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 18 '+(mT+ih/2)+')">'+
     esc(yParam.label)+' ('+esc(yParam.unit)+')'+(logY?'（log 軸）':'')+'</text>';
   state.rows.forEach(function(r){
     if(r[xk]===null||r[xk]===undefined||r[yk]===null||r[yk]===undefined)return;
@@ -5401,7 +5989,7 @@ function renderUncertaintyMap(){
       '" r="10" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.8"><title>'+
       esc("#"+c.rank+" "+c.priority+" "+c.title)+'</title></circle>'+
       '<text x="'+X(xv).toFixed(1)+'" y="'+(Y(yv)+3.5).toFixed(1)+
-      '" font-size="9.5" text-anchor="middle" font-weight="800" fill="var(--panel)" pointer-events="none">'+
+      '" font-size="11" text-anchor="middle" font-weight="800" fill="var(--panel)" pointer-events="none">'+
       c.rank+'</text></g>';
   });
   s+='</svg>';
@@ -6320,7 +6908,7 @@ function renderSettings(){
     inp.addEventListener("change",function(){
       var v=Number(inp.value);if(!isFinite(v))return;
       state.settings.ranges[inp.getAttribute("data-param")][inp.getAttribute("data-range")]=v;
-      save();buildSliders();renderForward();renderChart();renderRelation();runReverse();
+      save();buildSliders();buildRevFixedSliders();renderForward();renderChart();renderRelation();runReverse();
       $("setMsg").className="msg ok";$("setMsg").textContent="已儲存。";
     });
   });
@@ -6351,7 +6939,7 @@ function refreshAll(rebuildSliders){
   buildModel();
   renderSummary();
   renderMethod();
-  if(rebuildSliders!==false)buildSliders();
+  if(rebuildSliders!==false){buildSliders();buildRevFixedSliders();}
   renderChart();
   renderRelation();
   renderForward();
@@ -6491,6 +7079,13 @@ function init(){
     var v=Number(this.value);if(isFinite(v)&&v>0){state.depInput=v;save();renderForward();renderChart();renderRelation();}
   });
   $("revRun").addEventListener("click",runReverse);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rev-preset]"),function(btn){
+    btn.addEventListener("click",function(){
+      if(btn.getAttribute("data-rev-preset")==="n2es")setRevFixedPreset({n2:3500,es:14});
+      else setRevFixedPreset({n2:3500});
+    });
+  });
+  $("revFixedClear").addEventListener("click",function(){setRevFixedPreset({});});
   ["wantStress","wantU","wantRI"].forEach(function(id){
     $(id).addEventListener("change",runReverse);
   });
@@ -6629,7 +7224,7 @@ function tickerFrame(ts){
   if(tickerState.half>0){
     tickerState.x-=tickerState.speed*dt;
     if(tickerState.x<=-tickerState.half)tickerState.x+=tickerState.half;
-    tk.style.transform="translate3d("+tickerState.x.toFixed(2)+"px,0,0)";
+    tk.style.transform="translate3d("+Math.round(tickerState.x)+"px,0,0)";
   }
   tickerState.raf=requestAnimationFrame(tickerFrame);
 }
