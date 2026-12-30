@@ -8,6 +8,7 @@
 <link rel="icon" href="data:," />
 <title>PCD Recipe 靜態版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -971,6 +972,116 @@ html[data-theme="dark"] .doe-tabs button[aria-pressed="true"]{color:#02241f}
   .doe-compare-row{grid-template-columns:1fr 64px}
   .doe-compare-row .doe-cell{grid-column:1/-1}
 }
+
+/* ===== Excel 格式資料庫（A~S 欄）＋匯入空白表格 ===== */
+:root{--pc-lfReflect:#65a30d;--pc-hfReflect:#e11d48;--pc-apc:#0284c7}
+html[data-theme="dark"]{--pc-lfReflect:#bef264;--pc-hfReflect:#fda4af;--pc-apc:#38bdf8}
+table.db.excel-db{font-size:.74rem}
+table.db.excel-db th,table.db.excel-db td{padding:5px 3px;vertical-align:middle}
+table.db.excel-db thead th{position:sticky;top:62px;z-index:5;text-align:center;
+  box-shadow:inset 0 -1.5px 0 var(--line);padding:0}
+table.db.excel-db th:first-child,table.db.excel-db td:first-child{position:static;box-shadow:none}
+table.db.excel-db thead th.xl-yellow{background:#f7e463;color:#3a3405}
+table.db.excel-db thead th.xl-blue{background:#8fb8dd;color:#0d2c47}
+table.db.excel-db thead th.xl-pink{background:#ef9fbc;color:#4a0f28}
+table.db.excel-db thead th.xl-orange{background:#ffc46b;color:#4a2c05}
+table.db.excel-db thead th.xl-meta{background:var(--panel2);color:var(--ink)}
+button.xl-head{display:block;width:100%;min-height:46px;padding:5px 1px;border:none;border-radius:0;
+  background:transparent;color:inherit;font-size:.68rem;overflow-wrap:normal;word-break:keep-all;font-weight:800;line-height:1.3;white-space:normal}
+button.xl-head:hover{box-shadow:inset 0 0 0 2px rgba(18,32,46,.35);color:inherit}
+button.xl-head .xl-hl{display:block}
+button.xl-head .xl-arrow{color:#b91c1c;font-size:.78rem}
+.xl-meta-head{display:block;padding:5px 2px;font-size:.72rem;font-weight:800;line-height:1.3}
+table.db.excel-db td.xl-num{text-align:right;white-space:nowrap;overflow-wrap:normal;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600}
+table.db.excel-db td.xl-text{text-align:left;font-weight:700;overflow-wrap:anywhere}
+table.db.excel-db td.xl-date{white-space:nowrap;font-weight:800}
+table.db.excel-db td .miss{color:var(--muted);font-weight:400}
+table.db.excel-db td.ok{color:var(--pass);font-weight:800}
+table.db.excel-db td.bad{color:var(--fail);font-weight:800}
+table.db.excel-db td.xl-status{text-align:left}
+table.db.excel-db td.xl-status .badge{font-size:.72rem;padding:1px 7px;margin:1px 2px 1px 0}
+table.db.excel-db td.xl-status .badge.anom{display:block;white-space:normal;line-height:1.45;
+  border-radius:7px;padding:2px 6px;margin-top:3px;text-align:left}
+table.db.excel-db td.ops{vertical-align:middle;text-align:center;padding:4px 3px}
+table.db.excel-db td.ops button{width:100%;min-height:38px;padding:4px 2px;font-size:.78rem;white-space:nowrap}
+table.db.excel-db td.ops button+button{margin-top:4px;min-height:38px;font-size:.74rem}
+/* 匯入：檔案區、對應預覽、空白表格 */
+.file-drop{border:2px dashed var(--line);border-radius:12px;padding:16px 14px;text-align:center;
+  background:var(--panel2);line-height:1.7}
+.file-drop.drag{border-color:var(--accent);background:var(--accent-soft)}
+.file-drop input[type=file]{max-width:100%;font-size:.95rem;padding:8px}
+.import-method{border-top:1.5px solid var(--line);padding-top:14px;margin-top:16px}
+.import-method:first-of-type{border-top:none;padding-top:0;margin-top:6px}
+.map-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+.map-table th,.map-table td{border-bottom:1px dashed var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.map-table th{color:var(--muted);font-size:.8rem}
+.map-table tr.unmapped td{color:var(--fail);font-weight:700}
+.preview-scroll{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
+table.preview-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.72rem}
+table.preview-table th,table.preview-table td{border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);padding:4px 3px;text-align:right;overflow-wrap:anywhere;
+  font-family:"IBM Plex Mono",ui-monospace,monospace}
+table.preview-table th{text-align:center;font-family:inherit;font-weight:800;background:var(--panel2)}
+table.preview-table td.cell-error{background:var(--fail-bg);color:var(--fail);font-weight:800}
+.xl-grid-wrap{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+table.xl-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+table.xl-grid th{padding:6px 1px;font-size:.68rem;overflow-wrap:normal;word-break:keep-all;font-weight:800;line-height:1.3;text-align:center;
+  border-right:1px solid rgba(18,32,46,.18);border-bottom:1.5px solid var(--line)}
+table.xl-grid th:last-child{border-right:none}
+table.xl-grid th.xl-yellow{background:#f7e463;color:#3a3405}
+table.xl-grid th.xl-blue{background:#8fb8dd;color:#0d2c47}
+table.xl-grid th.xl-pink{background:#ef9fbc;color:#4a0f28}
+table.xl-grid th.xl-orange{background:#ffc46b;color:#4a2c05}
+table.xl-grid th .xl-hl{display:block}
+table.xl-grid td{padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+table.xl-grid td:last-child{border-right:none}
+table.xl-grid tbody tr:last-child td{border-bottom:none}
+table.xl-grid input{width:100%;min-height:40px;border:none;border-radius:0;background:transparent;
+  padding:6px 3px;font-size:.78rem;font-family:"IBM Plex Mono",ui-monospace,monospace;
+  text-align:right;color:var(--ink)}
+table.xl-grid input.xl-left{text-align:left;font-family:inherit;font-weight:600}
+table.xl-grid input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+table.xl-grid input:disabled{opacity:.55;background:var(--panel2);cursor:not-allowed}
+table.xl-grid td.cell-error input{background:var(--fail-bg);color:var(--fail);font-weight:800;
+  box-shadow:inset 0 0 0 1.5px var(--fail)}
+.grid-count{font-size:.9rem;color:var(--muted);line-height:1.65}
+.grid-count b{color:var(--ink)} .grid-count .err-n{color:var(--fail);font-weight:800}
+details.legacy-import{margin-top:16px;border-top:1.5px solid var(--line);padding-top:12px}
+details.legacy-import summary{cursor:pointer;font-weight:800;min-height:38px;line-height:38px}
+@media(max-width:820px){
+  /* 手機：資料庫一列變一張卡，欄名在格子上方，不左右捲 */
+  .db-scroll{overflow:visible;border:none;background:transparent;box-shadow:none}
+  table.db.excel-db,table.db.excel-db tbody{display:block;width:100%}
+  table.db.excel-db thead,table.db.excel-db colgroup{display:none}
+  table.db.excel-db tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;
+    border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px;padding:10px;background:var(--panel)}
+  table.db.excel-db tr.anom-row{border-color:var(--fail)}
+  table.db.excel-db tbody td{position:static;border:1px solid var(--line);border-radius:9px;
+    padding:6px 8px;background:var(--panel2);min-width:0;text-align:left;font-size:.9rem}
+  table.db.excel-db tbody tr:nth-child(even) td,
+  table.db.excel-db tbody tr.anom-row td,
+  table.db.excel-db tbody tr:nth-child(even).anom-row td{background:var(--panel2)}
+  table.db.excel-db td::before{content:attr(data-label);display:block;color:var(--muted);
+    font-size:.7rem;font-weight:800;margin-bottom:2px;white-space:normal}
+  table.db.excel-db td.xl-status,table.db.excel-db td.ops{grid-column:1/-1}
+  table.db.excel-db td.ops{display:flex;gap:8px;padding:0;border:none;background:transparent}
+  table.db.excel-db td.ops::before{content:"";margin:0}
+  table.db.excel-db td.ops button{flex:1;min-height:50px;font-size:.95rem}
+  table.db.excel-db td.ops button+button{margin-top:0;min-height:50px;font-size:.95rem}
+  /* 手機：匯入空白表格一列變一張卡，兩欄手打，貼上照樣展開 */
+  .xl-grid-wrap{border:none;background:transparent;overflow:visible}
+  table.xl-grid,table.xl-grid tbody{display:block;width:100%}
+  table.xl-grid thead,table.xl-grid colgroup{display:none}
+  table.xl-grid tr{display:grid;grid-template-columns:1fr 1fr;gap:7px;
+    border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px;padding:10px;background:var(--panel)}
+  table.xl-grid td{border:1px solid var(--line);border-radius:9px;padding:5px 7px;background:var(--panel2)}
+  table.xl-grid td::before{content:attr(data-label);display:block;color:var(--muted);
+    font-size:.7rem;font-weight:800;margin-bottom:2px}
+  table.xl-grid input{min-height:44px;font-size:.95rem;text-align:left;padding:4px 2px}
+  table.preview-table{font-size:.64rem}
+  .map-table{font-size:.85rem}
+}
+
 </style>
 </head>
 <body>
@@ -1313,16 +1424,18 @@ html[data-theme="dark"] .doe-tabs button[aria-pressed="true"]{color:#02241f}
     <section class="card">
       <h2>資料庫</h2>
       <div class="sub read">
-        <p class="lead">核對轉錄數據、加入新 data 都在這裡，表格不用左右捲動。</p>
+        <p class="lead">欄位與表頭跟你的 Excel 工作表一樣（A～S 欄），核對轉錄數據、加入新 data 都在這裡。</p>
         <ul class="tips">
           <li>任何新增／編輯／刪除／匯入，都會即時重算圖表、擬合、正向預測、反向搜尋與 Dep_Time。</li>
           <li>資料會存進這個瀏覽器。</li>
-          <li><b>U%</b> 是原表 %mm 欄。</li>
-          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變。兩欄保留記錄（原始 53 筆 LF 存 0），但模型不拿它們當可變因子。</li>
+          <li><b>Process Film</b> 就是原來的 CODE 欄；<b>%mm</b> 就是 U%。</li>
+          <li><b>LF Reflect power、HF Reflect power、APC</b> 只儲存與顯示，不進擬合模型。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變。新列預設 LF 0、溫度 250 且鎖住；模型不拿它們當可變因子。</li>
+          <li>點表頭可依該欄排序，再點一次反向。</li>
         </ul>
       </div>
       <div class="controls db-controls">
-        <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／CODE／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
+        <div class="fld" style="flex:1 1 180px"><label for="dbSearch">搜尋（日期／Process Film／數值）</label><input type="text" id="dbSearch" placeholder="例 12/11 或 Q"></div>
         <div class="fld"><label for="dbFilter">篩選</label>
           <select id="dbFilter">
             <option value="all">全部</option><option value="pass">達標</option><option value="near">接近</option>
@@ -1338,23 +1451,72 @@ html[data-theme="dark"] .doe-tabs button[aria-pressed="true"]{color:#02241f}
     <section class="card">
       <h2>匯入／匯出</h2>
       <div class="sub read">
-        <p class="lead">把 Excel 選取範圍或 CSV 直接貼上來匯入。</p>
-        <div class="formula"><span class="f-label">欄位順序</span>Date, CODE, SiH4, NH3, N2, Pressure, LF, HF, ES, Temp, Dep_Time, Thickness, U%, RI, Stress, D/R</div>
+        <p class="lead">三種匯入方式，欄位都照 Excel 表頭：Date、Process Film、SiH4、NH3、N2、Pressure、LF RF Power、LF Reflect power、HF RF Power、HF Reflect power、ES、Platen Temp、Dep_Time、Thickness、%mm、RI、Stress、D/R、APC。</p>
         <ul class="tips">
-          <li>有標題列也可以，會自動對欄名。</li>
-          <li>空白表示無該值。</li>
-          <li>舊版 15 欄、沒有 LF 的格式也接受，LF 自動存 0。</li>
+          <li>空白、NA、- 都當作無該值；科學記號（例 -9.09E+08）照打即可。</li>
+          <li>格式有問題的儲存格會標紅讓你修正，不會整批失敗。</li>
+          <li>匯入後模型、圖表與建議實驗立即重算。</li>
         </ul>
       </div>
-      <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,300,16,250,138,2105,1.8,1.924,-1.2E9,15.25"></textarea>
       <div class="controls">
         <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="append" checked> 附加到現有資料</label>
         <label style="display:flex;align-items:center;gap:6px;min-height:38px"><input type="radio" name="importMode" value="replace"> 取代全部資料</label>
-        <button class="primary" id="importBtn">匯入</button>
         <button id="exportBtn">匯出 CSV</button>
         <button class="danger" id="restoreBtn">還原原始 53 筆</button>
       </div>
       <div class="msg" id="importMsg"></div>
+
+      <div class="import-method">
+        <h3>方式一：直接匯入 .xlsx 檔案</h3>
+        <div class="sub read">
+          <p>選你的 Excel 檔（例 hansCSN_exp_20261130.xlsx），會在瀏覽器內解析、自動偵測欄位名稱對應（單位、大小寫、空格差異都能模糊比對），先顯示對應預覽與筆數，確認後才寫入。</p>
+        </div>
+        <div class="file-drop" id="xlsxDrop">
+          <label for="xlsxFile" style="display:block;font-weight:800;color:var(--ink);margin-bottom:6px">選擇 .xlsx 檔案，或把檔案拖到這裡</label>
+          <input type="file" id="xlsxFile" accept=".xlsx,.xls">
+          <div class="fld" id="xlsxSheetWrap" style="display:none;margin-top:10px">
+            <label for="xlsxSheet">工作表</label>
+            <select id="xlsxSheet"></select>
+          </div>
+        </div>
+        <div id="xlsxPreview"></div>
+        <div class="msg" id="xlsxMsg"></div>
+      </div>
+
+      <div class="import-method">
+        <h3>方式二・三：空白表格手打，或從 Excel 整塊貼上</h3>
+        <div class="sub read">
+          <ul class="tips">
+            <li><b>手打：</b>一格一格填，LF 固定 0、Platen Temp 固定 250 已預填並鎖住。</li>
+            <li><b>貼上：</b>在 Excel 選取整塊表格複製，點任一格貼上，多列多欄會自動分散到對應儲存格；連表頭一起複製也可以，會自動對欄位。貼上後可再修改，確認後整批加入資料庫。</li>
+            <li>Enter 跳下一列同欄；紅格是格式有問題，改好再匯入。</li>
+          </ul>
+        </div>
+        <div class="xl-grid-wrap"><table class="xl-grid" id="importGrid"></table></div>
+        <div class="controls">
+          <button type="button" id="gridAddRows">＋ 新增 5 列</button>
+          <button type="button" id="gridClear">清空表格</button>
+          <button type="button" class="primary" id="gridImport">確認匯入表格資料</button>
+          <button type="button" id="gridImportSkip" style="display:none">略過問題列，匯入其餘</button>
+          <span class="grid-count" id="gridCount"></span>
+        </div>
+        <div class="msg" id="gridMsg"></div>
+      </div>
+
+      <details class="legacy-import">
+        <summary>進階：貼上 CSV 文字匯入（舊方式）</summary>
+        <div class="sub read" style="margin-top:8px">
+          <div class="formula"><span class="f-label">欄位順序（Excel A～S）</span>Date, Process Film, SiH4, NH3, N2, Pressure (mT), LF RF Power (W), LF Reflect power, HF RF Power (W), HF Reflect power, ES (mm), Platen Temp (°C), Dep_Time, Thickness (Å), %mm, RI, Stress (dyne/cm2), D/R, APC</div>
+          <ul class="tips">
+            <li>有標題列也可以，會自動對欄名。</li>
+            <li>舊版 16 欄（無 Reflect／APC）、15 欄（再無 LF）格式也接受，缺的欄自動補空白／LF 存 0。</li>
+          </ul>
+        </div>
+        <textarea id="importText" placeholder="2026/12/16,V,200,600,4000,1000,0,,300,40,16,250,138,2105,1.8,1.924,-1.2E9,15.25,"></textarea>
+        <div class="controls">
+          <button class="primary" id="importBtn">匯入 CSV 文字</button>
+        </div>
+      </details>
     </section>
   </main>
 
@@ -1396,7 +1558,7 @@ html[data-theme="dark"] .doe-tabs button[aria-pressed="true"]{color:#02241f}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-doe-methods<br>依實驗法建議版：建議實驗新增 OFAT／全因子／部分因子／田口 L18／RSM CCD／D-optimal・序貫六套設計與理由，可加入待做、匯出 CSV・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（不給滑桿、不進模型、不建議改變）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・原有建議清單與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-excel-import<br>Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
 </div>
 
@@ -1498,24 +1660,34 @@ var ORIGINAL_CSV = [
 "2026/12/11,U,240,600,4000,1000,0,300,16,250,131,2172.54,5.8464,1.9576,-1.24E+09,16.58"
 ].join("\n");
 
+/* 資料庫欄位照 Excel 工作表 A~S 欄順序與表頭。
+   code = Process Film（原 CODE 欄，內部鍵名不變）、u = %mm（U%）。
+   lfReflect／hfReflect／apc 只儲存與顯示，不進擬合模型（不在 PARAMS 內）。 */
 var FIELDS = [
-  {k:"date",label:"Date",type:"text"},
-  {k:"code",label:"CODE",type:"text"},
-  {k:"sih4",label:"SiH4",type:"num"},
-  {k:"nh3",label:"NH3",type:"num"},
-  {k:"n2",label:"N2",type:"num"},
-  {k:"pressure",label:"Pressure (mT)",type:"num"},
-  {k:"lf",label:"LF RF Power (W)",type:"num"},
-  {k:"hf",label:"HF RF Power (W)",type:"num"},
-  {k:"es",label:"ES (mm)",type:"num"},
-  {k:"temp",label:"Platen Temp (°C)",type:"num"},
-  {k:"dep",label:"Dep_Time (s)",type:"num"},
-  {k:"thickness",label:"Thickness (Å)",type:"num"},
-  {k:"u",label:"U%",type:"num"},
-  {k:"ri",label:"RI",type:"num"},
-  {k:"stress",label:"Stress (dyne/cm²)",type:"num"},
-  {k:"dr",label:"D/R (Å/s)",type:"num"}
+  {k:"date",label:"Date",head:["Date"],type:"text",w:6.2,cls:"xl-yellow"},
+  {k:"code",label:"Process Film",head:["Process","Film"],type:"text",w:5.0,cls:"xl-yellow"},
+  {k:"sih4",label:"SiH4 0~20 sccm",head:["SiH4","0~20","0~500 sccm"],type:"num",w:4.0,cls:"xl-blue"},
+  {k:"nh3",label:"NH3 0~10 sccm",head:["NH3","0~10","0~1000 sccm"],type:"num",w:4.2,cls:"xl-blue"},
+  {k:"n2",label:"N2 0~5000",head:["N2","0~5000"],type:"num",w:4.0,cls:"xl-blue"},
+  {k:"pressure",label:"Pressure (mT)",head:["Pressure","(mT)"],type:"num",w:4.8,cls:"xl-blue"},
+  {k:"lf",label:"LF RF Power (W)",head:["LF RF Power","(W)"],type:"num",w:4.4,cls:"xl-blue"},
+  {k:"lfReflect",label:"LF Reflect power",head:["LF Reflect","power"],type:"num",w:4.6,cls:"xl-pink"},
+  {k:"hf",label:"HF RF Power (W)",head:["HF RF Power","(W)"],type:"num",w:4.4,cls:"xl-blue"},
+  {k:"hfReflect",label:"HF Reflect power",head:["HF Reflect","power"],type:"num",w:4.6,cls:"xl-pink"},
+  {k:"es",label:"ES (mm)",head:["ES (mm)"],type:"num",w:3.6,cls:"xl-blue"},
+  {k:"temp",label:"Platen Temp (°C)",head:["Platen Temp","(°C)"],type:"num",w:4.8,cls:"xl-blue"},
+  {k:"dep",label:"Dep_Time",head:["Dep_Time"],type:"num",w:5.0,cls:"xl-blue"},
+  {k:"thickness",label:"Thickness (Å)",head:["Thickness (Å)"],type:"num",w:5.6,cls:"xl-pink"},
+  {k:"u",label:"%mm",note:"U%",head:["%mm"],type:"num",w:4.6,cls:"xl-pink"},
+  {k:"ri",label:"RI 1.91~1.95",head:["RI","1.91~1.95"],type:"num",w:4.8,cls:"xl-pink"},
+  {k:"stress",label:"Stress (dyne/cm2)",head:["Stress","(dyne/cm2)"],type:"num",w:6.4,cls:"xl-orange"},
+  {k:"dr",label:"D/R",head:["D/R"],type:"num",w:4.0,cls:"xl-pink"},
+  {k:"apc",label:"APC",head:["APC"],type:"text",w:3.8,cls:"xl-pink"}
 ];
+function fieldDef(k){return FIELDS.filter(function(f){return f.k===k;})[0];}
+function fieldHeadHtml(f){
+  return f.head.map(function(h){return '<span class="xl-hl">'+esc(h)+"</span>";}).join("");
+}
 var PARAMS = [
   {k:"sih4",label:"SiH4",unit:"sccm",step:5,searchStep:10,def:300,slider:[10,350],search:[150,260]},
   {k:"nh3",label:"NH3",unit:"sccm",step:10,searchStep:50,def:600,slider:[200,800],search:[500,600]},
@@ -1585,7 +1757,10 @@ var PARAM_META={
   u:{color:"#16a34a",rgb:"22,163,74"},
   ri:{color:"#2563eb",rgb:"37,99,235"},
   stress:{color:"#c026d3",rgb:"192,38,211"},
-  dr:{color:"#a16207",rgb:"161,98,7"}
+  dr:{color:"#a16207",rgb:"161,98,7"},
+  lfReflect:{color:"#65a30d",rgb:"101,163,13"},
+  hfReflect:{color:"#e11d48",rgb:"225,29,72"},
+  apc:{color:"#0284c7",rgb:"2,132,199"}
 };
 function paramMeta(k){return PARAM_META[k]||{color:"#64748b",rgb:"100,116,139"};}
 function paramColorVar(k){return "var(--pc-"+k+")";}
@@ -1917,16 +2092,26 @@ function parseNum(s){
   if(s===""||s==="-"||s.toUpperCase()==="NA"||s.toUpperCase()==="N/A") return null;
   var v=Number(s); return isFinite(v)?v:null;
 }
-function rowFromCells(cells){
+var OLD_FIELD_KEYS=["date","code","sih4","nh3","n2","pressure","lf","hf","es","temp",
+  "dep","thickness","u","ri","stress","dr"]; /* 舊 16 欄順序（無 Reflect／APC） */
+function blankRow(){
   var r={id:newId()};
-  FIELDS.forEach(function(f,i){
-    var v=cells[i]===undefined?"":String(cells[i]).trim();
-    r[f.k]= f.type==="text" ? v : parseNum(v);
+  FIELDS.forEach(function(f){r[f.k]=f.type==="text"?"":null;});
+  return r;
+}
+function rowFromCells(cells,keys){
+  var r=blankRow();
+  (keys||FIELDS.map(function(f){return f.k;})).forEach(function(k,i){
+    var f=fieldDef(k);if(!f)return;
+    var v=cells[i]===undefined||cells[i]===null?"":String(cells[i]).trim();
+    r[k]= f.type==="text" ? v : parseNum(v);
   });
   return r;
 }
 function originalRows(){
-  return ORIGINAL_CSV.split("\n").map(function(line){return rowFromCells(line.split(","));});
+  return ORIGINAL_CSV.split("\n").map(function(line){
+    return rowFromCells(line.split(","),OLD_FIELD_KEYS);
+  });
 }
 var state=null;
 function loadState(){
@@ -1977,6 +2162,13 @@ function loadState(){
     s.rows.forEach(function(r){
       if(!r.id)r.id=newId();
       if(!("lf" in r)||r.lf===undefined)r.lf=0; /* 舊 53 筆 LF 存 0 */
+      /* Excel 版新增欄：舊存檔沒有就補空白，不動其他數據 */
+      ["lfReflect","hfReflect"].forEach(function(k){
+        if(!(k in r)||r[k]===undefined)r[k]=null;
+      });
+      if(!("apc" in r)||r.apc===undefined||r.apc===null)r.apc="";
+      if(r.code===undefined||r.code===null)r.code="";
+      if(r.date===undefined||r.date===null)r.date="";
     });
     if(!Array.isArray(s.todos))s.todos=[];
     s.todos=s.todos.filter(function(t){return t&&t.params;});
@@ -2047,6 +2239,7 @@ function fmtCell(k,v){
   if(k==="thickness") return fmt(v,Number.isInteger(v)?0:2);
   if(k==="dr") return fmt(v,2);
   if(k==="es") return fmt(v,Number.isInteger(v)?0:1);
+  if(k==="lfReflect"||k==="hfReflect") return fmt(v,Number.isInteger(v)?0:2);
   return fmt(v,Number.isInteger(v)?0:2);
 }
 
@@ -4867,7 +5060,7 @@ function renderDoe(){
       "</div></article>";
   }).join("")+"</div>";
   html+='<div class="sub read" style="margin-top:12px"><ul class="tips">'+
-    '<li>執行順序已打散；若分多天做，每天放一組中心點或基準組當漂移對照，並記錄日期與 CODE。</li>'+
+    '<li>執行順序已打散；若分多天做，每天放一組中心點或基準組當漂移對照，並記錄日期與 Process Film。</li>'+
     '<li>「資料庫已有同組合」表示參數完全相同已有實測；重做仍有價值（補 Stress、測漂移），但不要誤以為是新組合。</li>'+
     '<li>預測是目前模型估計、不是保證；區間越寬、不確定性越高，實測偏離預測的機會越大。</li>'+
     '</ul></div>';
@@ -5140,7 +5333,7 @@ function renderSuggest(){
     "<li>資料或設定改變後，會即時重算排序。</li></ul>";
 }
 
-/* ================= 資料庫 ================= */
+/* ================= 資料庫（Excel A~S 欄格式） ================= */
 var dbSortKey=null,dbSortDir=1;
 function renderDB(){
   var q=$("dbSearch").value.trim().toLowerCase();
@@ -5161,84 +5354,63 @@ function renderDB(){
       var va=a[dbSortKey],vb=b[dbSortKey];
       if(va===null||va===undefined||va==="")return 1;
       if(vb===null||vb===undefined||vb==="")return -1;
-      if(typeof va==="string")return va.localeCompare(vb)*dbSortDir;
+      if(dbSortKey==="date")return dateSortValue(va)-dateSortValue(vb)||String(va).localeCompare(String(vb));
+      if(typeof va==="string"||typeof vb==="string")return String(va).localeCompare(String(vb))*dbSortDir;
       return (va-vb)*dbSortDir;
     });
+    if(dbSortKey==="date"&&dbSortDir<0)rows.reverse();
   }
   var anomCount=Object.keys(anom).length;
   $("dbCount").className="msg read";
   $("dbCount").innerHTML='<p class="lead">顯示 '+rows.length+" / "+state.rows.length+" 筆。</p>"+
     '<ul class="tips"><li>疑似異常 <b>'+anomCount+" 筆</b>（U% 過大、U% 與 RI 相同、疑似重複、缺值、厚度對不上）。</li>"+
     "<li>已排除擬合 <b>"+state.excludedIds.length+" 筆</b>（雜訊點，不參與三種擬合方法）。</li>"+
-    "<li>點表頭的小標籤可依該欄排序，點「編輯」逐筆修改。</li>"+
-    "<li>U%／RI／Stress <b style='color:var(--pass)'>綠字＝該項達標</b>、<b style='color:var(--fail)'>紅字＝未達標</b>。</li></ul>";
-  /* 欄位分組堆疊：一列只剩 9 欄，視窗不用左右拉 */
-  var SHORT={sih4:"SiH4",nh3:"NH3",n2:"N2",pressure:"Press",lf:"LF",hf:"HF",es:"ES",
-    temp:"Temp",dep:"Dep_Time",thickness:"Thick",dr:"D/R",u:"U%",ri:"RI",stress:"Stress"};
-  var GROUPS=[
-    {title:"氣體流量",unit:"sccm",keys:["sih4","nh3","n2"]},
-    {title:"壓力・功率",unit:"mT／W",keys:["pressure","lf","hf"]},
-    {title:"間距・溫度・時間",unit:"mm／°C／s",keys:["es","temp","dep"]},
-    {title:"厚度",unit:"Å／Å/s",keys:["thickness","dr"]},
-    {title:"均勻度・折射率",unit:"U%／RI",keys:["u","ri"]},
-    {title:"應力",unit:"dyne/cm²",keys:["stress"]}
-  ];
-  function sortBtn(k,label){
-    var on=dbSortKey===k;
-    var arrow=on?(dbSortDir>0?" ▲":" ▼"):"";
-    var pc=PARAM_META[k]?" style='--pc:"+paramColorVar(k)+"'":"";
-    return "<button type='button' class='db-sort"+(on?" on":"")+"' data-sort='"+k+"'"+pc+
-      " title='點此依 "+esc(label)+" 排序'>"+(PARAM_META[k]?paramAvatar(k,"sm"):"")+esc(label)+arrow+"</button>";
-  }
-  function kv(r,k){
-    var v=r[k],miss=(v===null||v===undefined||v==="");
-    var cls="db-v"+(k==="stress"?" big":"")+(miss?" miss":"");
-    if(!miss&&k==="u")cls+=checkU(v)?" ok":" bad";
-    if(!miss&&k==="ri")cls+=checkRI(v)?" ok":" bad";
-    if(!miss&&k==="stress")cls+=checkStress(v)?" ok":" bad";
-    return "<span class='db-kv'><span class='db-k' style='--pc:"+paramColorVar(k)+"'><i class='db-dot'></i>"+esc(SHORT[k])+"</span>"+
-      "<span class='"+cls+"'>"+esc(fmtCell(k,v))+"</span></span>";
-  }
-  var head="<colgroup><col style='width:12%'><col style='width:12.5%'><col style='width:13.5%'>"+
-    "<col style='width:12%'><col style='width:11.5%'><col style='width:10.5%'>"+
-    "<col style='width:12%'><col style='width:9.5%'><col style='width:6.5%'></colgroup>"+
-    "<thead><tr><th><span class='db-gt'>判定・日期</span><span class='db-gu'>Date／CODE</span>"+
-    "<span class='db-sorts'>"+sortBtn("date","Date")+sortBtn("code","CODE")+"</span></th>"+
-    GROUPS.map(function(g){
-      return "<th><span class='db-gt'>"+esc(g.title)+"</span><span class='db-gu'>"+esc(g.unit)+"</span>"+
-        "<span class='db-sorts'>"+g.keys.map(function(k){return sortBtn(k,SHORT[k]);}).join("")+"</span></th>";
-    }).join("")+
-    "<th><span class='db-gt'>異常</span><span class='db-gu'>疑似問題</span></th>"+
-    "<th><span class='db-gt'>操作</span></th></tr></thead>";
+    "<li>點表頭可依該欄排序，點「編輯」逐筆修改；<b>%mm／RI／Stress 綠字＝該項達標、紅字＝未達標</b>。</li></ul>";
+  var table=$("dbTable");
+  table.className="db excel-db";
+  var colgroup="<colgroup>"+FIELDS.map(function(f){
+    return "<col style='width:"+f.w+"%'>";}).join("")+
+    "<col style='width:6.2%'><col style='width:5%'></colgroup>";
+  var head="<thead><tr>"+FIELDS.map(function(f){
+    var on=dbSortKey===f.k;
+    var arrow=on?"<span class='xl-arrow'>"+(dbSortDir>0?"▲":"▼")+"</span>":"";
+    return "<th class='"+f.cls+"'><button type='button' class='xl-head' data-sort='"+f.k+
+      "' title='點此依 "+esc(f.label)+" 排序'>"+fieldHeadHtml(f)+arrow+"</button></th>";
+  }).join("")+
+    "<th class='xl-meta'><span class='xl-meta-head'>判定・異常</span></th>"+
+    "<th class='xl-meta'><span class='xl-meta-head'>操作</span></th></tr></thead>";
   var body="<tbody>"+rows.map(function(r){
     var st=statusOf(r);
-    var cells=GROUPS.map(function(g){
-      return "<td data-label='"+esc(g.title)+"（"+esc(g.unit)+"）'>"+
-        g.keys.map(function(k){return kv(r,k);}).join("")+"</td>";
+    var cells=FIELDS.map(function(f){
+      var v=r[f.k],miss=(v===null||v===undefined||v==="");
+      var cls=f.type==="num"?"xl-num":"xl-text";
+      if(f.k==="date")cls+=" xl-date";
+      if(!miss&&f.k==="u")cls+=checkU(v)?" ok":" bad";
+      if(!miss&&f.k==="ri")cls+=checkRI(v)?" ok":" bad";
+      if(!miss&&f.k==="stress")cls+=checkStress(v)?" ok":" bad";
+      return "<td class='"+cls+"' data-label='"+esc(f.label+(f.note?"（"+f.note+"）":""))+"'>"+
+        (miss?"<span class='miss'>—</span>":esc(fmtCell(f.k,v)))+"</td>";
     }).join("");
     var anomHtml=(anom[r.id]||[]).map(function(w){
       return "<span class='badge anom'>"+esc(w)+"</span>";}).join("");
-    return "<tr class='"+(anom[r.id]?"anom-row":"")+"'>"+
-      "<td class='db-id' data-label='判定・日期'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span>"+
-      (isExcluded(r.id)?"<span class='badge excluded'>✕ 已排除擬合</span>":"")+
-      "<span class='db-id-date'>"+esc(r.date||"—")+"</span>"+
-      "<span class='db-id-code'>"+(r.code?"CODE "+esc(r.code):"")+"</span></td>"+cells+
-      "<td data-label='異常' class='anom-cell'>"+(anomHtml||"<span class='db-v miss'>—</span>")+"</td>"+
-      "<td class='ops'><button type='button' data-edit='"+r.id+"'>編輯</button>"+
+    return "<tr class='"+(anom[r.id]?"anom-row":"")+"'>"+cells+
+      "<td class='xl-status' data-label='判定・異常'><span class='badge "+st+"'>"+STATUS_LABEL[st]+"</span>"+
+      (isExcluded(r.id)?"<span class='badge excluded'>✕ 已排除擬合</span>":"")+anomHtml+"</td>"+
+      "<td class='ops' data-label='操作'><button type='button' data-edit='"+r.id+"'>編輯</button>"+
       "<button type='button' data-toggle-excluded='"+r.id+"'>"+(isExcluded(r.id)?"恢復擬合":"排除擬合")+"</button></td></tr>";
   }).join("")+"</tbody>";
-  $("dbTable").innerHTML=head+body;
-  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-sort]"),function(th){
+  table.innerHTML=colgroup+head+body;
+  Array.prototype.forEach.call(table.querySelectorAll("[data-sort]"),function(th){
     th.addEventListener("click",function(){
       var k=th.getAttribute("data-sort");
       if(dbSortKey===k)dbSortDir*=-1;else{dbSortKey=k;dbSortDir=1;}
       $("dbSort").value=k;renderDB();
     });
   });
-  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-edit]"),function(btn){
+  Array.prototype.forEach.call(table.querySelectorAll("[data-edit]"),function(btn){
     btn.addEventListener("click",function(){openEditor(btn.getAttribute("data-edit"));});
   });
-  Array.prototype.forEach.call($("dbTable").querySelectorAll("[data-toggle-excluded]"),function(btn){
+  Array.prototype.forEach.call(table.querySelectorAll("[data-toggle-excluded]"),function(btn){
     btn.addEventListener("click",function(){toggleExcluded(btn.getAttribute("data-toggle-excluded"));});
   });
 }
@@ -5253,7 +5425,7 @@ function openEditor(id,opts){
   $("modalDelete").style.display=r?"":"none";
   $("modalMsg").className="msg";
   $("modalMsg").innerHTML=pendingTodoId
-    ?'<p class="lead">參數與建議 Dep_Time 已帶入。</p><p>填 Thickness／U%／RI／Stress／D/R 後儲存。<br>該待做項目會自動標記完成，並重算模型與建議。</p>':"";
+    ?'<p class="lead">參數與建議 Dep_Time 已帶入。</p><p>填 Thickness／%mm（U%）／RI／Stress／D/R 後儲存。<br>該待做項目會自動標記完成，並重算模型與建議。</p>':"";
   var GROUP_BEFORE={date:"基本",sih4:"製程參數",dep:"時間與量測結果"};
   $("modalForm").innerHTML=FIELDS.map(function(f){
     var v=r?(r[f.k]===null||r[f.k]===undefined?"":r[f.k]):"";
@@ -5261,7 +5433,7 @@ function openEditor(id,opts){
     if(opts.prefill&&opts.prefill[f.k]!==undefined)v=opts.prefill[f.k];
     return (GROUP_BEFORE[f.k]?'<div class="form-group-title">'+GROUP_BEFORE[f.k]+'</div>':"")+
       '<div class="fld" style="--pc:'+(PARAM_META[f.k]?paramColorVar(f.k):"var(--ink)")+'"><label for="mf-'+f.k+'">'+
-      (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label)+
+      (PARAM_META[f.k]?paramAvatar(f.k,"sm"):"")+esc(f.label+(f.note?"（"+f.note+"）":""))+
       (isFixedParam(f.k)?' <span class="badge info">機台固定 '+FIXED_PARAMS[f.k]+'</span>':"")+
       '</label>'+
       '<input type="text" id="mf-'+f.k+'" value="'+esc(v)+'" '+(f.type==="num"?'inputmode="decimal"':'')+
@@ -5288,58 +5460,189 @@ function saveEditor(){
   }
   closeEditor();refreshAll();
 }
-/* 匯入 / 匯出 */
-var HEADER_ALIASES={
-  date:"date",code:"code",sih4:"sih4",nh3:"nh3",n2:"n2",
-  pressure:"pressure","pressure(mt)":"pressure",
-  lf:"lf","lfrfpower":"lf","lfrfpower(w)":"lf",
-  hf:"hf","hfrfpower":"hf","hfrfpower(w)":"hf",
-  es:"es","es(mm)":"es",temp:"temp","platentemp":"temp","platentemp(c)":"temp","platentemp(°c)":"temp",
-  dep_time:"dep","dep_time(s)":"dep",deptime:"dep",thickness:"thickness","thickness(a)":"thickness","thickness(å)":"thickness",
-  "u%":"u",u:"u","%mm":"u",ri:"ri",stress:"stress","stress(dyne/cm2)":"stress","stress(dyne/cm²)":"stress",
-  "d/r":"dr",dr:"dr"
-};
+/* ================= 匯入 / 匯出（Excel 欄位） =================
+   三種方式共用同一套欄位對應與數值解析：
+   1) .xlsx 檔案（SheetJS 瀏覽器內解析）2) 空白表格手打 3) Excel 整塊貼上。
+   另保留舊 CSV 文字貼上。問題儲存格標示出來，不整批失敗。 */
+function normalizeHeaderText(v){
+  if(v===null||v===undefined)return "";
+  return String(v).toLowerCase()
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g,function(c){return "0123456789"["₀₁₂₃₄₅₆₇₈₉".indexOf(c)];})
+    .replace(/[\s_\-　]+/g,"");
+}
+/* 欄名模糊比對：單位、大小寫、空格、範圍註記（0~20 sccm 等）都不影響對應 */
+function matchHeaderField(v){
+  var t=normalizeHeaderText(v);
+  if(!t)return null;
+  if(t==="date"||t.indexOf("日期")>=0)return "date";
+  if(t.indexOf("processfilm")>=0||t==="code"||t==="film"||t.indexOf("process")>=0)return "code";
+  if(t.indexOf("sih4")>=0)return "sih4";
+  if(t.indexOf("nh3")>=0)return "nh3";
+  if(t.indexOf("pressure")>=0)return "pressure";
+  if(t.indexOf("reflect")>=0&&t.indexOf("lf")>=0)return "lfReflect";
+  if(t.indexOf("reflect")>=0&&t.indexOf("hf")>=0)return "hfReflect";
+  if(t.indexOf("lfrf")>=0||t==="lf"||t.indexOf("lfpower")>=0)return "lf";
+  if(t.indexOf("hfrf")>=0||t==="hf"||t.indexOf("hfpower")>=0)return "hf";
+  if(t.indexOf("platen")>=0||t.indexOf("temp")>=0)return "temp";
+  if(t.indexOf("thickness")>=0||t==="thick")return "thickness";
+  if(t.indexOf("%mm")>=0||t==="u%"||t==="u"||t.indexOf("uniform")>=0)return "u";
+  if(t.indexOf("stress")>=0)return "stress";
+  if(t.indexOf("d/r")===0||t==="dr")return "dr";
+  if(t.indexOf("apc")>=0)return "apc";
+  if(t.indexOf("dep")>=0&&t.indexOf("time")>=0)return "dep";
+  if(t==="es"||t.indexOf("es(")===0||t.indexOf("esmm")>=0)return "es";
+  if(t.indexOf("n2")===0)return "n2";
+  if(t.indexOf("ri")===0)return "ri";
+  return null;
+}
+function excelSerialToDateStr(n){
+  var d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);
+  return d.getUTCFullYear()+"/"+(d.getUTCMonth()+1)+"/"+d.getUTCDate();
+}
+/* 日期正規化：Excel 日期物件、日期序列值、2026/12/11、2026-12-11、12/11/2026 */
+function normalizeDateValue(v){
+  if(v===null||v===undefined||v==="")return{value:"",error:false,blank:true};
+  if(v instanceof Date&&isFinite(v.getTime())){
+    return{value:v.getUTCFullYear()+"/"+(v.getUTCMonth()+1)+"/"+v.getUTCDate(),error:false};
+  }
+  if(typeof v==="number"&&isFinite(v)){
+    if(v>=20000&&v<=90000)return{value:excelSerialToDateStr(v),error:false};
+    return{value:String(v),error:true};
+  }
+  var t=String(v).trim();
+  if(t===""||/^(na|n\/a|-+|—)$/i.test(t))return{value:"",error:false,blank:true};
+  var m=t.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if(m)return{value:Number(m[1])+"/"+Number(m[2])+"/"+Number(m[3]),error:false};
+  m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+  if(m)return{value:Number(m[3])+"/"+Number(m[1])+"/"+Number(m[2]),error:false};
+  if(/^\d+(\.\d+)?$/.test(t)){
+    var n=Number(t);
+    if(n>=20000&&n<=90000)return{value:excelSerialToDateStr(n),error:false};
+  }
+  return{value:t,error:true};
+}
+/* 單格解析：空白／NA 當無值；科學記號、千分位、% 都接受；打錯標 error 不丟整批 */
+function parseFieldValue(f,raw){
+  if(f.k==="date")return normalizeDateValue(raw);
+  if(raw===null||raw===undefined)return{value:f.type==="text"?"":null,error:false,blank:true};
+  if(f.type==="text"){
+    var tv=raw instanceof Date?normalizeDateValue(raw).value:String(raw).trim();
+    if(/^(na|n\/a)$/i.test(tv))tv="";
+    return{value:tv,error:false,blank:tv===""};
+  }
+  if(typeof raw==="number"){
+    return isFinite(raw)?{value:raw,error:false}:{value:null,error:true};
+  }
+  var t=String(raw).trim().replace(/,/g,"").replace(/%$/,"").trim();
+  if(t===""||/^(na|n\/a|-+|—|#n\/a|null)$/i.test(t))
+    return{value:null,error:false,blank:true};
+  if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t)){
+    var v=Number(t);
+    if(isFinite(v))return{value:v,error:false};
+  }
+  return{value:null,error:true};
+}
+function rawCellText(raw){
+  if(raw===null||raw===undefined)return "";
+  if(raw instanceof Date)return normalizeDateValue(raw).value;
+  return String(raw).trim();
+}
+/* 二維陣列 -> 資料列。自動偵測表頭列（前 12 列內對到最多欄位的一列）；
+   沒表頭就照欄數用 Excel 19 欄／舊 16 欄／舊 15 欄順序。 */
+function rowsFromMatrix(matrix){
+  var maxCols=0;
+  matrix.forEach(function(row){if(row&&row.length>maxCols)maxCols=row.length;});
+  var headerIdx=-1,bestScore=0,bestMap=null;
+  for(var i=0;i<Math.min(matrix.length,12);i++){
+    var seen={},map=[],score=0;
+    (matrix[i]||[]).forEach(function(cell){
+      var k=matchHeaderField(cell);
+      if(k&&!seen[k]){seen[k]=1;score++;map.push(k);}
+      else map.push(null);
+    });
+    if(score>bestScore){bestScore=score;headerIdx=i;bestMap=map;}
+  }
+  var colMap,headerRow=null,startIdx=0,positional=false;
+  if(bestScore>=4){
+    colMap=bestMap;headerRow=matrix[headerIdx];startIdx=headerIdx+1;
+  }else{
+    positional=true;headerIdx=-1;
+    var keys=maxCols>=19?FIELDS.map(function(f){return f.k;})
+      :maxCols===16?OLD_FIELD_KEYS
+      :maxCols===15?OLD_FIELD_KEYS.filter(function(k){return k!=="lf";})
+      :FIELDS.map(function(f){return f.k;});
+    colMap=keys.slice();
+    while(colMap.length<maxCols)colMap.push(null);
+  }
+  var mappedKeys={};
+  colMap.forEach(function(k){if(k)mappedKeys[k]=1;});
+  var unmapped=[];
+  if(headerRow){
+    headerRow.forEach(function(cell,idx){
+      var t=rawCellText(cell);
+      if(t&&!colMap[idx])unmapped.push({col:idx,header:t});
+    });
+  }
+  var missingFields=FIELDS.filter(function(f){return !mappedKeys[f.k];})
+    .map(function(f){return f.label;});
+  var rows=[],rawRows=[],errors=[],skipped=0,blankSkipped=0;
+  for(var r=startIdx;r<matrix.length;r++){
+    var cells=matrix[r]||[];
+    var rawByKey={},anyValue=false;
+    colMap.forEach(function(k,idx){
+      if(!k)return;
+      rawByKey[k]=cells[idx];
+      if(rawCellText(cells[idx])!=="")anyValue=true;
+    });
+    if(!anyValue){blankSkipped++;continue;}
+    /* 重複表頭列跳過 */
+    if(matchHeaderField(cells[0])==="date"&&
+       cells.some(function(c){return matchHeaderField(c)==="sih4";})){skipped++;continue;}
+    var row=blankRow(),rowErrors=[],rawText={};
+    FIELDS.forEach(function(f){
+      var raw=rawByKey[f.k];
+      rawText[f.k]=rawCellText(raw);
+      var parsed=parseFieldValue(f,raw);
+      row[f.k]=parsed.value;
+      if(parsed.error)rowErrors.push({row:r+1,field:f.k,label:f.label,raw:rawText[f.k]});
+    });
+    /* 備註列（例目標說明文字）沒有日期／Process Film／流量，不當資料 */
+    if(!row.date&&!row.code&&row.sih4===null&&row.nh3===null){skipped++;continue;}
+    if(row.lf===null||row.lf===undefined)row.lf=0;       /* 機台固定 */
+    if(row.temp===null||row.temp===undefined)row.temp=250; /* 機台固定 */
+    rows.push(row);rawRows.push(rawText);
+    errors=errors.concat(rowErrors);
+  }
+  return{rows:rows,rawRows:rawRows,errors:errors,skipped:skipped,blankSkipped:blankSkipped,
+    headerIdx:headerIdx,headerRow:headerRow,colMap:colMap,unmapped:unmapped,
+    missingFields:missingFields,positional:positional,mappedCount:Object.keys(mappedKeys).length};
+}
+function importModeValue(){
+  var el=document.querySelector('input[name="importMode"]:checked');
+  return el?el.value:"append";
+}
+function commitImportedRows(newRows){
+  if(importModeValue()==="replace"){state.rows=newRows;state.excludedIds=[];}
+  else state.rows=state.rows.concat(newRows);
+  refreshAll();
+}
+/* 舊 CSV 文字貼上 */
 function parseImport(text){
   var lines=text.split(/\r?\n/).filter(function(l){return l.trim()!=="";});
-  if(!lines.length)return{rows:[],skipped:0};
+  if(!lines.length)return{rows:[],skipped:0,errors:[]};
   var delim=lines[0].indexOf("\t")>=0?"\t":",";
-  var first=lines[0].split(delim).map(function(c){return c.trim().toLowerCase().replace(/\s+/g,"");});
-  var hasHeader=first.some(function(c){return HEADER_ALIASES[c];});
-  var colMap=null,start=0;
-  if(hasHeader){
-    colMap=first.map(function(c){return HEADER_ALIASES[c]||null;});
-    start=1;
-  }
-  var rows=[],skipped=0;
-  for(var i=start;i<lines.length;i++){
-    var cells=lines[i].split(delim);
-    var r={id:newId()};
-    FIELDS.forEach(function(f){r[f.k]=f.type==="text"?"":null;});
-    if(colMap){
-      colMap.forEach(function(k,idx){
-        if(!k)return;
-        var f=FIELDS.filter(function(x){return x.k===k;})[0];
-        var v=(cells[idx]||"").trim();
-        r[k]=f.type==="text"?v:parseNum(v);
-      });
-      if(colMap.indexOf("lf")<0)r.lf=0; /* 舊格式沒有 LF 欄，存 0 */
-    }else{
-      if(cells.length===15)cells=cells.slice(0,6).concat(["0"],cells.slice(6)); /* 舊版 15 欄 */
-      r=rowFromCells(cells);
-      if(r.lf===null||r.lf===undefined)r.lf=0;
-    }
-    if(!r.date&&r.sih4===null){skipped++;continue;}
-    rows.push(r);
-  }
-  return{rows:rows,skipped:skipped};
+  var matrix=lines.map(function(l){return l.split(delim);});
+  var res=rowsFromMatrix(matrix);
+  return{rows:res.rows,skipped:res.skipped,errors:res.errors};
+}
+function csvEscape(v){
+  var t=v===null||v===undefined?"":String(v);
+  return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;
 }
 function exportCSV(){
-  var head=FIELDS.map(function(f){return f.label;}).join(",");
+  var head=FIELDS.map(function(f){return csvEscape(f.label);}).join(",");
   var lines=state.rows.map(function(r){
-    return FIELDS.map(function(f){
-      var v=r[f.k];
-      return v===null||v===undefined?"":String(v);
-    }).join(",");
+    return FIELDS.map(function(f){return csvEscape(r[f.k]);}).join(",");
   });
   var blob=new Blob(["\ufeff"+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");
@@ -5347,6 +5650,425 @@ function exportCSV(){
   a.download="pcd-recipe-data.csv";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* ---------- 方式二・三：空白表格手打／Excel 整塊貼上 ---------- */
+var importGridRows=0;
+function gridInput(r,c){
+  return $("importGrid").querySelector('input[data-gr="'+r+'"][data-gc="'+c+'"]');
+}
+function buildImportGrid(n){
+  importGridRows=n;
+  var totalW=FIELDS.reduce(function(a,f){return a+f.w;},0);
+  var html="<colgroup>"+FIELDS.map(function(f){
+    return "<col style='width:"+(f.w/totalW*100).toFixed(2)+"%'>";}).join("")+"</colgroup>"+
+    "<thead><tr>"+FIELDS.map(function(f){
+      return "<th class='"+f.cls+"'>"+fieldHeadHtml(f)+"</th>";}).join("")+"</tr></thead><tbody>";
+  for(var r=0;r<n;r++){
+    html+="<tr>"+FIELDS.map(function(f,c){
+      var fixed=isFixedParam(f.k);
+      var val=fixed?String(FIXED_PARAMS[f.k]):"";
+      return "<td data-label='"+esc(f.label+(f.note?"（"+f.note+"）":""))+"'>"+
+        "<input type='text' data-gr='"+r+"' data-gc='"+c+"' data-field='"+f.k+"' value='"+val+"'"+
+        (f.type==="num"?" inputmode='decimal'":"")+
+        (f.type==="text"||f.k==="date"?" class='xl-left'":"")+
+        (fixed?" disabled title='機台固定 "+FIXED_PARAMS[f.k]+"，鎖住'":"")+
+        " aria-label='第 "+(r+1)+" 列 "+esc(f.label)+"'></td>";
+    }).join("")+"</tr>";
+  }
+  $("importGrid").innerHTML=html+"</tbody>";
+  updateGridCount();
+}
+function setGridCell(r,c,value){
+  var inp=gridInput(r,c);if(!inp)return;
+  inp.value=value===null||value===undefined?"":String(value);
+  validateGridCell(inp);
+}
+function validateGridCell(inp){
+  var f=fieldDef(inp.getAttribute("data-field"));
+  var parsed=parseFieldValue(f,inp.value);
+  var td=inp.parentNode;
+  if(td&&td.classList)td.classList.toggle("cell-error",!!parsed.error);
+  inp.title=parsed.error?("格式有問題："+f.label+" 打的是「"+inp.value+"」，請修正或清空"):"";
+  return parsed;
+}
+function readImportGrid(){
+  var rows=[],errors=[],errorRowIdx={},filled=0;
+  for(var r=0;r<importGridRows;r++){
+    var row=blankRow(),anyValue=false,rowErr=false;
+    FIELDS.forEach(function(f,c){
+      var inp=gridInput(r,c);
+      var raw=inp?inp.value:"";
+      if(!isFixedParam(f.k)&&String(raw).trim()!=="")anyValue=true;
+      var parsed=inp?validateGridCell(inp):parseFieldValue(f,raw);
+      row[f.k]=parsed.value;
+      if(parsed.error){
+        rowErr=true;errorRowIdx[r]=1;
+        errors.push({row:r+1,field:f.k,label:f.label,raw:String(raw).trim()});
+      }
+    });
+    if(!anyValue)continue;
+    filled++;
+    if(row.lf===null||row.lf===undefined)row.lf=0;
+    if(row.temp===null||row.temp===undefined)row.temp=250;
+    rows.push({row:row,gridRow:r,hasError:rowErr});
+  }
+  return{entries:rows,errors:errors,errorRowIdx:errorRowIdx,filled:filled};
+}
+function updateGridCount(){
+  var el=$("gridCount");if(!el)return;
+  var res=readImportGrid();
+  el.innerHTML="已填 <b>"+res.filled+"</b> 列"+
+    (res.errors.length?"，<span class='err-n'>"+res.errors.length+" 格格式有問題（紅格）</span>":"");
+  return res;
+}
+function clearImportGrid(){
+  buildImportGrid(Math.max(importGridRows,10));
+  $("gridImportSkip").style.display="none";
+  $("gridMsg").className="msg";$("gridMsg").innerHTML="";
+}
+/* Excel 複製是 Tab 分隔：整塊貼上自動分散；含表頭時自動對欄位 */
+function handleGridPaste(e){
+  var text="";
+  if(e.clipboardData)text=e.clipboardData.getData("text/plain")||e.clipboardData.getData("text")||"";
+  if(!text||(text.indexOf("\t")<0&&text.indexOf("\n")<0))return; /* 單格貼上照常 */
+  e.preventDefault();
+  var target=e.target;
+  var startR=Number(target.getAttribute("data-gr")||0);
+  var startC=Number(target.getAttribute("data-gc")||0);
+  var lines=text.replace(/\r\n?/g,"\n").split("\n");
+  while(lines.length&&lines[lines.length-1]==="")lines.pop();
+  var matrix=lines.map(function(l){
+    return l.split("\t").map(function(cell){
+      var t=cell.trim();
+      if(t.length>=2&&t[0]==='"'&&t[t.length-1]==='"')t=t.slice(1,-1).replace(/""/g,'"');
+      return t;
+    });
+  });
+  if(!matrix.length)return;
+  /* 第一列是表頭？對到 4 欄以上就照表頭對應欄位 */
+  var seen={},headerMap=[],score=0;
+  matrix[0].forEach(function(cell){
+    var k=matchHeaderField(cell);
+    if(k&&!seen[k]){seen[k]=1;score++;headerMap.push(k);}
+    else headerMap.push(null);
+  });
+  var hasHeader=score>=4;
+  var dataRows=hasHeader?matrix.slice(1):matrix;
+  if(!dataRows.length){
+    $("gridMsg").className="msg err";
+    $("gridMsg").textContent="貼上的只有表頭，沒有資料列。";
+    return;
+  }
+  var needRows=startR+dataRows.length;
+  if(needRows>importGridRows){
+    var oldValues=[];
+    for(var r=0;r<importGridRows;r++){
+      oldValues.push(FIELDS.map(function(f,c){
+        var inp=gridInput(r,c);return inp?inp.value:"";}));
+    }
+    buildImportGrid(needRows);
+    oldValues.forEach(function(vals,r){
+      vals.forEach(function(v,c){setGridCell(r,c,v);});
+    });
+  }
+  var filledCells=0,unmappedCols=[];
+  dataRows.forEach(function(cells,dr){
+    cells.forEach(function(cell,dc){
+      var fieldKey,colIdx;
+      if(hasHeader){
+        fieldKey=headerMap[dc];
+        if(!fieldKey){if(cell&&unmappedCols.indexOf(dc)<0)unmappedCols.push(dc);return;}
+        colIdx=FIELDS.map(function(f){return f.k;}).indexOf(fieldKey);
+      }else{
+        colIdx=startC+dc;
+        if(colIdx>=FIELDS.length)return;
+        fieldKey=FIELDS[colIdx].k;
+      }
+      var f=fieldDef(fieldKey);
+      var value=cell;
+      if(f.k==="date"){
+        var nd=normalizeDateValue(cell);
+        if(!nd.error)value=nd.value;
+      }
+      setGridCell(startR+dr,colIdx,value);
+      if(String(cell).trim()!=="")filledCells++;
+    });
+  });
+  var res=updateGridCount();
+  $("gridMsg").className="msg "+(res.errors.length?"err":"ok");
+  $("gridMsg").innerHTML="<b>已貼上 "+dataRows.length+" 列</b>"+
+    (hasHeader?"（已依表頭自動對欄位）":"（照貼上位置逐格填入）")+
+    "，可再修改，確認後按「確認匯入表格資料」。"+
+    (unmappedCols.length?"<br>有 "+unmappedCols.length+" 欄對應不到欄位、未填入，請核對表頭。":"")+
+    (res.errors.length?"<br>紅格 "+res.errors.length+" 格格式有問題，請修正。":"");
+  var first=gridInput(startR,hasHeader?0:startC);
+  if(first&&!first.disabled)first.focus();
+}
+function importFromGrid(skipErrorRows){
+  var res=updateGridCount();
+  if(!res.filled){
+    $("gridMsg").className="msg err";
+    $("gridMsg").textContent="表格還是空的，先手打或從 Excel 貼上資料。";
+    return;
+  }
+  if(res.errors.length&&!skipErrorRows){
+    $("gridImportSkip").style.display="";
+    $("gridMsg").className="msg err";
+    $("gridMsg").innerHTML="<b>有 "+res.errors.length+" 格格式有問題（已標紅）：</b>"+
+      res.errors.slice(0,8).map(function(e){
+        return "第 "+e.row+" 列 "+esc(e.label)+"「"+esc(e.raw)+"」";}).join("、")+
+      (res.errors.length>8?" 等":"")+
+      "<br>修正紅格後再按確認匯入；或按「略過問題列，匯入其餘」，問題列先不進資料庫。";
+    var firstErr=res.errors[0];
+    var inp=gridInput(firstErr.row-1,
+      FIELDS.map(function(f){return f.k;}).indexOf(firstErr.field));
+    if(inp)inp.focus();
+    return;
+  }
+  var entries=res.entries.filter(function(en){return !en.hasError;});
+  var skippedErr=res.entries.length-entries.length;
+  if(!entries.length){
+    $("gridMsg").className="msg err";
+    $("gridMsg").textContent="每一列都有問題格，請先修正紅格。";
+    return;
+  }
+  var newRows=entries.map(function(en){return en.row;});
+  commitImportedRows(newRows);
+  var modeTxt=importModeValue()==="replace"?"取代全部資料":"附加到現有資料";
+  clearImportGrid();
+  $("gridMsg").className="msg ok";
+  $("gridMsg").innerHTML="<b>已匯入 "+newRows.length+" 筆</b>（"+modeTxt+"）。"+
+    (skippedErr?"略過 "+skippedErr+" 列問題列。":"")+"圖表與預測已重算。";
+  $("importMsg").className="msg ok";
+  $("importMsg").innerHTML="<b>已從空白表格匯入 "+newRows.length+" 筆。</b>圖表與預測已重算。";
+}
+
+/* ---------- 方式一：.xlsx 檔案匯入 ---------- */
+var pendingXlsx=null,xlsxWorkbook=null,xlsxFileName="";
+function colLetter(idx){
+  var s="",n=idx+1;
+  while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}
+  return s;
+}
+function parseXlsxSheet(sheetName){
+  var ws=xlsxWorkbook.Sheets[sheetName];
+  var matrix=window.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  var res=rowsFromMatrix(matrix);
+  pendingXlsx={res:res,sheetName:sheetName};
+  renderXlsxPreview();
+}
+function renderXlsxPreview(){
+  var box=$("xlsxPreview");
+  if(!pendingXlsx){box.innerHTML="";return;}
+  var res=pendingXlsx.res;
+  var mapRows;
+  if(res.positional){
+    mapRows="<tr><td colspan='3'>沒有偵測到表頭列，照欄位順序對應（Excel A～S）。"+
+      "若順序不同，請改用空白表格貼上並連表頭一起複製。</td></tr>";
+  }else{
+    mapRows=res.colMap.map(function(k,idx){
+      var header=rawCellText(res.headerRow[idx]);
+      if(!header&&!k)return "";
+      if(!k)return "<tr class='unmapped'><td>"+colLetter(idx)+"</td><td>"+esc(header)+
+        "</td><td>對應不到，未匯入此欄</td></tr>";
+      var f=fieldDef(k);
+      return "<tr><td>"+colLetter(idx)+"</td><td>"+esc(header)+"</td><td>→ "+
+        esc(f.label+(f.note?"（"+f.note+"）":""))+"</td></tr>";
+    }).join("");
+  }
+  var previewFields=["date","code","sih4","nh3","pressure","hf","hfReflect","es",
+    "thickness","u","ri","stress","dr"];
+  var errKey={};
+  res.errors.forEach(function(e){errKey[e.row+"|"+e.field]=e;});
+  var shown=res.rows.slice(0,8);
+  var previewTable=shown.length?
+    "<div class='preview-scroll'><table class='preview-table'><thead><tr>"+
+    previewFields.map(function(k){
+      var f=fieldDef(k);return "<th>"+esc(f.head.join(" "))+"</th>";}).join("")+
+    "</tr></thead><tbody>"+
+    shown.map(function(row,i){
+      return "<tr>"+previewFields.map(function(k){
+        var raw=res.rawRows[i][k];
+        var isErr=Object.keys(errKey).some(function(key){
+          return errKey[key].field===k&&res.rows.indexOf(row)===i&&
+            errKey[key].raw===raw&&raw!=="";});
+        var v=row[k],miss=(v===null||v===undefined||v==="");
+        return "<td class='"+(isErr?"cell-error":"")+"'>"+
+          esc(isErr?raw:(miss?"—":fmtCell(k,v)))+"</td>";
+      }).join("")+"</tr>";
+    }).join("")+"</tbody></table></div>"+
+    (res.rows.length>8?"<p class='grid-count'>只顯示前 8 筆預覽，共 "+res.rows.length+" 筆。</p>":"")
+    :"";
+  box.innerHTML=
+    "<div class='sub read' style='margin-top:12px'>"+
+    "<p class='lead'>預覽："+esc(xlsxFileName)+"／工作表「"+esc(pendingXlsx.sheetName)+
+    "」，偵測到 "+res.rows.length+" 筆資料"+
+    (res.headerIdx>=0?"（表頭在第 "+(res.headerIdx+1)+" 列）":"")+"。</p>"+
+    "<ul class='tips'>"+
+    "<li>對應到 <b>"+res.mappedCount+" / "+FIELDS.length+" 欄</b>"+
+    (res.missingFields.length?"；檔案沒有的欄："+esc(res.missingFields.join("、"))+"（匯入後為空白，LF 補 0、溫度補 250）":"")+"。</li>"+
+    (res.skipped?"<li>跳過 "+res.skipped+" 列備註／重複表頭列。</li>":"")+
+    (res.errors.length?"<li><b style='color:var(--fail)'>"+res.errors.length+
+      " 格數值格式有問題</b>（"+
+      res.errors.slice(0,6).map(function(e){
+        return "第 "+e.row+" 列 "+esc(e.label)+"「"+esc(e.raw)+"」";}).join("、")+
+      (res.errors.length>6?" 等":"")+
+      "）。直接確認匯入時這幾格會留空白、其餘照常匯入；想修正就按「載入空白表格修正」。</li>":"")+
+    "</ul></div>"+
+    "<table class='map-table'><thead><tr><th>Excel 欄</th><th>檔案表頭</th><th>對應欄位</th></tr></thead>"+
+    "<tbody>"+mapRows+"</tbody></table>"+previewTable+
+    "<div class='controls'>"+
+    "<button type='button' class='primary' id='xlsxConfirm'>確認匯入 "+res.rows.length+" 筆</button>"+
+    "<button type='button' id='xlsxToGrid'>載入空白表格修正</button>"+
+    "<button type='button' id='xlsxCancel'>取消</button></div>";
+  $("xlsxConfirm").addEventListener("click",function(){
+    if(!pendingXlsx||!pendingXlsx.res.rows.length)return;
+    var n=pendingXlsx.res.rows.length,errN=pendingXlsx.res.errors.length;
+    commitImportedRows(pendingXlsx.res.rows);
+    pendingXlsx=null;xlsxWorkbook=null;
+    $("xlsxPreview").innerHTML="";
+    $("xlsxSheetWrap").style.display="none";
+    $("xlsxFile").value="";
+    $("xlsxMsg").className="msg ok";
+    $("xlsxMsg").innerHTML="<b>已匯入 "+n+" 筆。</b>"+
+      (errN?errN+" 格問題儲存格已留空白。":"")+"圖表與預測已重算。";
+    $("importMsg").className="msg ok";
+    $("importMsg").innerHTML="<b>已從 .xlsx 匯入 "+n+" 筆。</b>圖表與預測已重算。";
+  });
+  $("xlsxToGrid").addEventListener("click",function(){
+    if(!pendingXlsx)return;
+    var rawRows=pendingXlsx.res.rawRows;
+    buildImportGrid(Math.max(rawRows.length,10));
+    rawRows.forEach(function(rawText,r){
+      FIELDS.forEach(function(f,c){
+        var v=rawText[f.k];
+        if((f.k==="lf"||f.k==="temp")&&String(v).trim()==="")v=String(FIXED_PARAMS[f.k]);
+        setGridCell(r,c,v);
+      });
+    });
+    var res2=updateGridCount();
+    $("gridMsg").className="msg "+(res2.errors.length?"err":"ok");
+    $("gridMsg").innerHTML="<b>已把檔案的 "+rawRows.length+" 筆載入空白表格。</b>"+
+      (res2.errors.length?"紅格 "+res2.errors.length+" 格請修正，":"")+
+      "確認後按「確認匯入表格資料」。";
+    pendingXlsx=null;
+    $("xlsxPreview").innerHTML="";
+    $("importGrid").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("xlsxCancel").addEventListener("click",function(){
+    pendingXlsx=null;xlsxWorkbook=null;
+    $("xlsxPreview").innerHTML="";
+    $("xlsxSheetWrap").style.display="none";
+    $("xlsxFile").value="";
+    $("xlsxMsg").className="msg";
+    $("xlsxMsg").textContent="已取消，未寫入任何資料。";
+  });
+}
+function handleXlsxFile(file){
+  if(!file)return;
+  xlsxFileName=file.name;
+  if(typeof window.XLSX==="undefined"){
+    $("xlsxMsg").className="msg err";
+    $("xlsxMsg").innerHTML="<b>Excel 解析函式庫還沒載入</b>（可能網路擋了 CDN）。"+
+      "<br>先改用方式三：在 Excel 複製整塊表格，貼到下方空白表格，一樣能匯入。";
+    return;
+  }
+  $("xlsxMsg").className="msg";
+  $("xlsxMsg").textContent="解析中："+file.name+" …";
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      xlsxWorkbook=window.XLSX.read(new Uint8Array(reader.result),
+        {type:"array",cellDates:true});
+      var names=xlsxWorkbook.SheetNames||[];
+      if(!names.length)throw new Error("檔案裡沒有工作表");
+      var sel=$("xlsxSheet");
+      sel.innerHTML=names.map(function(n){
+        return "<option value='"+esc(n)+"'>"+esc(n)+"</option>";}).join("");
+      $("xlsxSheetWrap").style.display=names.length>1?"":"none";
+      $("xlsxMsg").className="msg";$("xlsxMsg").innerHTML="";
+      parseXlsxSheet(names[0]);
+      if(pendingXlsx&&!pendingXlsx.res.rows.length){
+        $("xlsxMsg").className="msg err";
+        $("xlsxMsg").innerHTML="<b>這個工作表沒有解析到資料列。</b>"+
+          (names.length>1?"換一個工作表試試，或":"")+
+          "確認表頭欄名與資料列都在同一張工作表。";
+      }
+    }catch(err){
+      pendingXlsx=null;xlsxWorkbook=null;
+      $("xlsxPreview").innerHTML="";
+      $("xlsxMsg").className="msg err";
+      $("xlsxMsg").innerHTML="<b>檔案解析失敗：</b>"+esc(err&&err.message?err.message:String(err))+
+        "<br>請確認是 .xlsx 檔；或改用方式三整塊貼上。";
+    }
+  };
+  reader.onerror=function(){
+    $("xlsxMsg").className="msg err";
+    $("xlsxMsg").textContent="檔案讀取失敗，請重新選擇。";
+  };
+  reader.readAsArrayBuffer(file);
+}
+function initImportSystem(){
+  buildImportGrid(10);
+  var grid=$("importGrid");
+  grid.addEventListener("paste",handleGridPaste);
+  grid.addEventListener("input",function(e){
+    if(e.target&&e.target.getAttribute("data-field")){
+      validateGridCell(e.target);updateGridCount();
+    }
+  });
+  grid.addEventListener("keydown",function(e){
+    if(e.key!=="Enter")return;
+    var t=e.target;
+    if(!t.getAttribute||t.getAttribute("data-gr")===null)return;
+    e.preventDefault();
+    var r=Number(t.getAttribute("data-gr")),c=Number(t.getAttribute("data-gc"));
+    if(r+1>=importGridRows){
+      var oldValues=[];
+      for(var i=0;i<importGridRows;i++){
+        oldValues.push(FIELDS.map(function(f,cc){
+          var inp=gridInput(i,cc);return inp?inp.value:"";}));
+      }
+      buildImportGrid(importGridRows+5);
+      oldValues.forEach(function(vals,rr){
+        vals.forEach(function(v,cc){setGridCell(rr,cc,v);});
+      });
+    }
+    var next=gridInput(r+1,c);
+    if(next&&!next.disabled){next.focus();next.select();}
+  });
+  $("gridAddRows").addEventListener("click",function(){
+    var oldValues=[];
+    for(var i=0;i<importGridRows;i++){
+      oldValues.push(FIELDS.map(function(f,cc){
+        var inp=gridInput(i,cc);return inp?inp.value:"";}));
+    }
+    buildImportGrid(importGridRows+5);
+    oldValues.forEach(function(vals,rr){
+      vals.forEach(function(v,cc){setGridCell(rr,cc,v);});
+    });
+  });
+  $("gridClear").addEventListener("click",clearImportGrid);
+  $("gridImport").addEventListener("click",function(){importFromGrid(false);});
+  $("gridImportSkip").addEventListener("click",function(){importFromGrid(true);});
+  $("xlsxFile").addEventListener("change",function(){
+    handleXlsxFile(this.files&&this.files[0]);
+  });
+  $("xlsxSheet").addEventListener("change",function(){
+    if(xlsxWorkbook)parseXlsxSheet(this.value);
+  });
+  var drop=$("xlsxDrop");
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");});
+  });
+  drop.addEventListener("drop",function(e){
+    var files=e.dataTransfer&&e.dataTransfer.files;
+    if(files&&files.length)handleXlsxFile(files[0]);
+  });
 }
 
 /* ================= 設定頁 ================= */
@@ -5628,14 +6350,13 @@ function init(){
       $("importMsg").textContent="沒有解析到任何一筆，請確認貼上的格式。";
       return;
     }
-    var mode=document.querySelector('input[name="importMode"]:checked').value;
-    if(mode==="replace"){state.rows=res.rows;state.excludedIds=[];}
-    else state.rows=state.rows.concat(res.rows);
+    commitImportedRows(res.rows);
     $("importText").value="";
-    refreshAll();
     $("importMsg").className="msg ok";
     $("importMsg").innerHTML="<b>已匯入 "+res.rows.length+" 筆。</b>"+
-      (res.skipped?"跳過 "+res.skipped+" 行無法解析。":"")+"圖表與預測已重算。";
+      (res.skipped?"跳過 "+res.skipped+" 行備註／無法解析。":"")+
+      (res.errors&&res.errors.length?res.errors.length+" 格格式有問題已留空白。":"")+
+      "圖表與預測已重算。";
   });
   $("exportBtn").addEventListener("click",exportCSV);
   var restoreArmed=false;
@@ -5650,6 +6371,7 @@ function init(){
     $("importMsg").className="msg ok";$("importMsg").textContent="已還原原始 53 筆。";
   });
   bindSettings();
+  initImportSystem();
   refreshAll();
 }
 init();
