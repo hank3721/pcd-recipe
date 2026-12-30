@@ -934,6 +934,43 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
   footer{text-align:left}
 }
 
+/* ===== 依實驗法建議（DOE）：沿用既有面板／徽章／參數代表色，手機不橫捲 ===== */
+.doe-compare{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+.doe-compare-row{display:grid;grid-template-columns:minmax(150px,1.1fr) 64px 1.6fr 1.2fr;gap:10px;
+  align-items:start;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel2)}
+.doe-compare-row.recommended{border-color:var(--pass)}
+.doe-compare-row .doe-name{font-weight:900;color:var(--ink);line-height:1.5}
+.doe-compare-row .doe-runs{font-family:"IBM Plex Mono",monospace;font-weight:800;color:var(--accent);white-space:nowrap}
+.doe-compare-row .doe-cell{font-size:.9rem;color:var(--muted);line-height:1.65}
+.doe-compare-row .doe-cell b{color:var(--ink)}
+.doe-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.doe-tabs button{flex:1 1 150px;line-height:1.4;padding:10px 8px}
+.doe-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .doe-tabs button[aria-pressed="true"]{color:#02241f}
+.doe-detail{margin-top:14px;border-top:1.5px solid var(--line);padding-top:14px}
+.doe-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doe-head h3{margin:0;font-size:1.12rem;flex:1 1 240px}
+.doe-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin-top:6px}
+.doe-cols .sec-title{margin-top:12px}
+.doe-levels{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.doe-levels>span{border:1px solid var(--line);background:var(--panel);border-radius:8px;
+  padding:5px 9px;font-size:.87rem;line-height:1.55}
+.doe-levels b{font-family:"IBM Plex Mono",monospace}
+.doe-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.doe-run-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.doe-run{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--panel2)}
+.doe-run-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doe-run-head .rank{font-weight:900;color:var(--accent)}
+.doe-run-head .coded{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--muted)}
+.doe-pred{font-size:.92rem;line-height:1.75;margin:4px 0 0;overflow-wrap:anywhere}
+.doe-pred .mono{font-weight:700}
+.doe-note{font-size:.9rem;color:var(--muted);line-height:1.7;margin:6px 0 0}
+.doe-note b{color:var(--ink)}
+@media(max-width:820px){
+  .doe-cols{grid-template-columns:1fr}
+  .doe-compare-row{grid-template-columns:1fr 64px}
+  .doe-compare-row .doe-cell{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -1178,6 +1215,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
         <ul class="tips">
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不會建議改變 LF 或溫度。</li>
           <li>預測區間已依不確定性放寬。</li>
+          <li>下方「依實驗法建議」用 OFAT、全因子、部分因子、田口、RSM、D-optimal／序貫六種方法，各排一組實驗並說明理由。</li>
           <li>做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</li>
         </ul>
       </div>
@@ -1203,6 +1241,11 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
       </div>
       <div class="msg" id="sugMsg"></div>
       <div id="sugDiag"></div>
+    </section>
+
+    <section class="card" id="doeCard">
+      <h2>依實驗法建議</h2>
+      <div id="doeBox"></div>
     </section>
 
     <section class="card">
@@ -1353,7 +1396,7 @@ footer .version-stamp{display:block;line-height:1.75;overflow-wrap:anywhere}
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-fixed-lf-temp<br>機台固定條件版：LF Power 固定 0、Platen Temp 固定 250（不給滑桿、不進模型、不建議改變）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・數據與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-doe-methods<br>依實驗法建議版：建議實驗新增 OFAT／全因子／部分因子／田口 L18／RSM CCD／D-optimal・序貫六套設計與理由，可加入待做、匯出 CSV・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（不給滑桿、不進模型、不建議改變）・三種擬合・參數關係圖・雜訊點排除・深色 HUD／白色交易桌雙主題・Stress／U%／RI 三目標圓・原有建議清單與其他功能不變</span>
   </footer>
 </div>
 
@@ -1892,7 +1935,8 @@ function loadState(){
     chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false},
     fitMethod:"krr",excludedIds:[],theme:"light",
     rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null},
-    todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf"};
+    todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf",
+    doeMethod:"sequential"};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
   try{
     var raw=localStorage.getItem(LS_KEY);
@@ -1943,6 +1987,7 @@ function loadState(){
     });
     if([5,10,20].indexOf(s.suggestCount)<0)s.suggestCount=10;
     if(!s.suggestType)s.suggestType="all";
+    if(["ofat","full","fractional","taguchi","rsm","sequential"].indexOf(s.doeMethod)<0)s.doeMethod="sequential";
     if(["u","ri","stress"].indexOf(s.sensOut)<0)s.sensOut="ri";
     if(isFixedParam(s.chartX)||!PARAMS.some(function(p){return p.k===s.chartX;}))s.chartX="sih4";
     if(!VARIABLE_PARAMS.some(function(p){return p.k===s.mapX;}))s.mapX="sih4";
@@ -3847,7 +3892,9 @@ function runReverseInner(){
 /* ================= 建議實驗 ================= */
 var SUGGEST_TYPES={
   missing:"補 Stress 缺值",gap:"參數缺口",never:"從未變過",
-  boundary:"目標邊界細調",interaction:"交互作用交叉",repeat:"基準重複性"
+  boundary:"目標邊界細調",interaction:"交互作用交叉",repeat:"基準重複性",
+  doeOfat:"OFAT 一次一因子",doeFull:"全因子實驗",doeFractional:"部分因子實驗",
+  doeTaguchi:"田口法 L18",doeRsm:"RSM 中央合成 CCD",doeSequential:"D-optimal／序貫實驗"
 };
 var GAP_DEFS=[
   {k:"sih4",value:75,weight:20},{k:"sih4",value:100,weight:28},
@@ -4344,6 +4391,540 @@ function exportSuggestCSV(){
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 }
 
+/* ================= 依實驗法建議（DOE） =================
+   六套設計是六條替代路線，不是全部都要做。共同約束：
+   LF Power 固定 0、Platen Temp 固定 250（機台固定條件）、N2 固定 4000，
+   真正能動的只有 SiH4、NH3、Pressure、HF、ES 五個因子。
+   設計以原始 53 筆的缺口與接近達標組合為準；預測／區間／達標機率／
+   不確定性沿用目前選的擬合方法（GP／Kernel Ridge／RSM）即時重算。 */
+var DOE_FACTORS=[
+  {k:"sih4",label:"SiH4",unit:"sccm",low:175,center:200,high:225},
+  {k:"nh3",label:"NH3",unit:"sccm",low:400,center:500,high:600},
+  {k:"pressure",label:"Pressure",unit:"mT",low:900,center:1000,high:1100},
+  {k:"hf",label:"HF",unit:"W",low:225,center:250,high:275},
+  {k:"es",label:"ES",unit:"mm",low:14,center:15,high:16}
+];
+/* 田口 L18 直交表取 5 個三水準欄（-1 低／0 中／+1 高）：
+   每欄每水準出現 6 次、任兩欄 9 種組合各出現 2 次，主效應彼此正交。 */
+var DOE_TAGUCHI_CODED=[
+  [-1,-1,-1,-1,-1],[-1,-1,1,1,1],[-1,0,-1,-1,0],[-1,0,0,0,-1],
+  [-1,1,0,0,1],[-1,1,1,1,0],[0,-1,-1,0,1],[0,-1,0,1,-1],
+  [0,0,0,1,0],[0,0,1,-1,1],[0,1,-1,0,0],[0,1,1,-1,-1],
+  [1,-1,0,-1,0],[1,-1,1,0,0],[1,0,-1,1,1],[1,0,1,0,-1],
+  [1,1,-1,1,-1],[1,1,0,-1,1]
+];
+var DOE_METHODS=[
+  {id:"ofat",type:"doeOfat",name:"一次一因子 OFAT",short:"OFAT",position:"補單因子曲線",
+   compareQ:"<b>每個參數單獨調</b>，曲線長什麼樣、缺口值在哪",
+   compareCost:"交互作用完全看不到；組數不少、找組合最佳點最慢",
+   lead:"結論：最直覺，適合補 SiH4 75～175 等曲線缺口；但它回答不了「兩個參數一起調會怎樣」。",
+   question:["固定其他參數、一次只動一個，看 U%／RI／Stress 沿單一方向怎麼變。",
+     "把還沒做過的值（SiH4 75／100／150／175、HF 275／350、Pressure 1100／1375、ES 17／19、NH3 450）逐一補上曲線。"],
+   why:["原始 53 筆本來就大多是 OFAT 做的（SiH4 300 佔 29 筆、NH3 600 佔 50 筆、Pressure 1000 佔 47 筆），這套和過去做法銜接最自然。",
+     "SiH4 從 50 直接跳到 200，中間 75～175 全空；RI 目標區（1.915～1.935）只在 SiH4 200 出現過，曲線中段形狀目前只能靠模型猜。",
+     "基準選 2026/12/11 S 組合（SiH4 200／NH3 600／Pressure 1000／HF 250／ES 15）：該批 U% 0.54、RI 1.929 已達標，只缺 Stress。"],
+   info:["每個因子在基準附近的方向與斜率：例如 HF 225／275／350 能量化「HF 拉高換 Stress 壓縮、賠 U%」的交換率。",
+     "Pressure 900 是第一次往歷史最小值 1000 以下探：趨勢顯示壓力越高 Stress 越往張力走，低壓可能正是 Q／S 缺的那一點壓縮。",
+     "基準重複 1 組可對照批間漂移；之後每組都和同一基準比，不必跨日期猜。"],
+   limits:["16 組只學到 5 條單因子曲線，<b>交互作用一律看不到</b>：例如 NH3 效應在 SiH4 300 很大（RI 2.02→2.22），在 SiH4 200 是否一樣，OFAT 回答不了。",
+     "最佳點若不在基準的十字線上（例如要 SiH4 與 HF 同時改），OFAT 會繞遠路甚至漏掉。",
+     "SiH4 75／100 與 HF 350、Pressure 1375、ES 19 預期多半不達標，這幾組是買曲線形狀、不是買達標，要先有心理準備。"],
+   analysis:["每組務必量齊 U%／RI／Stress（原始 53 筆有 32 筆沒量 Stress，是目前判定卡住的主因）。",
+     "逐因子畫圖、與基準重複組比差值；若某方向斜率明顯，再用部分因子或 RSM 在那個方向加密。",
+     "執行順序已打散（基準先做）；若分多天做，每天先做一組基準再做當天組別。"]},
+  {id:"full",type:"doeFull",name:"全因子實驗 2⁵",short:"全因子",position:"預算充足時最完整",
+   compareQ:"<b>五因子主效應＋全部交互作用</b>一次估完",
+   compareCost:"35 組最多；含預期不利的角落組合",
+   lead:"結論：資訊最完整的一套，但 32 個角落＋3 個中心點共 35 組，是六套裡最貴的。",
+   question:["五個因子各取低／高兩水準、全部 32 種組合都做，主效應與所有二因子（甚至更高階）交互作用都能分開估。",
+     "回答「NH3 效應會不會隨 SiH4 改變」「HF×ES 是否互相抵銷」這類目前只能假設的問題。"],
+   why:["現在的數據高度不平衡且多為單因子移動，交互作用幾乎沒有直接證據；模型目前只能假設效應相加。",
+     "水準盒圍繞接近達標區（SiH4 175／225、NH3 400／600、Pressure 900／1100、HF 225／275、ES 14／16），避開已知死區（SiH4 ≤50、HF ≥400、Pressure 1500、ES ≥18、NH3 300）。",
+     "3 個中心點（200／500／1000／250／15）測曲率與純誤差：SiH4 對 RI 明顯非線性，沒有中心點會誤判。"],
+   info:["五因子主效應排序＋10 個二因子交互作用，之後篩選、RSM、模型擬合都有乾淨的依據。",
+     "角落組合直接告訴你可行域邊界：哪個角落 U% 爆、哪個角落 Stress 進區間。",
+     "中心點重複給出批間雜訊底線，判斷效應是否大於雜訊。"],
+   limits:["35 組成本最高，且部分角落（例如高 Pressure＋大 ES＋低 HF）預期 Stress 明顯不達標，是為估效應付的學費。",
+     "只有低／高兩水準，<b>曲線形狀與最佳點位置估不準</b>；中心點只能偵測「有曲率」，不能定位最佳點，之後仍要 RSM。",
+     "最佳點若在水準盒外（例如 NH3 >600、ES <14、Pressure <900），全因子也找不到，只能靠結果往外擴。"],
+   analysis:["以編碼水準（-1／+1）做迴歸或 ANOVA，看主效應與二因子交互作用的半常態圖與效應量，不只看 p 值。",
+     "中心點平均 vs 因子點平均比曲率；曲率顯著就接 RSM，不要用線性模型硬推最佳點。",
+     "順序已隨機打散、中心點分散在流程中；分天執行時把「天」當區集記錄。"]},
+  {id:"fractional",type:"doeFractional",name:"部分因子實驗 2⁵⁻¹（篩選）",short:"部分因子",position:"第二步篩選",
+   compareQ:"用一半組數<b>篩出重要因子與二因子交互</b>",
+   compareCost:"19 組；三因子以上交互作用與二因子混雜",
+   lead:"結論：全因子的一半組數、解析度 V，是「先搞清楚誰重要」最划算的一套。",
+   question:["只做 32 種組合中的 16 種（生成元 ES＝SiH4×NH3×Pressure×HF），篩選五因子主效應與二因子交互作用。",
+     "決定下一步 RSM 要保留哪幾個因子、哪些可以固定，省下後續組數。"],
+   why:["目前不確定五因子誰對三目標最關鍵：NH3 只在 300／600 兩值、Pressure 只在 SiH4 300 變過，效應大小與交互都還沒分開。",
+     "解析度 V：主效應只與四因子交互混雜、二因子交互只與三因子交互混雜；在三因子以上交互通常較小的假設下，篩選結論可信。",
+     "這 16 組正是下方 RSM 中央合成設計的因子點部分：做完若要找最佳點，補軸點與中心點就能升級，不浪費。"],
+   info:["主效應與二因子交互作用的估計，足以排序因子重要性並決定 RSM 保留名單。",
+     "3 個中心點同時給曲率偵測與雜訊底線。",
+     "若某二因子交互作用異常大，可用 fold-over（補做另一半 16 組）拆開混雜，等於分期付款的全因子。"],
+   limits:["19 組仍含預期不利角落；它買的是效應資訊，不是直接買達標組合。",
+     "若三因子交互作用真的很大，二因子估計會被污染；這時要補 fold-over 才能分辨。",
+     "兩水準設計同樣定位不了最佳點，曲率只能偵測、不能描繪。"],
+   analysis:["編碼迴歸看主效應＋二因子交互；效應小且不參與交互的因子，RSM 階段固定在有利水準。",
+     "中心點比曲率：曲率顯著且方向清楚，直接把這 16 組當 CCD 因子點往下接。",
+     "順序已隨機打散；每組量齊三目標，尤其 Stress 不要再缺。"]},
+  {id:"taguchi",type:"doeTaguchi",name:"田口法 L18 直交表",short:"田口法",position:"穩健性／量產窗階段",
+   compareQ:"三水準主效應＋<b>SN 比找穩健設定</b>",
+   compareCost:"18 組；假設交互作用小，SN 比需要重複量測",
+   lead:"結論：組數省、能看三水準趨勢，強項是找「不怕雜訊」的穩健設定；前提是交互作用不大。",
+   question:["用 L18 直交表排 18 組、五因子各三水準（低／中／高），以水準平均與 SN 比挑每因子最佳水準。",
+     "找的不是單點最佳，而是製程波動下仍穩定達標的設定組合。"],
+   why:["三水準能看出趨勢是否彎曲（例如 SiH4 175／200／225 對 RI），比兩水準篩選多一層形狀資訊，組數只多 2 組。",
+     "目前接近達標的 M／Q／S 重做批次結果漂移明顯（同組合 U%／RI／Stress 都變），穩健性正是下一階段的真問題。",
+     "直交表讓每因子水準平均不受其他因子水準分佈干擾，分析簡單、結論好溝通。"],
+   info:["每因子三水準的平均反應與 SN 比：U% 用望小特性、RI 用望目特性（目標 1.925）。",
+     "預測的最佳水準組合可能不在 18 組之內，田口法會給出一個新組合去確認。",
+     "水準趨勢圖能指出哪個因子調了沒差（可固定）、哪個因子是關鍵旋鈕。"],
+   limits:["<b>假設交互作用可忽略</b>：若 SiH4×NH3 交互真的強，水準平均會失真、挑出的組合可能不達標；這正是它和部分因子最大的差別。",
+     "SN 比需要重複或雜訊因子：每組只做一次時 SN 比算不出來，田口法的穩健性優勢就只剩直交排法。建議至少把預測最佳組合重複 2～3 次確認。",
+     "Stress 目標是寬區間（-5.5E9～-9.0E8），不適合硬套望目 SN 比追中心 -3.2E9（過度壓縮會賠 U%）；Stress 應當限制條件＋留裕度處理。",
+     "最佳水準只能從排過的三水準裡挑，盒外最佳點會漏掉。"],
+   analysis:["逐因子算水準平均與 SN 比（U% 望小、RI 望目 1.925），Stress 看是否進區間且留裕度，三者合併挑組合。",
+     "挑出的組合務必做確認實驗 2～3 組；確認結果與預測差太多，通常表示交互作用不可忽略，改走部分因子／RSM。",
+     "若能安排雜訊條件（不同日期、不同批次），把重複分散在不同條件下，SN 比才有意義。"]},
+  {id:"rsm",type:"doeRsm",name:"響應曲面法 RSM（中央合成 CCD）",short:"RSM",position:"找最佳點",
+   compareQ:"配二次曲面，<b>直接找三目標最佳組合</b>",
+   compareCost:"30 組；最佳點限水準盒內、曲面外推危險",
+   lead:"結論：方向大致清楚後，用二次曲面把最佳點算出來；這套是面中央合成設計（face-centered CCD）。",
+   question:["在有希望區域配二次曲面（線性＋平方＋二因子交互），同時對 U%／RI／Stress 做 desirability 最佳化。",
+     "組成：16 組因子點（同部分因子）＋10 組軸點＋4 組中心點＝30 組。軸點在盒面上（α＝1），不往盒外冒險外推。"],
+   why:["RI 對 SiH4、Stress 對 Pressure／HF／ES 都有明顯彎曲與交換關係，線性模型定位不了最佳點，二次曲面才行。",
+     "工具內已有 RSM 二次多項式擬合方法，這批數據進資料庫後可直接用同一套模型找最佳點並看不確定性。",
+     "五因子 Box-Behnken 要 46 組、比 CCD 貴；CCD 的因子點又能沿用部分因子已做的 16 組，實際新增可降到 14 組。"],
+   info:["三個反應的二次曲面與等高線：看 RI 目標帶、U% 上限、Stress 區間三者重疊的可行窗有多大。",
+     "中心點 4 組重複給純誤差與 lack-of-fit 檢定，知道曲面配得夠不夠好。",
+     "最佳點預測＋確認實驗，成功就直接得到候選量產 recipe 與操作窗。"],
+   limits:["30 組是第二貴的一套；若篩選還沒做、因子方向還不清楚，先做 RSM 可能把組數花在不重要因子上。",
+     "<b>最佳點只在水準盒內可信</b>：曲面算出的最佳點若貼盒邊界或在盒外，不要直接外推，要先擴盒補點。",
+     "二次曲面是近似：U% 這類可能有門檻行為的反應，曲面預測要靠確認實驗驗收，不能只信模型。"],
+   analysis:["三反應各配二次模型，desirability 設定：RI 目標 1.925、U% 越小越好、Stress 進區間且留裕度（例如瞄準 -1.2E9 附近，不要無限追壓縮）。",
+     "檢查最佳點是否在盒內、預測區間是否仍達標；做 2～3 組確認實驗，含最佳點與鄰近擾動點測操作窗。",
+     "若已做部分因子 16 組，只需補軸點 10 組＋中心點 1 組（湊滿 4 組中心）即可升級成這套 CCD。"]},
+  {id:"sequential",type:"doeSequential",name:"D-optimal／序貫實驗（第一批）",short:"序貫",position:"建議先做",
+   compareQ:"先補<b>最關鍵的確認、缺口與交叉</b>，做完再決定下一步",
+   compareCost:"第一批 12 組；效應一次估不完，要分批決策",
+   lead:"結論：先做這 12 組。先確認 M／Q／S 到底達不達標，再補關鍵缺口與交叉，做完重算模型再決定下一批。",
+   question:["序貫設計：分階段做、每階段用新數據更新模型與下一步，而不是一次排完所有組數。",
+     "D-optimal 的精神是在組數預算固定時，挑讓模型參數不確定性降最快的組合（最大化 det(X′X)、最小化預測變異）；這批依不確定性、缺口與達標邊界挑選，並銜接既有 53 筆。"],
+   why:["目前最卡的不是效應估不準，而是三組接近達標組合（2026/12/8 M、2026/12/11 Q、2026/12/11 S）該批缺 Stress、無法判定；不先確認，後面設計都建立在猜測上。",
+     "重做批次已顯示漂移：M 同組合另一批 Stress -1.08E9 達標但 U%／RI 漂出，Q／S 另一批 Stress -5.59E8／-6.64E8 不夠壓縮。先量清楚漂移與缺口，才知道要往哪推。",
+     "12 組比任何一套完整設計都便宜，且每組都同時服務判定、補缺口或測交叉，不買純學費角落。"],
+   info:["階段 A（3 組）：M／Q／S 原組合重做並量齊 Stress，直接回答「現在到底有沒有達標組合、漂移多大」。",
+     "階段 B（5 組）：在 S 基準上補 SiH4 175、NH3 450、HF 275、Pressure 1100、ES 17 五個關鍵缺口值。",
+     "階段 C（4 組）：Pressure 900 低壓探針、SiH4×NH3 交叉、HF×ES 補償交叉、NH3×HF 交叉，測模型目前只能假設的交互作用。"],
+   limits:["12 組估不完五因子全部效應與交互；它是第一批，不是完整答案，做完必須依結果選下一批（篩選或 RSM）。",
+     "這批是依不確定性／缺口／邊界挑的序貫設計，不是對某個固定模型形式做正式 D-optimal 交換演算法的最優解；若組數預算與模型形式都定死，可再用正式 D-optimal 在候選格上精修階段 B／C。",
+     "階段之間要等量測與重算，總日曆時間可能比一次排完的設計長。"],
+   analysis:["階段 A 若 M 重做三項全過：鎖定 M 附近做 RSM 操作窗；若 Q／S Stress 仍 >-9.0E8：需要壓縮推力，優先看階段 B／C 的 HF 275、Pressure 900、ES 14 補償效果。",
+     "每階段做完把結果填回資料庫，用三種擬合方法重看預測與不確定性，再決定下一批是部分因子篩選還是直接 RSM。",
+     "停止規則：出現重複確認達標的組合且鄰近擾動仍達標，就轉入田口／確認階段測穩健性，不要無限加密。"]}
+];
+function doeParams(sih4,nh3,pressure,hf,es){
+  return applyFixedParams({sih4:sih4,nh3:nh3,n2:4000,pressure:pressure,lf:0,hf:hf,es:es,temp:250});
+}
+function doeParamsFromCoded(coded){
+  var p={n2:4000,lf:0,temp:250};
+  DOE_FACTORS.forEach(function(f,i){
+    p[f.k]=coded[i]<0?f.low:(coded[i]>0?f.high:f.center);
+  });
+  return applyFixedParams(p);
+}
+function doeCodedText(coded){
+  var names=["SiH4","NH3","P","HF","ES"];
+  return coded.map(function(c,i){
+    return names[i]+(c<0?"−":(c>0?"+":"0"));
+  }).join(" ");
+}
+function doeShuffle(arr,seed){
+  var a=arr.slice(),s=seed>>>0;
+  function rnd(){s=(s*1664525+1013904223)>>>0;return s/4294967296;}
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(rnd()*(i+1)),tmp=a[i];a[i]=a[j];a[j]=tmp;
+  }
+  return a;
+}
+/* 中心點均勻分散在執行順序中，批間漂移才看得出來 */
+function doeSpreadCenters(runs,seed){
+  var centers=runs.filter(function(r){return r.tag==="中心點";});
+  var others=doeShuffle(runs.filter(function(r){return r.tag!=="中心點";}),seed);
+  if(!centers.length)return others;
+  var total=others.length+centers.length,out=others.slice();
+  centers.forEach(function(c,i){
+    var pos=Math.round((i+1)*total/(centers.length+1))-1;
+    out.splice(Math.max(0,Math.min(pos,out.length)),0,c);
+  });
+  return out;
+}
+function doeFactorialCoded(halfOnly){
+  var out=[];
+  for(var n=0;n<32;n++){
+    var coded=[0,1,2,3,4].map(function(i){return (n>>i)&1?1:-1;});
+    var prod=coded.reduce(function(a,b){return a*b;},1);
+    if(halfOnly&&prod!==1)continue;
+    out.push(coded);
+  }
+  return out;
+}
+function doeDesigns(){
+  var designs={};
+  /* OFAT：S 基準 + 單因子缺口／探針，基準先做、其餘打散 */
+  var ofatBase={params:doeParams(200,600,1000,250,15),tag:"基準重複（S 組合）",
+    codedText:"基準",note:"2026/12/11 S 原組合重做並量齊 Stress：該批 U% 0.54、RI 1.929 達標但缺 Stress；同時當本批漂移對照基準。"};
+  var ofatMoves=[
+    [75,600,1000,250,15,"SiH4 缺口","SiH4 75：補 50→200 之間的大空白，看 RI 曲線中段形狀。"],
+    [100,600,1000,250,15,"SiH4 缺口","SiH4 100：與 75／150／175 連成曲線，判斷 RI 進目標帶的 SiH4 門檻。"],
+    [150,600,1000,250,15,"SiH4 缺口","SiH4 150：接近 RI 目標帶下緣，測斜率是否變陡。"],
+    [175,600,1000,250,15,"SiH4 缺口","SiH4 175：200 的下一格，RI 可能略低於目標帶，量化 SiH4 每 25 sccm 的 RI 變化。"],
+    [225,600,1000,250,15,"SiH4 細調","SiH4 225：200 與 250 之間還沒在 HF 250／ES 15 做過，補 RI 上緣斜率。"],
+    [200,450,1000,250,15,"NH3 缺口","NH3 450：NH3 目前只有 300／600 兩值，這是中間缺口；在 SiH4 200 測 NH3 效應是否仍大。"],
+    [200,600,900,250,15,"Pressure 探針","Pressure 900：第一次低於歷史最小值 1000。趨勢顯示低壓較壓縮，可能補 Q／S 缺的 Stress；先確認機台低壓穩定。"],
+    [200,600,1100,250,15,"Pressure 缺口","Pressure 1100：補 1000→1250 之間缺口，量化壓力對 Stress 的斜率。"],
+    [200,600,1375,250,15,"Pressure 缺口","Pressure 1375：補 1250→1500 之間缺口，確認 Stress 往張力走的曲線；預期不達標，買的是曲線。"],
+    [200,600,1000,225,15,"HF 探針","HF 225：第一次低於歷史最小值 250。HF 越高 U% 越差，低 HF 可能改善 U%，代價是 Stress 較不壓縮。"],
+    [200,600,1000,275,15,"HF 缺口","HF 275：補 250→300 缺口，量化 HF 換 Stress、賠 U% 的交換率。"],
+    [200,600,1000,350,15,"HF 缺口","HF 350：補 300→400 缺口；預期 U% 偏高，買的是 HF 曲線形狀。"],
+    [200,600,1000,250,16,"ES 對照","ES 16：在 S 基準上只改 ES 15→16，補同基準的 ES 效應（M 是 HF 300，不能直接比）。"],
+    [200,600,1000,250,17,"ES 缺口","ES 17：補 16→18 缺口，看 U% 與 Stress 隨 ES 的變化。"],
+    [200,600,1000,250,19,"ES 缺口","ES 19：補 18→20 缺口；預期較不利，買的是 ES 曲線完整性。"]
+  ].map(function(r){
+    return {params:doeParams(r[0],r[1],r[2],r[3],r[4]),tag:r[5],codedText:"單因子移動",note:r[6]};
+  });
+  designs.ofat=[ofatBase].concat(doeShuffle(ofatMoves,20261230));
+  /* 全因子 32 + 中心 3 */
+  designs.full=doeSpreadCenters(doeFactorialCoded(false).map(function(coded){
+    return {params:doeParamsFromCoded(coded),tag:"因子點",codedText:doeCodedText(coded),
+      note:"五因子低／高角落組合，用來估主效應與全部交互作用。"};
+  }).concat([0,1,2].map(function(){
+    return {params:doeParamsFromCoded([0,0,0,0,0]),tag:"中心點",codedText:doeCodedText([0,0,0,0,0]),
+      note:"中心點重複：測曲率、純誤差與批間漂移。"};
+  })),20261231);
+  /* 部分因子 16（解析度 V）+ 中心 3 */
+  designs.fractional=doeSpreadCenters(doeFactorialCoded(true).map(function(coded){
+    return {params:doeParamsFromCoded(coded),tag:"因子點（解析度 V）",codedText:doeCodedText(coded),
+      note:"半分因子組合（ES＝其餘四因子乘積）：估主效應與二因子交互作用。"};
+  }).concat([0,1,2].map(function(){
+    return {params:doeParamsFromCoded([0,0,0,0,0]),tag:"中心點",codedText:doeCodedText([0,0,0,0,0]),
+      note:"中心點重複：測曲率、純誤差與批間漂移。"};
+  })),20270101);
+  /* 田口 L18 */
+  designs.taguchi=doeShuffle(DOE_TAGUCHI_CODED.map(function(coded){
+    return {params:doeParamsFromCoded(coded),tag:"L18 直交組合",codedText:doeCodedText(coded),
+      note:"三水準直交組合：供水準平均與 SN 比分析，假設交互作用可忽略。"};
+  }),20270102);
+  /* RSM 面中央合成 CCD：因子點 16 + 軸點 10 + 中心 4 */
+  var ccd=doeFactorialCoded(true).map(function(coded){
+    return {params:doeParamsFromCoded(coded),tag:"因子點",codedText:doeCodedText(coded),
+      note:"CCD 因子點（同部分因子 16 組）：估線性與二因子交互項。"};
+  });
+  DOE_FACTORS.forEach(function(f,i){
+    [-1,1].forEach(function(sign){
+      var coded=[0,0,0,0,0];coded[i]=sign;
+      ccd.push({params:doeParamsFromCoded(coded),tag:"軸點（"+f.label+"）",
+        codedText:doeCodedText(coded),
+        note:"軸點：只有 "+f.label+" 在"+(sign<0?"低":"高")+"水準、其餘在中心，用來估 "+f.label+" 的平方（曲率）項。"});
+    });
+  });
+  [0,1,2,3].forEach(function(){
+    ccd.push({params:doeParamsFromCoded([0,0,0,0,0]),tag:"中心點",codedText:doeCodedText([0,0,0,0,0]),
+      note:"中心點重複：純誤差、lack-of-fit 與漂移對照。"});
+  });
+  designs.rsm=doeSpreadCenters(ccd,20270103);
+  /* 序貫第一批：階段 A 確認、階段 B 缺口、階段 C 交叉（階段內打散） */
+  var stageA=[
+    [200,600,1000,300,16,"階段 A 確認 M","2026/12/8 M 原組合重做並量齊 Stress：該批 U% 1.92、RI 1.9234 達標但缺 Stress；另一批同組合 Stress -1.08E9 達標但 U%／RI 漂出。"],
+    [200,600,1000,250,14,"階段 A 確認 Q","2026/12/11 Q 原組合重做並量齊 Stress：該批 U% 1.35、RI 1.9307 達標但缺 Stress；另一批 Stress -5.59E8 不夠壓縮。"],
+    [200,600,1000,250,15,"階段 A 確認 S","2026/12/11 S 原組合重做並量齊 Stress：該批 U% 0.54、RI 1.929 達標但缺 Stress；另一批 Stress -6.64E8 不夠壓縮。"]
+  ].map(function(r){
+    return {params:doeParams(r[0],r[1],r[2],r[3],r[4]),tag:r[5],codedText:"原組合重做",note:r[6]};
+  });
+  var stageB=[
+    [175,600,1000,250,15,"階段 B 缺口","SiH4 175（S 基準單改）：補 RI 目標帶下緣的 SiH4 缺口，量化斜率。"],
+    [200,450,1000,250,15,"階段 B 缺口","NH3 450（S 基準單改）：NH3 只有 300／600，補中間值並測 SiH4 200 下的 NH3 效應。"],
+    [200,600,1000,275,15,"階段 B 缺口","HF 275（S 基準單改）：補 HF 缺口，量化多一點 HF 能換多少 Stress 壓縮、賠多少 U%。"],
+    [200,600,1100,250,15,"階段 B 缺口","Pressure 1100（S 基準單改）：補壓力缺口，量化壓力對 Stress 的斜率。"],
+    [200,600,1000,250,17,"階段 B 缺口","ES 17（S 基準單改）：補 ES 缺口，確認 ES 放大對 U%／Stress 的代價。"]
+  ].map(function(r){
+    return {params:doeParams(r[0],r[1],r[2],r[3],r[4]),tag:r[5],codedText:"單因子移動",note:r[6]};
+  });
+  var stageC=[
+    [200,600,900,250,15,"階段 C 探針","Pressure 900 低壓探針：第一次低於歷史最小值 1000，測低壓能否補足 Q／S 缺的 Stress 壓縮；先確認機台低壓穩定。"],
+    [175,450,1000,250,15,"階段 C 交叉","SiH4 175×NH3 450 交叉：NH3 效應在 SiH4 300 很大，在低 SiH4 是否一樣，測 SiH4×NH3 交互作用。"],
+    [200,600,1000,275,14,"階段 C 交叉","HF 275×ES 14 補償交叉：HF 拉高換 Stress 壓縮、ES 縮小救 U%，測兩者能否互相補償。"],
+    [200,450,1000,300,15,"階段 C 交叉","NH3 450×HF 300 交叉：在 M 的 HF 300 條件下改 NH3，測 NH3×HF 交互作用與 RI／Stress 走向。"]
+  ].map(function(r){
+    return {params:doeParams(r[0],r[1],r[2],r[3],r[4]),tag:r[5],codedText:"交叉組合",note:r[6]};
+  });
+  designs.sequential=doeShuffle(stageA,20270104)
+    .concat(doeShuffle(stageB,20270105))
+    .concat(doeShuffle(stageC,20270106));
+  return designs;
+}
+var doeCache={};
+function doeMethodById(id){
+  return DOE_METHODS.filter(function(m){return m.id===id;})[0]||DOE_METHODS[5];
+}
+function doeParamsShort(p){
+  return "SiH4 "+fmtCell("sih4",p.sih4)+"·NH3 "+fmtCell("nh3",p.nh3)+
+    "·P "+fmtCell("pressure",p.pressure)+"·HF "+fmtCell("hf",p.hf)+
+    "·ES "+fmtCell("es",p.es);
+}
+function enrichDoeMethod(method){
+  if(doeCache[method.id])return doeCache[method.id];
+  var seen={};
+  var runs=doeDesigns()[method.id].map(function(def,idx){
+    var key=paramsKey(def.params);
+    seen[key]=(seen[key]||0)+1;
+    var c=enrichCandidate({
+      type:method.type,
+      title:method.short+" #"+(idx+1)+" "+def.tag+"："+doeParamsShort(def.params),
+      params:Object.assign({},def.params),
+      reason:method.name+"｜"+def.note,
+      improve:method.lead,
+      baseScore:0
+    });
+    c.doeMethod=method.id;c.doeRun=idx+1;c.doeTag=def.tag;
+    c.doeCoded=def.codedText;c.doeNote=def.note;
+    c.doeKey=method.id+"|"+key+"|"+seen[key];
+    c.exactCount=state.rows.filter(function(r){
+      return PARAMS.every(function(pp){
+        return r[pp.k]!==null&&r[pp.k]!==undefined&&Number(r[pp.k])===Number(def.params[pp.k]);
+      });
+    }).length;
+    return c;
+  });
+  doeCache[method.id]=runs;
+  return runs;
+}
+function doeTodoState(c){
+  var pending=false,done=false;
+  state.todos.forEach(function(t){
+    if(t.doeKey===c.doeKey){
+      if(t.status==="done")done=true;else pending=true;
+    }
+  });
+  return {pending:pending,done:done};
+}
+function addTodoFromDoe(c){
+  if(doeTodoState(c).pending)return false;
+  state.todos.push({id:newId(),type:c.type,title:c.title,doeKey:c.doeKey,
+    params:Object.assign({},c.params),dep:c.dep,reason:c.reason,status:"pending"});
+  return true;
+}
+function exportDoeCSV(method){
+  var runs=enrichDoeMethod(method);
+  var head=["Method","Run","Tag","Coded","SiH4","NH3","N2","Pressure","LF","HF","ES","Temp",
+    "Dep_Time_s","Pred_U%","U%_Lo","U%_Hi","Pred_RI","RI_Lo","RI_Hi",
+    "Pred_Stress","Stress_Lo","Stress_Hi","PassProb","Uncertainty","DistNearest",
+    "Neighbors","LocalLOORatio","ExactMatchInDB","Note"];
+  var lines=runs.map(function(c){
+    var cells=[method.name,c.doeRun,c.doeTag,c.doeCoded,
+      c.params.sih4,c.params.nh3,c.params.n2,c.params.pressure,c.params.lf,
+      c.params.hf,c.params.es,c.params.temp,
+      c.dep?c.dep.toFixed(1):"",c.pr.u,c.intervals.u[0],c.intervals.u[1],
+      c.pr.ri,c.intervals.ri[0],c.intervals.ri[1],
+      c.pr.stress,c.intervals.stress[0],c.intervals.stress[1],
+      c.passProb!==null?c.passProb.toFixed(3):"",Math.round(c.unc.score),
+      c.unc.dmin.toFixed(3),c.unc.neighbors,c.unc.looRatio.toFixed(3),
+      c.exactCount,c.doeNote];
+    return cells.map(function(v){
+      var s=v===null||v===undefined?"":String(v);
+      return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }).join(",");
+  });
+  var blob=new Blob(["\ufeff"+head.join(",")+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="pcd-doe-"+method.id+".csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+function doeListHtml(items){
+  return '<ul class="tips">'+items.map(function(s){return "<li>"+s+"</li>";}).join("")+"</ul>";
+}
+function renderDoe(){
+  var box=$("doeBox");
+  if(!box)return;
+  var method=doeMethodById(state.doeMethod);
+  var designs=doeDesigns();
+  var runs=enrichDoeMethod(method);
+  var stressN=state.rows.filter(function(r){
+    return r.stress!==null&&r.stress!==undefined;}).length;
+  var passN=state.rows.filter(function(r){return statusOf(r)==="pass";}).length;
+  var t=targets();
+  var html="";
+  html+='<div class="sub read">'+
+    '<p class="lead">結論先講：先做「D-optimal／序貫實驗」第一批 12 組，不要六套全做。</p>'+
+    '<p>六套是六條替代路線，組數從 12 到 35 組。先確認接近達標組合、補關鍵缺口，做完重算再選下一批，總組數最省。</p>'+
+    '<ul class="tips">'+
+    '<li><b>目前資料庫 '+state.rows.length+' 筆</b>，Stress 有量測 '+stressN+' 筆、缺 '+(state.rows.length-stressN)+' 筆，三項全達標 '+passN+' 筆。原始 53 筆中，U%＋RI 同時達標的只有 2026/12/8 M、2026/12/11 Q、2026/12/11 S 三批，且該批都缺 Stress。</li>'+
+    '<li><b>共同約束：</b>LF Power 固定 0、Platen Temp 固定 250（機台固定條件）、N2 固定 4000 sccm。能動的只有 SiH4、NH3、Pressure、HF、ES 五個因子，下方每組都列這五個＋建議 Dep_Time。</li>'+
+    '<li><b>共同水準盒</b>（全因子／部分因子／田口／RSM 共用，方便互相沿用）：'+
+      DOE_FACTORS.map(function(f){
+        return esc(f.label)+" "+fmtCell(f.k,f.low)+"／"+fmtCell(f.k,f.center)+"／"+fmtCell(f.k,f.high)+" "+esc(f.unit);
+      }).join("、")+'。盒子圍繞接近達標區，避開已知死區（SiH4 ≤50、HF ≥400、Pressure 1500、ES ≥18、NH3 300）。</li>'+
+    '<li>Pressure 900 與 HF 225 是第一次低於歷史最小值（1000／250）：趨勢顯示可能有利，但先確認機台在該設定穩定，預測也屬外推、區間較寬。NH3 400／500、SiH4 175／225 等是缺口新值。</li>'+
+    '<li>每組預測（U%／RI／Stress、區間、達標機率、不確定性、Dep_Time）沿用目前擬合方法「'+esc(FIT_METHODS[state.fitMethod].label)+'」即時重算；在分析與預測頁切換 GP／Kernel Ridge／RSM，這裡跟著變。設計本身以原始 53 筆缺口為準，不會因新增數據自動改組。</li>'+
+    '<li><b>每組務必量齊 U%／RI／Stress。</b>原始 53 筆有 32 筆缺 Stress，是目前無法判定達標的主因。</li>'+
+    '</ul></div>';
+  html+='<p class="sec-title">六種方法一次看完（點名稱看該法詳細清單）</p>';
+  html+='<div class="doe-compare">'+DOE_METHODS.map(function(m){
+    var n=designs[m.id].length;
+    return '<div class="doe-compare-row'+(m.id==="sequential"?" recommended":"")+'">'+
+      '<div><button type="button" class="small" data-doe-method="'+m.id+'">'+esc(m.name)+'</button>'+
+      '<div class="doe-cell" style="margin-top:5px">'+esc(m.position)+'</div></div>'+
+      '<div class="doe-runs">'+n+' 組</div>'+
+      '<div class="doe-cell">'+m.compareQ+'</div>'+
+      '<div class="doe-cell">'+m.compareCost+'</div></div>';
+  }).join("")+"</div>";
+  html+='<div class="sub read"><p class="sec-title">建議路線</p>'+
+    '<ul class="tips">'+
+    '<li><b>第一批：</b>序貫 12 組（確認 M／Q／S＋關鍵缺口＋交叉）。</li>'+
+    '<li><b>效應還不清楚：</b>部分因子 19 組篩選；之後補軸點就能升級 RSM CCD，不浪費。</li>'+
+    '<li><b>方向清楚、要找最佳點：</b>RSM CCD 30 組配二次曲面＋確認實驗。</li>'+
+    '<li><b>要量產穩健窗：</b>田口 L18 18 組＋確認重複，看 SN 比。</li>'+
+    '<li><b>只想補單因子曲線：</b>OFAT 16 組；<b>預算充足要最完整：</b>全因子 35 組。</li>'+
+    '<li>各法之間有重疊組合（例如序貫的 S 確認＝OFAT 基準、部分因子 16 組＝CCD 因子點），重疊的只做一次，不要重複下單。</li>'+
+    '</ul></div>';
+  html+='<div class="doe-tabs" role="group" aria-label="選擇實驗法">'+
+    DOE_METHODS.map(function(m){
+      return '<button type="button" data-doe-method="'+m.id+'" aria-pressed="'+
+        (m.id===method.id?"true":"false")+'">'+esc(m.name)+'<br>'+designs[m.id].length+' 組</button>';
+    }).join("")+"</div>";
+  html+='<div class="doe-detail">';
+  html+='<div class="doe-head"><h3>'+esc(method.name)+'</h3>'+
+    '<span class="badge '+(method.id==="sequential"?"pass":"info")+'">'+esc(method.position)+'</span>'+
+    '<span class="badge info">'+runs.length+' 組</span>'+
+    '<span class="badge info">LF 0・Temp 250・N2 4000 固定</span></div>';
+  html+='<div class="sub read" style="margin-top:8px"><p class="lead">'+esc(method.lead)+"</p></div>";
+  html+='<div class="doe-cols"><div>'+
+    '<p class="sec-title">這個方法在解決什麼問題</p>'+doeListHtml(method.question)+
+    '<p class="sec-title">為什麼適合現在這 53 筆的狀況</p>'+doeListHtml(method.why)+
+    '</div><div>'+
+    '<p class="sec-title">預期能得到什麼資訊</p>'+doeListHtml(method.info)+
+    '<p class="sec-title">限制與代價</p>'+doeListHtml(method.limits)+
+    '</div></div>';
+  html+='<p class="sec-title">做完怎麼分析</p><div class="sub read">'+doeListHtml(method.analysis)+"</div>";
+  if(method.id!=="ofat"&&method.id!=="sequential"){
+    html+='<p class="sec-title">水準（低／中／高）</p><div class="doe-levels">'+
+      DOE_FACTORS.map(function(f){
+        return '<span style="--pc:'+paramColorVar(f.k)+'">'+paramTag(f.k,f.label)+
+          " <b>"+fmtCell(f.k,f.low)+"／"+fmtCell(f.k,f.center)+"／"+fmtCell(f.k,f.high)+"</b> "+esc(f.unit)+"</span>";
+      }).join("")+"</div>";
+  }else{
+    html+='<p class="sec-title">基準與缺口</p><div class="sub read"><ul class="tips">'+
+      '<li>基準 S 組合：SiH4 200、NH3 600、Pressure 1000、HF 250、ES 15（N2 4000、LF 0、Temp 250 固定）。</li>'+
+      '<li>缺口值：SiH4 75／100／150／175、HF 275／350、Pressure 1100／1375、ES 17／19、NH3 450；另加 Pressure 900、HF 225 兩個往未做過方向的探針。</li>'+
+      '</ul></div>';
+  }
+  var pendingN=runs.filter(function(c){return doeTodoState(c).pending;}).length;
+  html+='<div class="doe-actions">'+
+    '<button type="button" class="primary" id="doeAddAll">將本法 '+runs.length+' 組加入待做清單</button>'+
+    '<button type="button" id="doeExport">匯出本法 CSV</button>'+
+    '<span class="sug-meta" style="align-self:center">本法已有 '+pendingN+' 組在待做清單；清單在下方「待做清單」追蹤，填結果會帶入參數與建議 Dep_Time。</span>'+
+    '</div><div class="msg" id="doeMsg"></div>';
+  html+='<p class="sec-title">建議實驗清單（依建議執行順序，已打散避免時間漂移混雜；Dep_Time 以長到 '+fmt(t.thickness)+' Å 估）</p>';
+  html+='<div class="doe-run-list">'+runs.map(function(c,idx){
+    var pr=c.pr,iv=c.intervals,st=doeTodoState(c);
+    var chips=DOE_FACTORS.map(function(f){
+      return '<span style="--pc:'+paramColorVar(f.k)+'">'+paramTag(f.k,f.label)+
+        " <b>"+fmtCell(f.k,c.params[f.k])+"</b> "+esc(f.unit)+"</span>";
+    }).join("")+'<span style="--pc:'+paramColorVar("dep")+'">'+paramTag("dep","Dep_Time")+
+      " <b>"+(c.dep?fmt(c.dep,1):"—")+"</b> 秒（整數 "+(c.dep?Math.round(c.dep):"—")+" 秒）</span>";
+    return '<article class="doe-run">'+
+      '<div class="doe-run-head"><span class="rank">#'+c.doeRun+'</span>'+
+      '<span class="badge info">'+esc(c.doeTag)+'</span>'+
+      '<span class="coded">'+esc(c.doeCoded)+'</span>'+
+      (c.exactCount?'<span class="badge near">資料庫已有同組合 ×'+c.exactCount+'</span>':"")+
+      (st.pending?'<span class="badge near">已在待做清單</span>':"")+
+      (st.done?'<span class="badge pass">已完成</span>':"")+
+      '</div>'+
+      '<div class="sug-params">'+chips+"</div>"+
+      '<p class="doe-pred">預測 U% <span class="mono">'+fmt(pr.u,2)+"</span> "+markHtml(checkU(pr.u))+
+      ' <span class="sug-meta">（'+fmt(iv.u[0],2)+"～"+fmt(iv.u[1],2)+"）</span>"+
+      ' · RI <span class="mono">'+pr.ri.toFixed(4)+"</span> "+markHtml(checkRI(pr.ri))+
+      ' <span class="sug-meta">（'+iv.ri[0].toFixed(4)+"～"+iv.ri[1].toFixed(4)+"）</span>"+
+      ' · Stress <span class="mono">'+fmtStress(pr.stress)+"</span> "+markHtml(checkStress(pr.stress))+
+      ' <span class="sug-meta">（'+fmtStress(iv.stress[0])+"～"+fmtStress(iv.stress[1])+"）</span></p>"+
+      '<p class="doe-pred"><span class="sug-meta">'+
+      (c.passProb===null?"達標機率不估計（效應未知）":
+        "模型估計三項同時達標機率約 <b style='color:var(--ink)'>"+Math.round(c.passProb*100)+"%</b>")+
+      " · 不確定性 "+c.unc.label+"（"+Math.round(c.unc.score)+"／100）"+
+      " · 距最近實測 "+c.unc.dmin.toFixed(2)+
+      " · 預測 D/R "+(pr.dr?fmt(pr.dr,2):"—")+" Å/s"+
+      (pr.extrap.length?" · <b style='color:var(--near)'>外推："+esc(pr.extrap.join("、"))+" 超出實測範圍</b>":"")+
+      "</span></p>"+
+      '<p class="doe-note"><b>這組的用途：</b>'+esc(c.doeNote)+"</p>"+
+      '<div class="sug-actions">'+
+      '<button type="button" class="small primary" data-doe-add="'+idx+'"'+(st.pending?" disabled":"")+'>'+
+      (st.pending?"已在待做清單":(st.done?"再加入待做清單":"加入待做清單"))+"</button>"+
+      '<button type="button" class="small" data-doe-apply="'+idx+'">套用到正向預測</button>'+
+      "</div></article>";
+  }).join("")+"</div>";
+  html+='<div class="sub read" style="margin-top:12px"><ul class="tips">'+
+    '<li>執行順序已打散；若分多天做，每天放一組中心點或基準組當漂移對照，並記錄日期與 CODE。</li>'+
+    '<li>「資料庫已有同組合」表示參數完全相同已有實測；重做仍有價值（補 Stress、測漂移），但不要誤以為是新組合。</li>'+
+    '<li>預測是目前模型估計、不是保證；區間越寬、不確定性越高，實測偏離預測的機會越大。</li>'+
+    '</ul></div>';
+  html+="</div>";
+  box.innerHTML=html;
+}
+function bindDoe(){
+  var box=$("doeBox");
+  if(!box||box.getAttribute("data-doe-bound"))return;
+  box.setAttribute("data-doe-bound","1");
+  box.addEventListener("click",function(ev){
+    var el=ev.target;
+    while(el&&el!==box&&!(el.getAttribute&&(el.getAttribute("data-doe-method")||
+      el.getAttribute("data-doe-add")||el.getAttribute("data-doe-apply")||
+      el.id==="doeAddAll"||el.id==="doeExport")))el=el.parentNode;
+    if(!el||el===box)return;
+    var method=doeMethodById(state.doeMethod);
+    if(el.getAttribute("data-doe-method")){
+      state.doeMethod=el.getAttribute("data-doe-method");
+      save();renderDoe();
+      var tabsEl=box.querySelector(".doe-tabs");
+      if(tabsEl){
+        var y=tabsEl.getBoundingClientRect().top+window.pageYOffset-76;
+        window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+      }
+      return;
+    }
+    if(el.id==="doeExport"){exportDoeCSV(method);return;}
+    if(el.id==="doeAddAll"){
+      var added=0;
+      enrichDoeMethod(method).forEach(function(c){if(addTodoFromDoe(c))added++;});
+      save();renderSuggest();
+      var msg=$("doeMsg");
+      if(msg){msg.className="msg ok";
+        msg.textContent=added?("已將 "+added+" 組加入待做清單（"+method.name+"）。"):
+          "本法組合都已在待做清單中。";}
+      return;
+    }
+    if(el.getAttribute("data-doe-add")!==null){
+      var c=enrichDoeMethod(method)[Number(el.getAttribute("data-doe-add"))];
+      if(c&&addTodoFromDoe(c)){
+        save();renderSuggest();
+        var msg2=$("doeMsg");
+        if(msg2){msg2.className="msg ok";msg2.textContent="已加入待做清單："+c.title;}
+      }
+      return;
+    }
+    if(el.getAttribute("data-doe-apply")!==null){
+      var c2=enrichDoeMethod(method)[Number(el.getAttribute("data-doe-apply"))];
+      if(!c2)return;
+      state.forward=applyFixedParams(Object.assign({},c2.params));save();
+      buildSliders();renderForward();renderChart();renderRelation();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  });
+}
+
 /* 參數敏感度：以目前正向預測 recipe 為基準，逐參數 ± 一個有意義步距 */
 var SENS_DELTAS={sih4:25,nh3:100,n2:500,pressure:125,hf:25,es:1};
 function renderSensitivity(){
@@ -4543,7 +5124,9 @@ function renderSuggest(){
   });
   $("sugType").value=state.suggestType;
   lastAllSuggestions=generateSuggestions();
+  doeCache={}; /* 資料／擬合方法改變後，DOE 預測一併重算 */
   renderSuggestionDiag();
+  renderDoe();
   renderTodos();
   renderSuggestionList();
   renderSensitivity();
@@ -4984,6 +5567,7 @@ function init(){
   $("sugType").addEventListener("change",function(){
     state.suggestType=this.value;save();renderSuggest();
   });
+  bindDoe();
   $("sugExport").addEventListener("click",exportSuggestCSV);
   $("sugAddShown").addEventListener("click",function(){
     var added=0;
