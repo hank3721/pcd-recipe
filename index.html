@@ -1082,6 +1082,114 @@ details.legacy-import summary{cursor:pointer;font-weight:800;min-height:38px;lin
   .map-table{font-size:.85rem}
 }
 
+/* ===== 資料庫表格修正：黑色格線＋緊湊 Excel 列高＋統一深灰藍表頭 =====
+   每格右／下黑框＋容器外框，視覺上每格四邊都有黑色格線；表頭不再五顏六色。
+   列高壓低的關鍵：操作按鈕改並排小按鈕、判定／異常徽章改橫排小標籤。 */
+html[data-theme] .db-scroll{border:1.5px solid #111;border-radius:6px;background:#fff;box-shadow:none}
+html[data-theme] table.db.excel-db{font-size:.75rem;line-height:1.35}
+html[data-theme] table.db.excel-db th,html[data-theme] table.db.excel-db td{
+  border-right:1px solid #111;border-bottom:1px solid #111;padding:2px 4px;vertical-align:middle}
+html[data-theme] table.db.excel-db th:last-child,html[data-theme] table.db.excel-db td:last-child{border-right:none}
+html[data-theme] table.db.excel-db tbody tr:last-child td{border-bottom:none}
+html[data-theme] table.db.excel-db thead th[class]{background:#334155;color:#fff;box-shadow:none;padding:0}
+html[data-theme] table.db.excel-db thead th:first-child,html[data-theme] table.db.excel-db thead th:last-child,
+html[data-theme] table.db.excel-db tbody tr:last-child td:first-child,
+html[data-theme] table.db.excel-db tbody tr:last-child td:last-child{border-radius:0}
+html[data-theme] button.xl-head{min-height:0;padding:4px 1px;font-size:.65rem;line-height:1.28;color:#fff;
+  background:transparent;border:none;border-radius:0}
+html[data-theme] button.xl-head:hover{background:rgba(255,255,255,.10);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);color:#fff}
+html[data-theme] button.xl-head .xl-arrow{color:#fbbf24}
+html[data-theme] .xl-meta-head{color:#fff;padding:5px 2px}
+html[data-theme] table.db.excel-db tbody td{background:#fff}
+html[data-theme] table.db.excel-db tbody tr:nth-child(even) td{background:#eef2f5}
+html[data-theme] table.db.excel-db tbody tr.anom-row td{background:#fff7f7}
+html[data-theme] table.db.excel-db tbody tr:nth-child(even).anom-row td{background:#fdeeee}
+html[data-theme] table.db.excel-db tbody tr:hover td,
+html[data-theme] table.db.excel-db tbody tr:focus-within td{background:#e2f2e8}
+html[data-theme] table.db.excel-db td.xl-num{padding-right:5px}
+html[data-theme] table.db.excel-db td.xl-text,html[data-theme] table.db.excel-db td.xl-date{text-align:center}
+html[data-theme] table.db.excel-db td.xl-status{line-height:1.35;padding:2px 4px}
+html[data-theme] table.db.excel-db td.xl-status .badge{display:inline-block;font-size:.7rem;line-height:1.45;
+  padding:0 5px;margin:1px 2px 1px 0;border-radius:3px;white-space:normal;text-align:left}
+html[data-theme] table.db.excel-db td.xl-status .badge.anom{display:inline-block;margin-top:1px}
+html[data-theme] table.db.excel-db td.ops{padding:2px 3px;white-space:nowrap}
+html[data-theme] table.db.excel-db td.ops button{display:inline-block;width:auto;min-height:24px;
+  padding:2px 5px;font-size:.72rem;line-height:1.3;border:1px solid #111;border-radius:3px;
+  background:#fff;color:#12202e;vertical-align:middle}
+html[data-theme] table.db.excel-db td.ops button:hover{background:#e2f2e8;border-color:#111;box-shadow:none;color:#12202e}
+html[data-theme] table.db.excel-db td.ops button+button{margin:0 0 0 3px;min-height:24px;font-size:.72rem}
+/* 匯入空白表格／預覽表：同一套黑色格線、統一表頭、緊湊列高 */
+html[data-theme] .xl-grid-wrap{border:1.5px solid #111;border-radius:6px;background:#fff}
+html[data-theme] table.xl-grid th[class]{background:#334155;color:#fff;padding:5px 1px;
+  border-right:1px solid #111;border-bottom:1px solid #111}
+html[data-theme] table.xl-grid th:last-child{border-right:none}
+html[data-theme] table.xl-grid td{border-right:1px solid #111;border-bottom:1px solid #111;background:#fff}
+html[data-theme] table.xl-grid tbody tr:nth-child(even) td{background:#eef2f5}
+html[data-theme] table.xl-grid td:last-child{border-right:none}
+html[data-theme] table.xl-grid tbody tr:last-child td{border-bottom:none}
+html[data-theme] table.xl-grid input{min-height:28px;padding:2px 3px;font-size:.76rem}
+html[data-theme] table.xl-grid input:disabled{background:rgba(18,32,46,.07)}
+html[data-theme] .preview-scroll{border:1.5px solid #111;border-radius:6px}
+html[data-theme] table.preview-table th,html[data-theme] table.preview-table td{
+  border-right:1px solid #111;border-bottom:1px solid #111;padding:2px 3px}
+html[data-theme] table.preview-table th{background:#334155;color:#fff}
+html[data-theme] table.preview-table tbody td{background:#fff}
+html[data-theme] table.preview-table tbody tr:nth-child(even) td{background:#eef2f5}
+/* 深色 HUD：黑框在深底看不見，格線改淺灰、表頭統一深藍灰，其餘緊湊規則相同 */
+html[data-theme="dark"] .db-scroll{border-color:#9db4c6;background:#0b1624}
+html[data-theme="dark"] table.db.excel-db th,html[data-theme="dark"] table.db.excel-db td{
+  border-right-color:#7d93a8;border-bottom-color:#7d93a8}
+html[data-theme="dark"] table.db.excel-db thead th[class]{background:#1c2f42;color:#eaf6ff}
+html[data-theme="dark"] table.db.excel-db tbody td{background:#0b1624}
+html[data-theme="dark"] table.db.excel-db tbody tr:nth-child(even) td{background:#101f31}
+html[data-theme="dark"] table.db.excel-db tbody tr.anom-row td{background:#2a141c}
+html[data-theme="dark"] table.db.excel-db tbody tr:nth-child(even).anom-row td{background:#331824}
+html[data-theme="dark"] table.db.excel-db tbody tr:hover td,
+html[data-theme="dark"] table.db.excel-db tbody tr:focus-within td{background:#12303a}
+html[data-theme="dark"] table.db.excel-db td.ops button{background:#132539;color:#eaf6ff;border-color:#9db4c6}
+html[data-theme="dark"] table.db.excel-db td.ops button:hover{background:#17404f;color:#fff;border-color:#9db4c6}
+html[data-theme="dark"] .xl-grid-wrap{border-color:#9db4c6;background:#0b1624}
+html[data-theme="dark"] table.xl-grid th[class]{background:#1c2f42;color:#eaf6ff;
+  border-right-color:#7d93a8;border-bottom-color:#7d93a8}
+html[data-theme="dark"] table.xl-grid td{border-right-color:#7d93a8;border-bottom-color:#7d93a8;background:#0b1624}
+html[data-theme="dark"] table.xl-grid tbody tr:nth-child(even) td{background:#101f31}
+html[data-theme="dark"] table.xl-grid input:disabled{background:rgba(234,246,255,.07)}
+html[data-theme="dark"] .preview-scroll{border-color:#9db4c6}
+html[data-theme="dark"] table.preview-table th,html[data-theme="dark"] table.preview-table td{
+  border-right-color:#7d93a8;border-bottom-color:#7d93a8}
+html[data-theme="dark"] table.preview-table th{background:#1c2f42;color:#eaf6ff}
+html[data-theme="dark"] table.preview-table tbody td{background:#0b1624}
+html[data-theme="dark"] table.preview-table tbody tr:nth-child(even) td{background:#101f31}
+@media(max-width:820px){
+  /* 手機卡片版：同樣黑色框線、壓低內距，按鈕保留好按的高度 */
+  html[data-theme] table.db.excel-db tr{border:1.5px solid #111;border-radius:10px;
+    gap:6px;padding:8px;margin-bottom:10px;background:#fff}
+  html[data-theme] table.db.excel-db tr.anom-row{border-color:#111}
+  html[data-theme] table.db.excel-db tbody td{border:1px solid #111;border-radius:6px;
+    padding:4px 7px;background:#fff;text-align:left}
+  html[data-theme] table.db.excel-db tbody tr:nth-child(even) td,
+  html[data-theme] table.db.excel-db tbody tr.anom-row td,
+  html[data-theme] table.db.excel-db tbody tr:nth-child(even).anom-row td,
+  html[data-theme] table.db.excel-db tbody tr:hover td{background:#fff}
+  html[data-theme] table.db.excel-db td.ops{border:none;padding:0;background:transparent}
+  html[data-theme] table.db.excel-db td.ops button{flex:1;min-height:44px;font-size:.92rem;padding:6px 4px}
+  html[data-theme] table.db.excel-db td.ops button+button{margin:0;min-height:44px;font-size:.92rem}
+  html[data-theme] table.xl-grid tr{border:1.5px solid #111;border-radius:10px;gap:6px;padding:8px;background:#fff}
+  html[data-theme] table.xl-grid td{border:1px solid #111;border-radius:6px;padding:4px 7px;background:#fff}
+  html[data-theme] table.xl-grid tbody tr:nth-child(even) td{background:#fff}
+  html[data-theme="dark"] table.db.excel-db tr{background:#0b1624;border-color:#9db4c6}
+  html[data-theme="dark"] table.db.excel-db tbody td{background:#101f31;border-color:#7d93a8}
+  html[data-theme="dark"] table.db.excel-db tbody tr:nth-child(even) td,
+  html[data-theme="dark"] table.db.excel-db tbody tr.anom-row td,
+  html[data-theme="dark"] table.db.excel-db tbody tr:nth-child(even).anom-row td,
+  html[data-theme="dark"] table.db.excel-db tbody tr:hover td{background:#101f31}
+  html[data-theme="dark"] table.db.excel-db td.ops{background:transparent}
+  html[data-theme="dark"] table.xl-grid tr{background:#0b1624;border-color:#9db4c6}
+  html[data-theme="dark"] table.xl-grid td{background:#101f31;border-color:#7d93a8}
+  html[data-theme="dark"] table.xl-grid tbody tr:nth-child(even) td{background:#101f31}
+}
+
 </style>
 </head>
 <body>
@@ -1558,7 +1666,7 @@ details.legacy-import summary{cursor:pointer;font-weight:800;min-height:38px;lin
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-excel-import<br>Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-excel-table-grid<br>資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
 </div>
 
@@ -1664,25 +1772,25 @@ var ORIGINAL_CSV = [
    code = Process Film（原 CODE 欄，內部鍵名不變）、u = %mm（U%）。
    lfReflect／hfReflect／apc 只儲存與顯示，不進擬合模型（不在 PARAMS 內）。 */
 var FIELDS = [
-  {k:"date",label:"Date",head:["Date"],type:"text",w:6.2,cls:"xl-yellow"},
-  {k:"code",label:"Process Film",head:["Process","Film"],type:"text",w:5.0,cls:"xl-yellow"},
-  {k:"sih4",label:"SiH4 0~20 sccm",head:["SiH4","0~20","0~500 sccm"],type:"num",w:4.0,cls:"xl-blue"},
-  {k:"nh3",label:"NH3 0~10 sccm",head:["NH3","0~10","0~1000 sccm"],type:"num",w:4.2,cls:"xl-blue"},
+  {k:"date",label:"Date",head:["Date"],type:"text",w:6.0,cls:"xl-yellow"},
+  {k:"code",label:"Process Film",head:["Process","Film"],type:"text",w:4.2,cls:"xl-yellow"},
+  {k:"sih4",label:"SiH4 0~20 sccm",head:["SiH4","0~20","0~500 sccm"],type:"num",w:3.6,cls:"xl-blue"},
+  {k:"nh3",label:"NH3 0~10 sccm",head:["NH3","0~10","0~1000 sccm"],type:"num",w:3.8,cls:"xl-blue"},
   {k:"n2",label:"N2 0~5000",head:["N2","0~5000"],type:"num",w:4.0,cls:"xl-blue"},
-  {k:"pressure",label:"Pressure (mT)",head:["Pressure","(mT)"],type:"num",w:4.8,cls:"xl-blue"},
-  {k:"lf",label:"LF RF Power (W)",head:["LF RF Power","(W)"],type:"num",w:4.4,cls:"xl-blue"},
-  {k:"lfReflect",label:"LF Reflect power",head:["LF Reflect","power"],type:"num",w:4.6,cls:"xl-pink"},
-  {k:"hf",label:"HF RF Power (W)",head:["HF RF Power","(W)"],type:"num",w:4.4,cls:"xl-blue"},
-  {k:"hfReflect",label:"HF Reflect power",head:["HF Reflect","power"],type:"num",w:4.6,cls:"xl-pink"},
-  {k:"es",label:"ES (mm)",head:["ES (mm)"],type:"num",w:3.6,cls:"xl-blue"},
-  {k:"temp",label:"Platen Temp (°C)",head:["Platen Temp","(°C)"],type:"num",w:4.8,cls:"xl-blue"},
-  {k:"dep",label:"Dep_Time",head:["Dep_Time"],type:"num",w:5.0,cls:"xl-blue"},
-  {k:"thickness",label:"Thickness (Å)",head:["Thickness (Å)"],type:"num",w:5.6,cls:"xl-pink"},
-  {k:"u",label:"%mm",note:"U%",head:["%mm"],type:"num",w:4.6,cls:"xl-pink"},
-  {k:"ri",label:"RI 1.91~1.95",head:["RI","1.91~1.95"],type:"num",w:4.8,cls:"xl-pink"},
-  {k:"stress",label:"Stress (dyne/cm2)",head:["Stress","(dyne/cm2)"],type:"num",w:6.4,cls:"xl-orange"},
-  {k:"dr",label:"D/R",head:["D/R"],type:"num",w:4.0,cls:"xl-pink"},
-  {k:"apc",label:"APC",head:["APC"],type:"text",w:3.8,cls:"xl-pink"}
+  {k:"pressure",label:"Pressure (mT)",head:["Pressure","(mT)"],type:"num",w:4.4,cls:"xl-blue"},
+  {k:"lf",label:"LF RF Power (W)",head:["LF RF Power","(W)"],type:"num",w:3.4,cls:"xl-blue"},
+  {k:"lfReflect",label:"LF Reflect power",head:["LF Reflect","power"],type:"num",w:3.8,cls:"xl-pink"},
+  {k:"hf",label:"HF RF Power (W)",head:["HF RF Power","(W)"],type:"num",w:4.0,cls:"xl-blue"},
+  {k:"hfReflect",label:"HF Reflect power",head:["HF Reflect","power"],type:"num",w:3.8,cls:"xl-pink"},
+  {k:"es",label:"ES (mm)",head:["ES (mm)"],type:"num",w:3.2,cls:"xl-blue"},
+  {k:"temp",label:"Platen Temp (°C)",head:["Platen Temp","(°C)"],type:"num",w:4.0,cls:"xl-blue"},
+  {k:"dep",label:"Dep_Time",head:["Dep_Time"],type:"num",w:4.6,cls:"xl-blue"},
+  {k:"thickness",label:"Thickness (Å)",head:["Thickness (Å)"],type:"num",w:5.8,cls:"xl-pink"},
+  {k:"u",label:"%mm",note:"U%",head:["%mm"],type:"num",w:4.4,cls:"xl-pink"},
+  {k:"ri",label:"RI 1.91~1.95",head:["RI","1.91~1.95"],type:"num",w:4.6,cls:"xl-pink"},
+  {k:"stress",label:"Stress (dyne/cm2)",head:["Stress","(dyne/cm2)"],type:"num",w:6.0,cls:"xl-orange"},
+  {k:"dr",label:"D/R",head:["D/R"],type:"num",w:3.8,cls:"xl-pink"},
+  {k:"apc",label:"APC",head:["APC"],type:"text",w:3.4,cls:"xl-pink"}
 ];
 function fieldDef(k){return FIELDS.filter(function(f){return f.k===k;})[0];}
 function fieldHeadHtml(f){
@@ -5370,7 +5478,7 @@ function renderDB(){
   table.className="db excel-db";
   var colgroup="<colgroup>"+FIELDS.map(function(f){
     return "<col style='width:"+f.w+"%'>";}).join("")+
-    "<col style='width:6.2%'><col style='width:5%'></colgroup>";
+    "<col style='width:10.2%'><col style='width:9%'></colgroup>";
   var head="<thead><tr>"+FIELDS.map(function(f){
     var on=dbSortKey===f.k;
     var arrow=on?"<span class='xl-arrow'>"+(dbSortDir>0?"▲":"▼")+"</span>":"";
