@@ -1377,6 +1377,173 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
   .recipe-chips>span{font-size:.91rem}
 }
 
+
+/* ===== 側邊欄收合＋排版重設計：左側導覽、功能分組、參數控制欄固定 =====
+   參考科研儀器與高端品牌官網：寬版面、乾淨留白、層級清楚的卡片，
+   不再整頁一條長長往下排。兩主題共用同一套版面。 */
+.wrap{max-width:1640px;padding:0 22px 46px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+/* 頂部狀態列固定，捲動時主題切換與時鐘都在 */
+.hud-strip{position:sticky;top:0;z-index:45;margin:0 -22px;padding:9px 22px;
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.hud-ticker{margin-top:14px}
+.global-error{margin-top:14px}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;
+  align-items:start;margin-top:18px;transition:grid-template-columns .28s ease}
+.content{min-width:0}
+/* 左側導覽 */
+.sidebar{position:sticky;top:68px;max-height:calc(100vh - 86px);overflow-y:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:14px 12px;box-shadow:var(--shadow);scrollbar-width:thin}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 0}
+.side-title{font-weight:900;font-size:.98rem;color:var(--ink)}
+#sideToggle{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  transition:transform .28s ease,color .2s ease}
+#sideToggle:hover{color:var(--accent)}
+.side-nav.tabs{display:flex;flex-direction:column;gap:5px;flex-wrap:nowrap;margin-top:12px}
+.side-page{min-width:0}
+html[data-theme] .side-nav .side-page>button[role="tab"]{width:100%;text-align:left;
+  background:transparent;border:1px solid transparent;border-radius:12px;
+  padding:11px 13px;font-size:1.02rem;font-weight:800;color:var(--ink);
+  display:flex;align-items:center;gap:8px;letter-spacing:.01em}
+html[data-theme] .side-nav .side-page>button[role="tab"]:hover{background:var(--panel2);
+  border-color:transparent;box-shadow:none;color:var(--ink)}
+html[data-theme] .side-nav .side-page>button[role="tab"][aria-selected="true"]{
+  background:linear-gradient(120deg,#00875c,#00704c);border-color:#00704c;color:#fff;
+  box-shadow:0 6px 16px rgba(0,112,76,.26)}
+html[data-theme="dark"] .side-nav .side-page>button[role="tab"][aria-selected="true"]{
+  background:linear-gradient(120deg,#00e5c7,#00b8ff);border-color:#5ffbe2;color:#02241f;
+  box-shadow:0 0 16px rgba(0,229,199,.4)}
+.nav-short{display:none}
+.side-sub{display:none;flex-direction:column;gap:2px;margin:4px 0 10px 14px}
+.side-sub.open{display:flex}
+html[data-theme] .side-sub button{flex:none;text-align:left;background:transparent;border:none;
+  padding:7px 11px;border-radius:9px;font-size:.93rem;font-weight:600;color:var(--muted);
+  min-height:37px;box-shadow:none}
+html[data-theme] .side-sub button:hover{background:var(--panel2);color:var(--ink);box-shadow:none}
+html[data-theme] .side-sub button.active{background:var(--accent-soft);color:var(--ink);font-weight:800}
+.side-foot{display:flex;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.side-foot button{flex:1}
+/* 側邊欄收合（桌機）：縮成窄欄，只留短標籤 */
+@media(min-width:1024px){
+  .shell.side-collapsed{grid-template-columns:72px minmax(0,1fr)}
+  .shell.side-collapsed .side-title,.shell.side-collapsed .nav-label,
+  .shell.side-collapsed .side-sub,.shell.side-collapsed .side-foot{display:none}
+  .shell.side-collapsed .nav-short{display:inline}
+  .shell.side-collapsed .side-head{justify-content:center}
+  .shell.side-collapsed #sideToggle{transform:rotate(180deg)}
+  html[data-theme] .shell.side-collapsed .side-nav .side-page>button[role="tab"]{
+    justify-content:center;text-align:center;padding:11px 2px;font-size:.94rem}
+}
+/* 卡片與分組 */
+.card{border-radius:18px;padding:22px;margin:0 0 18px}
+.card::before,.card::after{display:none}
+.kpi{border-radius:16px}
+.kpis{margin-top:2px}
+.group{margin:0 0 20px;scroll-margin-top:78px}
+.group-head{margin:0 0 12px}
+.group-toggle{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  background:transparent;border:none;padding:6px 2px;min-height:52px;box-shadow:none}
+.group-toggle:hover{box-shadow:none}
+.group-text{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.group-title{font-size:1.42rem;font-weight:900;line-height:1.32;color:var(--ink);
+  letter-spacing:.01em;transition:color .2s ease}
+.group-toggle:hover .group-title{color:var(--accent)}
+.group-desc{font-size:.93rem;font-weight:600;color:var(--muted);line-height:1.55}
+.group-chev{flex:none;width:39px;height:39px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:transform .28s ease,color .2s ease,border-color .2s ease}
+.group-toggle:hover .group-chev{color:var(--accent);border-color:var(--accent)}
+.group.collapsed .group-chev{transform:rotate(-90deg)}
+.group.collapsed .group-head{margin:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:5px 16px;box-shadow:var(--shadow)}
+.group.collapsed .group-body{display:none}
+.group-body>.card:last-child{margin-bottom:0}
+/* 工作台：左側參數控制欄固定，右側圖表與結果 */
+.workbench{display:grid;grid-template-columns:354px minmax(0,1fr);gap:20px;
+  align-items:start;margin-top:18px}
+.rail{position:sticky;top:68px;max-height:calc(100vh - 86px);overflow-y:auto;
+  padding-right:3px;scrollbar-width:thin;scroll-margin-top:78px}
+.rail .card{margin:0 0 16px;padding:20px}
+.rail .card:last-child{margin-bottom:0}
+.rail .sliders{grid-template-columns:1fr}
+.main-col{min-width:0}
+.desk-grid{margin:0 0 20px;scroll-margin-top:78px}
+.desk-grid>.card{margin:0}
+/* 建議實驗：雙欄卡片，不再一條往下排 */
+.sug-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.doe-run-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.analysis-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:18px;align-items:start;margin-bottom:18px}
+.analysis-grid>.card{margin:0}
+.analysis-grid .sens-row{grid-template-columns:116px minmax(0,1fr) 148px;gap:10px}
+.cov-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 設定：參數範圍卡片雙欄 */
+#paramSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#paramSettings .param-set{margin:0}
+.set-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+footer{text-align:left;margin-top:28px}
+table.db.excel-db thead th{top:66px}
+@media(max-width:1500px){
+  .desk-grid{grid-template-columns:1fr}
+}
+@media(max-width:1340px){
+  .sug-list,.doe-run-list{grid-template-columns:1fr}
+  .cov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1240px){
+  .shell{grid-template-columns:202px minmax(0,1fr);gap:18px}
+  .workbench{grid-template-columns:326px minmax(0,1fr);gap:16px}
+  .analysis-grid{grid-template-columns:1fr}
+  .rev-grid{grid-template-columns:1fr}
+}
+@media(max-width:1023px){
+  .hud-strip{position:static}
+  .shell{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+  .sidebar{position:sticky;top:8px;z-index:44;max-height:none;overflow:visible;padding:10px 12px}
+  .side-head{padding:0 2px}
+  .side-nav.tabs{flex-direction:row;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .side-page{display:contents}
+  html[data-theme] .side-nav .side-page>button[role="tab"]{order:1;flex:1 1 20%;
+    width:auto;justify-content:center;text-align:center;padding:10px 6px;font-size:.97rem}
+  .side-sub{order:2;flex:1 1 100%;flex-direction:row;flex-wrap:wrap;gap:6px;margin:2px 0 2px}
+  html[data-theme] .side-sub button{border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;background:var(--panel)}
+  html[data-theme] .side-sub button.active{border-color:var(--accent)}
+  .side-foot{margin-top:9px;padding-top:9px}
+  .shell.side-collapsed .side-sub,.shell.side-collapsed .side-foot{display:none!important}
+  .shell.side-collapsed #sideToggle{transform:rotate(-90deg)}
+  .workbench{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;max-height:none;overflow:visible;padding-right:0}
+  .rail .sliders{grid-template-columns:1fr 1fr}
+  .group{scroll-margin-top:150px}
+  .desk-grid{scroll-margin-top:150px}
+}
+@media(max-width:820px){
+  .rail .sliders{grid-template-columns:1fr}
+  .cov-grid{grid-template-columns:1fr}
+  #paramSettings{grid-template-columns:1fr}
+  .set-grid{grid-template-columns:1fr 1fr}
+  .analysis-grid .sens-row{grid-template-columns:1fr;gap:5px}
+}
+@media(max-width:640px){
+  .wrap{padding:0 12px 38px}
+  .hud-strip{margin:0 -12px;padding:9px 12px}
+  .card{padding:16px}
+  .rail .card{padding:16px}
+  .group-title{font-size:1.24rem}
+  .group-desc{font-size:.88rem}
+  .group.collapsed .group-head{padding:4px 12px}
+  .nav-label{display:none}
+  .nav-short{display:inline}
+  html[data-theme] .side-nav .side-page>button[role="tab"]{font-size:.94rem;padding:10px 3px}
+}
+@media (prefers-reduced-motion:reduce){
+  .shell,#sideToggle,.group-chev,.group-title{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -1398,14 +1565,45 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
   </div>
   <div class="hud-ticker" aria-hidden="true"><span class="track" id="hudTicker">DATA STREAM CONNECTING…</span></div>
   <div class="global-error hidden" id="globalError" role="alert"></div>
-  <div class="topbar">
-    <div class="tabs" role="tablist">
-      <button id="tab-main" role="tab" aria-selected="true">分析與預測</button>
-      <button id="tab-suggest" role="tab" aria-selected="false">建議實驗</button>
-      <button id="tab-db" role="tab" aria-selected="false">資料庫</button>
-      <button id="tab-set" role="tab" aria-selected="false">設定</button>
-    </div>
-  </div>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <span class="side-title">功能導覽</span>
+        <button type="button" id="sideToggle" aria-expanded="true" aria-label="收合側邊欄" title="收合側邊欄">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+      </div>
+      <nav class="side-nav tabs" role="tablist" aria-label="功能導覽">
+        <div class="side-page">
+          <button id="tab-main" role="tab" aria-selected="true"><span class="nav-label">分析與預測</span><span class="nav-short" aria-hidden="true">分析</span></button>
+        <div class="side-sub" data-sub-for="page-main">
+          <button type="button" data-goto-page="page-main" data-goto-group="grp-overview">總覽・三目標圓</button>
+          <button type="button" data-goto-page="page-main" data-goto-group="grp-method">擬合方法</button>
+          <button type="button" data-goto-page="page-main" data-goto-group="grp-trend">趨勢・正向・反向</button>
+          <button type="button" data-goto-page="page-main" data-goto-group="grp-relation">參數關係</button>
+        </div>
+        </div>
+        <div class="side-page">
+          <button id="tab-suggest" role="tab" aria-selected="false"><span class="nav-label">建議實驗</span><span class="nav-short" aria-hidden="true">建議</span></button>
+        <div class="side-sub" data-sub-for="page-suggest">
+          <button type="button" data-goto-page="page-suggest" data-goto-group="grp-suggest">建議實驗</button>
+          <button type="button" data-goto-page="page-suggest" data-goto-group="grp-candidates">候選組合</button>
+          <button type="button" data-goto-page="page-suggest" data-goto-group="grp-analysis">敏感度・地圖・缺口</button>
+        </div>
+        </div>
+        <div class="side-page">
+          <button id="tab-db" role="tab" aria-selected="false"><span class="nav-label">資料庫</span><span class="nav-short" aria-hidden="true">資料</span></button>
+        </div>
+        <div class="side-page">
+          <button id="tab-set" role="tab" aria-selected="false"><span class="nav-label">設定</span><span class="nav-short" aria-hidden="true">設定</span></button>
+        </div>
+      </nav>
+      <div class="side-foot">
+        <button type="button" class="small" id="expandAll">全部展開</button>
+        <button type="button" class="small" id="collapseAll">全部收合</button>
+      </div>
+    </aside>
+    <div class="content">
 
   <!-- ============ MAIN ============ -->
   <main id="page-main">
@@ -1418,7 +1616,43 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
     <div class="targetline" id="targetLine"></div>
     <div class="warn" id="dataWarn"></div>
 
-    <div class="desk-grid">
+    <div class="workbench">
+      <div class="rail" id="forwardRail" aria-label="參數控制區">
+      <section class="card">
+        <h2>正向預測</h2>
+        <div class="sub read">
+          <p class="lead">拉滑桿或直接打數字，即時預測。</p>
+          <p>預測三個目標與 D/R。<b>✓／✗</b> 是逐項對目標的判定。</p>
+          <p><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變、不可調，滑桿鎖住。</p>
+        </div>
+        <div class="sliders" id="sliders"></div>
+        <div id="forwardMeta" style="margin-top:10px"></div>
+        <div class="pred-grid" id="predGrid"></div>
+      </section>
+
+      <section class="card">
+        <h2><span data-pavatar="dep"></span>Dep_Time 預測</h2>
+        <div class="sub read">
+          <p class="lead">反算要設幾秒。</p>
+          <p>依左側正向預測區參數預測的 D/R，算長到目標厚度需要的秒數。</p>
+        </div>
+        <div class="kv"><span class="k">厚度目標 (Å)</span><span class="v"><input class="inline-num" type="number" id="thickTarget" step="10" min="100"></span></div>
+        <div class="kv"><span class="k">預測 D/R (Å/s)</span><span class="v mono" id="depDR">–</span></div>
+        <div style="text-align:center;padding:14px 0 4px">
+          <div style="color:var(--muted);font-size:.88rem;font-weight:700">建議 Dep_Time</div>
+          <div class="big-sec"><span id="depSec">–</span><span style="font-size:1.1rem"> 秒</span></div>
+          <div class="sub" id="depRange" style="margin:4px 0 0"></div>
+        </div>
+        <div class="kv"><span class="k">設整數秒</span><span class="v mono" id="depInt">–</span></div>
+        <div class="kv"><span class="k">整數秒預測厚度</span><span class="v mono" id="depIntThick">–</span></div>
+        <h3>反推：我打算設幾秒？</h3>
+        <div class="kv"><span class="k">打算設 (秒)</span><span class="v"><input class="inline-num" type="number" id="depInput" step="1" min="1"></span></div>
+        <div class="kv"><span class="k">預測厚度</span><span class="v mono" id="depInputThick">–</span></div>
+        <div class="kv"><span class="k">與目標差</span><span class="v mono" id="depInputDiff">–</span></div>
+      </section>
+      </div>
+      <div class="main-col">
+    <div class="desk-grid" id="grp-overview">
       <section class="card" aria-label="三目標圓">
         <div class="desk-title"><h2>三目標圓</h2><span class="live-dot" aria-hidden="true"></span></div>
         <div class="sub read" style="margin:0">
@@ -1427,7 +1661,7 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
             <li>Stress、U%、RI 各一個圓，<b>圓心就是目標值</b>。</li>
             <li>小人腳在<b>綠色邊界圈內</b>，算達標。</li>
             <li>Stress 與 RI 的兩條邊界離中心同距，所以畫成貼在一起的雙圈。</li>
-            <li>調下方正向預測的參數滑桿，三個圓的預測值與軌道即時跟著變。</li>
+            <li>調左側正向預測區的參數滑桿，三個圓的預測值與軌道即時跟著變。</li>
             <li>小人腳始終朝圓心、頭朝外，沿切線跑。</li>
           </ul>
         </div>
@@ -1443,6 +1677,14 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       </section>
     </div>
 
+    <section class="group collapsed" id="grp-method">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="false" aria-controls="grp-method-body">
+          <span class="group-text"><span class="group-title">擬合方法</span><span class="group-desc">Gaussian Process／Kernel Ridge／RSM，切換後全頁即時重算</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-method-body">
     <section class="card">
       <h2>擬合方法</h2>
       <div class="sub read">
@@ -1461,12 +1703,22 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       <div id="methodDiag"></div>
     </section>
 
+      </div>
+    </section>
+    <section class="group" id="grp-trend">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="true" aria-controls="grp-trend-body">
+          <span class="group-text"><span class="group-title">趨勢分析・正向預測・反向搜尋</span><span class="group-desc">左側參數控制即時連動趨勢圖、預測結果與反向推斷</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-trend-body">
     <section class="card">
       <h2>趨勢折線圖</h2>
       <div class="sub read">
         <p class="lead">預設顯示「對齊基準點」，可切回「原始點」看實測值。</p>
         <ul class="tips">
-          <li><b>對齊基準點：</b>用模型把每筆其他參數換成下方正向預測的基準組合，只保留該筆 X 值。</li>
+          <li><b>對齊基準點：</b>用模型把每筆其他參數換成左側正向預測區的基準組合，只保留該筆 X 值。</li>
           <li><b>點的顏色：</b>依原始實測三目標判定。</li>
           <li><b>曲線：</b>目前擬合方法的平滑擬合，其他參數固定在基準；淡色帶是 ±1σ 不確定度。</li>
           <li><b>綠色色帶</b>是目標區。<b>斜紋區</b>是超出實測範圍的外推區，曲線在那裡改虛線。</li>
@@ -1503,85 +1755,6 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       <div id="chartBox"></div>
       <div class="point-detail read" id="pointDetail"><p class="lead">懸停或點圖上的點（淡化點也可以）。</p><p>這裡會列出該筆原始值、對齊後值、調整量與全部參數。<br>點選只看明細，不會立即載入預測區。</p></div>
     </section>
-
-    <section class="card">
-      <h2>參數關係圖</h2>
-      <div class="sub read">
-        <p class="lead">X、Y 軸可自由選任何參數或結果。</p>
-        <ul class="tips">
-          <li><b>可選：</b>SiH4、NH3、N2、Pressure、HF RF Power、ES、Dep_Time、Thickness、U%、RI、Stress、D/R。<br>例如 SiH4 vs RI、HF RF Power vs Stress。</li>
-          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不列入軸選項。</li>
-          <li><b>曲線：</b>掃其中一軸的製程參數，其他參數固定在下方正向預測的配方，用目前擬合方法計算；淡色帶是 ±1σ。</li>
-          <li><b>軸範圍</b>可手動調整，軸名含單位。留空＝自動；Stress 可打 -2E9 這種寫法。</li>
-          <li><b>點選任一點：</b>可在明細標記為雜訊、排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</li>
-        </ul>
-      </div>
-      <div class="controls">
-        <div class="fld"><label for="relX">X 軸（橫座標）</label><select id="relX"></select></div>
-        <button type="button" id="relSwap" title="交換 X、Y 軸">⇄ 交換</button>
-        <div class="fld"><label for="relY">Y 軸（縱座標）</label><select id="relY"></select></div>
-        <div class="fld"><label>實測點顯示</label>
-          <div class="segmented" role="group" aria-label="關係圖原始點或對齊基準點">
-            <button type="button" id="relModeRaw" aria-pressed="false">原始點</button>
-            <button type="button" id="relModeAligned" aria-pressed="true">對齊基準點</button>
-          </div></div>
-        <button type="button" id="relAutoRange">軸範圍自動</button>
-      </div>
-      <div class="axis-range-grid">
-        <div class="fld"><label for="relXMin" id="relXMinLabel">X 最小</label><input type="text" id="relXMin" inputmode="decimal" placeholder="自動"></div>
-        <div class="fld"><label for="relXMax" id="relXMaxLabel">X 最大</label><input type="text" id="relXMax" inputmode="decimal" placeholder="自動"></div>
-        <div class="fld"><label for="relYMin" id="relYMinLabel">Y 最小</label><input type="text" id="relYMin" inputmode="decimal" placeholder="自動"></div>
-        <div class="fld"><label for="relYMax" id="relYMaxLabel">Y 最大</label><input type="text" id="relYMax" inputmode="decimal" placeholder="自動"></div>
-      </div>
-      <div class="msg" id="relMsg"></div>
-      <div class="baseline-info" id="relInfo"></div>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--pass)"></span>達標</span>
-        <span><span class="dot" style="background:var(--near)"></span>接近</span>
-        <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
-        <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
-        <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
-        <span id="relParamTag"></span><span id="relNote"></span>
-      </div>
-      <div id="relChartBox"></div>
-      <div class="point-detail read" id="relDetail"><p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p></div>
-      <div class="excluded-list" id="excludedList"></div>
-    </section>
-
-    <div class="grid2 section-grid">
-      <section class="card">
-        <h2>正向預測</h2>
-        <div class="sub read">
-          <p class="lead">拉滑桿或直接打數字，即時預測。</p>
-          <p>預測三個目標與 D/R。<b>✓／✗</b> 是逐項對目標的判定。</p>
-          <p><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變、不可調，滑桿鎖住。</p>
-        </div>
-        <div class="sliders" id="sliders"></div>
-        <div id="forwardMeta" style="margin-top:10px"></div>
-        <div class="pred-grid" id="predGrid"></div>
-      </section>
-
-      <section class="card">
-        <h2><span data-pavatar="dep"></span>Dep_Time 預測</h2>
-        <div class="sub read">
-          <p class="lead">反算要設幾秒。</p>
-          <p>依左邊參數預測的 D/R，算長到目標厚度需要的秒數。</p>
-        </div>
-        <div class="kv"><span class="k">厚度目標 (Å)</span><span class="v"><input class="inline-num" type="number" id="thickTarget" step="10" min="100"></span></div>
-        <div class="kv"><span class="k">預測 D/R (Å/s)</span><span class="v mono" id="depDR">–</span></div>
-        <div style="text-align:center;padding:14px 0 4px">
-          <div style="color:var(--muted);font-size:.88rem;font-weight:700">建議 Dep_Time</div>
-          <div class="big-sec"><span id="depSec">–</span><span style="font-size:1.1rem"> 秒</span></div>
-          <div class="sub" id="depRange" style="margin:4px 0 0"></div>
-        </div>
-        <div class="kv"><span class="k">設整數秒</span><span class="v mono" id="depInt">–</span></div>
-        <div class="kv"><span class="k">整數秒預測厚度</span><span class="v mono" id="depIntThick">–</span></div>
-        <h3>反推：我打算設幾秒？</h3>
-        <div class="kv"><span class="k">打算設 (秒)</span><span class="v"><input class="inline-num" type="number" id="depInput" step="1" min="1"></span></div>
-        <div class="kv"><span class="k">預測厚度</span><span class="v mono" id="depInputThick">–</span></div>
-        <div class="kv"><span class="k">與目標差</span><span class="v mono" id="depInputDiff">–</span></div>
-      </section>
-    </div>
 
     <section class="card">
       <h2>反向搜尋（固定參數推斷）</h2>
@@ -1621,10 +1794,76 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       <div class="msg" id="revMsg"></div>
       <div class="rev-grid" id="revGrid"></div>
     </section>
+      </div>
+    </section>
+    <section class="group collapsed" id="grp-relation">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="false" aria-controls="grp-relation-body">
+          <span class="group-text"><span class="group-title">參數關係</span><span class="group-desc">任選兩軸，看參數與量測結果的關係</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-relation-body">
+    <section class="card">
+      <h2>參數關係圖</h2>
+      <div class="sub read">
+        <p class="lead">X、Y 軸可自由選任何參數或結果。</p>
+        <ul class="tips">
+          <li><b>可選：</b>SiH4、NH3、N2、Pressure、HF RF Power、ES、Dep_Time、Thickness、U%、RI、Stress、D/R。<br>例如 SiH4 vs RI、HF RF Power vs Stress。</li>
+          <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不列入軸選項。</li>
+          <li><b>曲線：</b>掃其中一軸的製程參數，其他參數固定在左側正向預測區的配方，用目前擬合方法計算；淡色帶是 ±1σ。</li>
+          <li><b>軸範圍</b>可手動調整，軸名含單位。留空＝自動；Stress 可打 -2E9 這種寫法。</li>
+          <li><b>點選任一點：</b>可在明細標記為雜訊、排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</li>
+        </ul>
+      </div>
+      <div class="controls">
+        <div class="fld"><label for="relX">X 軸（橫座標）</label><select id="relX"></select></div>
+        <button type="button" id="relSwap" title="交換 X、Y 軸">⇄ 交換</button>
+        <div class="fld"><label for="relY">Y 軸（縱座標）</label><select id="relY"></select></div>
+        <div class="fld"><label>實測點顯示</label>
+          <div class="segmented" role="group" aria-label="關係圖原始點或對齊基準點">
+            <button type="button" id="relModeRaw" aria-pressed="false">原始點</button>
+            <button type="button" id="relModeAligned" aria-pressed="true">對齊基準點</button>
+          </div></div>
+        <button type="button" id="relAutoRange">軸範圍自動</button>
+      </div>
+      <div class="axis-range-grid">
+        <div class="fld"><label for="relXMin" id="relXMinLabel">X 最小</label><input type="text" id="relXMin" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relXMax" id="relXMaxLabel">X 最大</label><input type="text" id="relXMax" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relYMin" id="relYMinLabel">Y 最小</label><input type="text" id="relYMin" inputmode="decimal" placeholder="自動"></div>
+        <div class="fld"><label for="relYMax" id="relYMaxLabel">Y 最大</label><input type="text" id="relYMax" inputmode="decimal" placeholder="自動"></div>
+      </div>
+      <div class="msg" id="relMsg"></div>
+      <div class="baseline-info" id="relInfo"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--pass)"></span>達標</span>
+        <span><span class="dot" style="background:var(--near)"></span>接近</span>
+        <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
+        <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
+        <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
+        <span id="relParamTag"></span><span id="relNote"></span>
+      </div>
+      <div id="relChartBox"></div>
+      <div class="point-detail read" id="relDetail"><p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p></div>
+      <div class="excluded-list" id="excludedList"></div>
+    </section>
+
+      </div>
+    </section>
+      </div>
+    </div>
   </main>
 
   <!-- ============ SUGGEST ============ -->
   <main id="page-suggest" class="hidden">
+    <section class="group" id="grp-suggest">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="true" aria-controls="grp-suggest-body">
+          <span class="group-text"><span class="group-title">建議實驗</span><span class="group-desc">模型建議、六種實驗法與待做清單</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-suggest-body">
     <section class="card">
       <h2>建議實驗</h2>
       <div class="sub read">
@@ -1638,7 +1877,7 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
         <ul class="tips">
           <li><b>機台固定條件：</b>LF Power 固定 0、Platen Temp 固定 250，不會變，所以不會建議改變 LF 或溫度。</li>
           <li>預測區間已依不確定性放寬。</li>
-          <li>下方「依實驗法建議」用 OFAT、全因子、部分因子、田口、RSM、D-optimal／序貫六種方法，各排一組實驗並說明理由。</li>
+          <li>本區塊的「依實驗法建議」用 OFAT、全因子、部分因子、田口、RSM、D-optimal／序貫六種方法，各排一組實驗並說明理由。</li>
           <li>做完把結果填回資料庫，模型、圖表與這份建議會立刻重算。</li>
         </ul>
       </div>
@@ -1683,11 +1922,32 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       <div id="todoBox"></div>
     </section>
 
+      </div>
+    </section>
+    <section class="group" id="grp-candidates">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="true" aria-controls="grp-candidates-body">
+          <span class="group-text"><span class="group-title">候選組合</span><span class="group-desc">依優先級排序的下一批實驗</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-candidates-body">
     <section class="card">
       <h2>候選組合（依優先級排序）</h2>
       <div id="sugList" class="sug-list"></div>
     </section>
 
+      </div>
+    </section>
+    <section class="group collapsed" id="grp-analysis">
+      <div class="group-head">
+        <button type="button" class="group-toggle" aria-expanded="false" aria-controls="grp-analysis-body">
+          <span class="group-text"><span class="group-title">參數敏感度・不確定性地圖・參數缺口</span><span class="group-desc">哪個參數最有影響、哪裡最不確定、哪裡還沒做過</span></span>
+          <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+      </div>
+      <div class="group-body" id="grp-analysis-body">
+      <div class="analysis-grid">
     <section class="card">
       <h2>參數敏感度排序</h2>
       <div class="sub read" id="sensNote"></div>
@@ -1717,6 +1977,7 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
       </div>
     </section>
 
+      </div>
     <section class="card">
       <h2>各參數覆蓋缺口一覽</h2>
       <div class="sub read">
@@ -1728,6 +1989,8 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
         </ul>
       </div>
       <div id="covBox" class="cov-grid"></div>
+    </section>
+      </div>
     </section>
   </main>
 
@@ -1873,8 +2136,10 @@ html[data-theme="light"] .doe-tabs button[aria-pressed="true"]{
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-reverse-fixed-params<br>反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-sidebar-layout<br>側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
+    </div>
+  </div>
 </div>
 
 <div class="modal-back" id="modalBack">
@@ -3355,7 +3620,7 @@ function renderChart(opts){
     '<div class="formula"><span class="f-label">對齊公式</span>'+esc(formulaText)+"</div>"+
     '<ul class="tips">'+
     (alignedMode
-      ?"<li>改下方預測區參數，基準與所有對齊點即跟著重算。</li>"
+      ?"<li>改左側正向預測區參數，基準與所有對齊點即跟著重算。</li>"
       :"<li>目前顯示<b>原始實測值</b>。切到「對齊基準點」，可看模型把其他參數換成基準後的位置。</li>")+
     "<li><b>同基準判定：</b>只比 X 軸 <b>"+esc(xParam.label)+"</b> 以外的其他參數，必須完全相同。</li>"+
     "<li>圖上共 <b>"+pts.length+" 筆</b>：同基準 <b>"+sameCount+" 筆</b>"+
@@ -4808,7 +5073,7 @@ function runReverseInner(){
       var r=picked[Number(btn.getAttribute("data-apply"))];
       state.forward=applyFixedParams(Object.assign({},r.params));save();
       buildSliders();renderForward();renderChart();renderRelation();
-      window.scrollTo({top:0,behavior:"smooth"});
+      if(window.__gotoForward)window.__gotoForward();else window.scrollTo({top:0,behavior:"smooth"});
     });
   });
 }
@@ -5159,7 +5424,7 @@ function renderSuggestionDiag(){
 function renderTodos(){
   var box=$("todoBox");
   if(!state.todos.length){
-    box.innerHTML='<div class="sub read" style="margin:0"><p class="lead">目前沒有待做項目。</p><p>在下方候選按「加入待做清單」，或用上方按鈕一次加入顯示的組合。</p></div>';
+    box.innerHTML='<div class="sub read" style="margin:0"><p class="lead">目前沒有待做項目。</p><p>在「候選組合」按「加入待做清單」，或用「建議實驗」的「將顯示的加入待做」一次加入顯示的組合。</p></div>';
     return;
   }
   var done=state.todos.filter(function(t){return t.status==="done";}).length;
@@ -5284,7 +5549,7 @@ function renderSuggestionList(){
       state.forward=applyFixedParams(Object.assign({},c.params));save();
       buildSliders();renderForward();renderChart();renderRelation();
       document.querySelector('[data-sens-out]')&&renderSensitivity();
-      window.scrollTo({top:0,behavior:"smooth"});
+      if(window.__gotoForward)window.__gotoForward();else window.scrollTo({top:0,behavior:"smooth"});
     });
   });
 }
@@ -5750,7 +6015,7 @@ function renderDoe(){
   html+='<div class="doe-actions">'+
     '<button type="button" class="primary" id="doeAddAll">將本法 '+runs.length+' 組加入待做清單</button>'+
     '<button type="button" id="doeExport">匯出本法 CSV</button>'+
-    '<span class="sug-meta" style="align-self:center">本法已有 '+pendingN+' 組在待做清單；清單在下方「待做清單」追蹤，填結果會帶入參數與建議 Dep_Time。</span>'+
+    '<span class="sug-meta" style="align-self:center">本法已有 '+pendingN+' 組在待做清單；清單在「待做清單」追蹤，填結果會帶入參數與建議 Dep_Time。</span>'+
     '</div><div class="msg" id="doeMsg"></div>';
   html+='<p class="sec-title">建議實驗清單（依建議執行順序，已打散避免時間漂移混雜；Dep_Time 以長到 '+fmt(t.thickness)+' Å 估）</p>';
   html+='<div class="doe-run-list">'+runs.map(function(c,idx){
@@ -5844,7 +6109,7 @@ function bindDoe(){
       if(!c2)return;
       state.forward=applyFixedParams(Object.assign({},c2.params));save();
       buildSliders();renderForward();renderChart();renderRelation();
-      window.scrollTo({top:0,behavior:"smooth"});
+      if(window.__gotoForward)window.__gotoForward();else window.scrollTo({top:0,behavior:"smooth"});
     }
   });
 }
@@ -5898,7 +6163,7 @@ function renderSensitivity(){
       '<div class="sens-bar"><i class="'+(r.estimable?"":"na")+'" style="width:'+width+'%"></i></div>'+
       '<div class="sug-meta">'+(r.estimable
         ?esc(outLabel)+" 改變 <b class='mono'>"+fmtNative(r.native)+"</b>"+arrow
-        :"無變異，敏感度不可估；先做上方「從未變過」建議")+"</div></div>";
+        :"無變異，敏感度不可估；先做「從未變過」類建議")+"</div></div>";
   }).join("");
 }
 /* 不確定性地圖 */
@@ -7441,6 +7706,111 @@ if(document.fonts&&document.fonts.ready)
   resize();showQuality();
   if(reduced){if(fpsEl)fpsEl.textContent="靜態模式";}
   else start();
+})();
+</script>
+
+<script>
+"use strict";
+/* ===== 側邊欄導覽＋功能分組收合 =====
+   子區塊點了直接跳轉（自動切分頁、展開該組）；分組標題可展開／收合；
+   側邊欄本身可收合成窄欄（手機收合子導覽）。只動版面，不動數據。 */
+(function(){
+  var shell=document.getElementById("shell");
+  var pageTab={"page-main":"tab-main","page-suggest":"tab-suggest","page-db":"tab-db","page-set":"tab-set"};
+  function currentPage(){
+    var ids=Object.keys(pageTab);
+    for(var i=0;i<ids.length;i++){
+      var el=document.getElementById(ids[i]);
+      if(el&&!el.classList.contains("hidden"))return ids[i];
+    }
+    return "page-main";
+  }
+  function syncSubNav(){
+    var page=currentPage();
+    Array.prototype.forEach.call(document.querySelectorAll(".side-sub"),function(sub){
+      sub.classList.toggle("open",sub.getAttribute("data-sub-for")===page);
+    });
+  }
+  function setGroup(group,expand){
+    if(!group)return;
+    group.classList.toggle("collapsed",!expand);
+    var btn=group.querySelector(".group-toggle");
+    if(btn)btn.setAttribute("aria-expanded",expand?"true":"false");
+  }
+  function gotoGroup(page,groupId){
+    if(currentPage()!==page){
+      var tab=document.getElementById(pageTab[page]);
+      if(tab)tab.click();
+    }
+    syncSubNav();
+    var el=document.getElementById(groupId);
+    if(!el)return;
+    if(el.classList.contains("group"))setGroup(el,true);
+    /* 等分頁切換與展開後再捲動，位置才準 */
+    requestAnimationFrame(function(){
+      el.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+  /* 套用到正向預測後：回工作台，左側參數與右側圖表一起看 */
+  window.__gotoForward=function(){
+    if(currentPage()!=="page-main")document.getElementById("tab-main").click();
+    syncSubNav();
+    setGroup(document.getElementById("grp-trend"),true);
+    var wb=document.querySelector(".workbench");
+    requestAnimationFrame(function(){
+      if(wb)wb.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".group-toggle"),function(btn){
+    btn.addEventListener("click",function(){
+      var group=btn.closest(".group");
+      setGroup(group,group.classList.contains("collapsed"));
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-goto-group]"),function(btn){
+    btn.addEventListener("click",function(){
+      gotoGroup(btn.getAttribute("data-goto-page"),btn.getAttribute("data-goto-group"));
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.side-nav [role="tab"]'),function(tab){
+    tab.addEventListener("click",function(){setTimeout(syncSubNav,0);});
+  });
+  var toggle=document.getElementById("sideToggle");
+  if(toggle&&shell){
+    toggle.addEventListener("click",function(){
+      var collapsed=shell.classList.toggle("side-collapsed");
+      toggle.setAttribute("aria-expanded",collapsed?"false":"true");
+      toggle.setAttribute("aria-label",collapsed?"展開側邊欄":"收合側邊欄");
+      toggle.setAttribute("title",collapsed?"展開側邊欄":"收合側邊欄");
+    });
+  }
+  function setAllGroups(expand){
+    var page=document.getElementById(currentPage());
+    if(!page)return;
+    Array.prototype.forEach.call(page.querySelectorAll(".group"),function(g){setGroup(g,expand);});
+  }
+  var expandAll=document.getElementById("expandAll");
+  var collapseAll=document.getElementById("collapseAll");
+  if(expandAll)expandAll.addEventListener("click",function(){setAllGroups(true);});
+  if(collapseAll)collapseAll.addEventListener("click",function(){setAllGroups(false);});
+  /* 捲動時標示目前所在子區塊 */
+  if("IntersectionObserver" in window){
+    var spy=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        var id=entry.target.id;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-goto-group]"),function(btn){
+          btn.classList.toggle("active",btn.getAttribute("data-goto-group")===id);
+        });
+      });
+    },{rootMargin:"-18% 0px -68% 0px"});
+    ["grp-overview","grp-method","grp-trend","grp-relation",
+     "grp-suggest","grp-candidates","grp-analysis"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)spy.observe(el);
+    });
+  }
+  syncSubNav();
 })();
 </script>
 </body>
