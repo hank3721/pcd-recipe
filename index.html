@@ -2277,7 +2277,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
     <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-reverse-want-priority<br>反向搜尋想要值優先排序版：修好打想要 Stress -3E9 結果不跟著變的問題——之前候選挑選被三目標違規罰分蓋過（想要值距離用對數尺度、整段只差約 0.25 分，RI 出界 0.02 就罰 3 分），挑完又依可信度重新排序，最接近 -3E9（最負）的組合根本排不上來。現在只要有填想要值，候選挑選與排序就以與想要值的距離為第一優先，#1 是網格內最接近想要值的一組（想要 -3E9 時 #1 預測 Stress 最負），即使未全達標也照樣列出並在徽章標明哪一項未達標（例「未全達標：RI ✗」），可信度只標示供參考、不影響名次；三項全達標裡最接近想要值的另外列出供對照。三欄都留空時維持原行為（依達標程度挑選、依可信度排序）。想要值超出目前搜尋範圍可達範圍時，新增放寬試算：粗掃把未固定參數搜尋範圍放寬到滑桿範圍（N2 實測從未變過不放寬）能靠近多少、用到哪些範圍外的值、是哪個參數的搜尋上下限擋住（例 SiH4 下限），並附「一鍵放寬搜尋範圍到滑桿範圍再搜」按鈕，放寬後外推與可信度較低會明講。每組參數原理說明的鄰居好壞判斷同步改用想要值優先準則，說明與名次一致。前版：反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="version-stamp">版本戳記：2026.12.30-reverse-why-direction<br>反向搜尋推斷解釋方向講清楚版：每組參數的原理說明不再只寫「離你想要的值更遠」，凡講更遠／更近都同時寫明移動方向（Stress 明寫「更負（往負的方向）」或「較不負（往正的方向）」，U%／RI 明寫上升／下降）、調高／調低一格之後的預測絕對值（例「調高一格到 650 sccm，Stress 預測為 -1.42E+9（由目前的 -1.52E+9 較不負（往正的方向）），-1.42E+9 比想要的 -3.00E+9 較不負（往正的方向），離想要值更遠」），並寫明該絕對值與想要值或目標上下限的關係；調高、調低兩邊都列絕對值（不再用「大致反向」帶過），Stress 必列，「排序略好」也改成同樣具體的變近說明。原參數值、預測 Stress／U%／RI、達標情形、可信度排序、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，只改原理說明寫法。前版：反向搜尋想要值優先排序版：修好打想要 Stress -3E9 結果不跟著變的問題——之前候選挑選被三目標違規罰分蓋過（想要值距離用對數尺度、整段只差約 0.25 分，RI 出界 0.02 就罰 3 分），挑完又依可信度重新排序，最接近 -3E9（最負）的組合根本排不上來。現在只要有填想要值，候選挑選與排序就以與想要值的距離為第一優先，#1 是網格內最接近想要值的一組（想要 -3E9 時 #1 預測 Stress 最負），即使未全達標也照樣列出並在徽章標明哪一項未達標（例「未全達標：RI ✗」），可信度只標示供參考、不影響名次；三項全達標裡最接近想要值的另外列出供對照。三欄都留空時維持原行為（依達標程度挑選、依可信度排序）。想要值超出目前搜尋範圍可達範圍時，新增放寬試算：粗掃把未固定參數搜尋範圍放寬到滑桿範圍（N2 實測從未變過不放寬）能靠近多少、用到哪些範圍外的值、是哪個參數的搜尋上下限擋住（例 SiH4 下限），並附「一鍵放寬搜尋範圍到滑桿範圍再搜」按鈕，放寬後外推與可信度較低會明講。每組參數原理說明的鄰居好壞判斷同步改用想要值優先準則，說明與名次一致。前版：反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -5180,6 +5180,10 @@ function revRelaxRankKey(a,baseMinViol){
    說明一律由目前擬合模型在這組附近的實際偏效應推導：其他參數不動，
    把該參數調高／調低一格（搜尋步距）再 predict，看 Stress／U%／RI 往哪邊走、
    離使用者目標（想要值＋三目標區間，權重同 revScore）變遠還是變近。
+   寫法鐵則：凡講「離想要值／目標區間更遠或更近」，必須同時寫明移動方向
+   （Stress 明寫「更負（往負的方向）」或「較不負（往正的方向）」，
+   U%／RI 明寫「上升」或「下降」）、調高／調低一格之後的預測絕對值，
+   以及該絕對值與想要值（或目標上下限）的關係，不准只寫變化量或只寫「更遠」。
    不寫模型算不出來的物理原理；無變異參數（如 N2）明講效應與方向不可估。 */
 var REV_WHY_OUTPUTS=[
   {k:"stress",label:"Stress",check:function(v){return checkStress(v);}},
@@ -5204,33 +5208,117 @@ function revWhyPenalty(pr,want){
   pen.total=pen.stress+pen.u+pen.ri;
   return pen;
 }
-function revWhyEffectText(o,d){
-  if(o.k==="stress")
-    return "Stress "+(d>0?"+":"")+fmtStress(d)+(d<0?"（更負）":(d>0?"（較不負）":""));
-  if(o.k==="ri")return "RI "+(d>0?"+":"")+d.toFixed(4)+(d>0?"（上升）":(d<0?"（下降）":""));
-  return "U% "+(d>0?"+":"")+fmt(d,2)+(d>0?"（上升）":(d<0?"（下降）":""));
+/* 預測絕對值的顯示格式（跟卡片上的預測值一致） */
+function revWhyValText(o,v){
+  if(o.k==="stress")return fmtStress(v);
+  if(o.k==="ri")return v.toFixed(4);
+  return fmt(v,2);
 }
-/* 鄰居組合哪個輸出離目標變遠最多；都沒變遠回傳 null */
-function revWhyWorseOutput(prCand,prNeigh,want){
+function revWhyDeltaText(o,d){
+  if(o.k==="stress")return (d>0?"+":"")+fmtStress(d);
+  if(o.k==="ri")return (d>0?"+":"")+d.toFixed(4);
+  return (d>0?"+":"")+fmt(d,2);
+}
+/* 由目前值移動到鄰居值的方向詞；顯示值相同就明講幾乎不變，
+   Stress 一律分「更負（往負的方向）」與「較不負（往正的方向）」。 */
+function revWhyMoveWord(o,from,to){
+  if(revWhyValText(o,from)===revWhyValText(o,to))return "幾乎不變";
+  if(o.k==="stress")
+    return to<from?"更負（往負的方向）":"較不負（往正的方向）";
+  return to>from?"上升":"下降";
+}
+/* 一個輸出的完整效應句：預測絕對值＋由目前值往哪邊移動＋變化量，
+   例「Stress 預測為 -1.42E+9（由目前的 -1.52E+9 較不負（往正的方向），變化 +1.01E+8）」、
+   「RI 預測為 1.9223（由目前的 1.9250 下降，變化 -0.0027）」。 */
+function revWhyEffectText(o,prCand,prNeigh){
+  var from=prCand[o.k],to=prNeigh[o.k];
+  return o.label+" 預測為 "+revWhyValText(o,to)+
+    "（由目前的 "+revWhyValText(o,from)+" "+revWhyMoveWord(o,from,to)+
+    "，變化 "+revWhyDeltaText(o,to-from)+"）";
+}
+/* 鄰居絕對值與想要值的關係：Stress 明寫比想要值更負還是較不負。 */
+function revWhyWantRelation(o,to,wantVal){
+  if(revWhyValText(o,to)===revWhyValText(o,wantVal))
+    return "與想要的 "+revWhyValText(o,wantVal)+" 相同";
+  if(o.k==="stress")
+    return "比想要的 "+revWhyValText(o,wantVal)+
+      (to<wantVal?" 更負":" 較不負（往正的方向）");
+  return "比想要的 "+revWhyValText(o,wantVal)+(to<wantVal?" 低":" 高");
+}
+/* 鄰居絕對值超出目標區間時，與被超出的那一邊上下限的關係；區間內回傳 null。 */
+function revWhyTargetRelation(o,to){
+  var t=targets();
+  if(o.k==="stress"){
+    if(to>t.stressHi)
+      return "比目標上限 "+fmtStress(t.stressHi)+" 較不負（往正的方向）、超出目標區間";
+    if(to<t.stressLo)
+      return "比目標下限 "+fmtStress(t.stressLo)+" 更負、超出目標區間";
+    return null;
+  }
+  if(o.k==="u"){
+    if(to>=t.uMax)return "比目標上限 "+fmt(t.uMax,2)+" 高、超出目標";
+    return null;
+  }
+  if(to<t.riLo)return "比目標下限 "+t.riLo.toFixed(3)+" 低、超出目標區間";
+  if(to>t.riHi)return "比目標上限 "+t.riHi.toFixed(3)+" 高、超出目標區間";
+  return null;
+}
+/* 鄰居組合哪個輸出離目標變遠最多（better=true 時改找變近最多）；都沒有回傳 null */
+function revWhyMoveOutput(prCand,prNeigh,want,better){
   var penC=revWhyPenalty(prCand,want),penN=revWhyPenalty(prNeigh,want);
   var best=null,bestDiff=1e-9;
   REV_WHY_OUTPUTS.forEach(function(o){
-    var diff=penN[o.k]-penC[o.k];
+    var diff=better?penC[o.k]-penN[o.k]:penN[o.k]-penC[o.k];
     if(diff>bestDiff){bestDiff=diff;best=o;}
   });
   return best;
 }
-function revWhyWorsePhrase(prCand,prNeigh,want){
-  var o=revWhyWorseOutput(prCand,prNeigh,want);
+function revWhyWorseOutput(prCand,prNeigh,want){
+  return revWhyMoveOutput(prCand,prNeigh,want,false);
+}
+/* 「再調高／調低一格會怎樣」的完整句：移動方向＋預測絕對值＋
+   與想要值（或目標區間）的關係＋更遠／更近，四件一起講，不只寫「更遠」。 */
+function revWhyMovePhrase(prCand,prNeigh,want,better){
+  var o=revWhyMoveOutput(prCand,prNeigh,want,better);
+  var farNear=better?"更近":"更遠";
   if(o){
-    if(o.check(prCand[o.k])&&!o.check(prNeigh[o.k]))
-      return "會把 "+o.label+" 推出目標區間";
-    if(want[o.k]!==null)return "會讓 "+o.label+" 離你想要的值更遠";
-    return "會讓 "+o.label+" 離目標區間更遠";
+    var from=prCand[o.k],to=prNeigh[o.k];
+    var s="會讓 "+o.label+" 由目前的 "+revWhyValText(o,from)+
+      " 變為 "+revWhyValText(o,to)+
+      "（"+revWhyMoveWord(o,from,to)+"，變化 "+revWhyDeltaText(o,to-from)+"）";
+    if(want[o.k]!==null){
+      s+="，"+revWhyValText(o,to)+" "+revWhyWantRelation(o,to,want[o.k])+
+        "，離想要值"+farNear;
+      if(o.check(from)&&!o.check(to))
+        s+="，同時把 "+o.label+" 推出目標區間（"+revWhyValText(o,to)+" "+
+          revWhyTargetRelation(o,to)+"）";
+      else if(better&&!o.check(from)&&o.check(to))
+        s+="，同時把 "+o.label+" 拉回目標區間內";
+    }else{
+      var rel=revWhyTargetRelation(o,to);
+      if(rel)
+        s+="，"+revWhyValText(o,to)+" "+rel+"，離目標區間"+farNear;
+      else if(!o.check(from)&&o.check(to))
+        s+="，回到目標區間內，離目標區間更近";
+      else
+        s+="，離目標區間"+farNear;
+    }
+    return s;
   }
-  if(prNeigh.dmin>prCand.dmin+1e-9)
-    return "三目標不變差，但離實測更遠、可信度較差";
-  return "整體排序會變差";
+  var absolutes=REV_WHY_OUTPUTS.map(function(oo){
+    return revWhyEffectText(oo,prCand,prNeigh);
+  }).join("、");
+  if(!better&&prNeigh.dmin>prCand.dmin+1e-9)
+    return "三目標不變差（"+absolutes+"），但離實測更遠、可信度較差";
+  if(better&&prNeigh.dmin<prCand.dmin-1e-9)
+    return "三目標不變差（"+absolutes+"），且離實測更近、可信度較好";
+  return (better?"整體排序略好（":"整體排序會變差（")+absolutes+"）";
+}
+function revWhyWorsePhrase(prCand,prNeigh,want){
+  return revWhyMovePhrase(prCand,prNeigh,want,false);
+}
+function revWhyBetterPhrase(prCand,prNeigh,want){
+  return revWhyMovePhrase(prCand,prNeigh,want,true);
 }
 function revParamWhy(pp,r,want,fixedMap,step){
   var v=r.params[pp.k],pr=r.pr;
@@ -5274,33 +5362,34 @@ function revParamWhy(pp,r,want,fixedMap,step){
   var scoreC=revRankScore(pr,want),
       scoreP=revRankScore(prPlus,want),
       scoreM=revRankScore(prMinus,want);
-  /* 方向句至少列：影響最大的輸出、夠強的第二輸出，
-     以及「為什麼停在這裡」提到的那個變差輸出，避免說明與方向對不上 */
-  var showKeys={};
+  /* 方向句至少列：Stress（必列，調高／調低後的預測絕對值都要看得到）、
+     影響最大的輸出、夠強的第二輸出，以及「為什麼停在這裡」提到的
+     那個變差／變好輸出，避免說明與方向對不上 */
+  var showKeys={stress:1};
   showKeys[top.o.k]=1;
   if(second.mag>=top.mag*0.45&&second.mag>0.02)showKeys[second.o.k]=1;
   if(!userFixed){
-    if(scoreP>scoreC+1e-9){
-      var worseP=revWhyWorseOutput(pr,prPlus,want);
-      if(worseP)showKeys[worseP.k]=1;
-    }
-    if(scoreM>scoreC+1e-9){
-      var worseM=revWhyWorseOutput(pr,prMinus,want);
-      if(worseM)showKeys[worseM.k]=1;
-    }
+    var moveP=revWhyMoveOutput(pr,prPlus,want,scoreP<=scoreC+1e-9);
+    if(moveP)showKeys[moveP.k]=1;
+    var moveM=revWhyMoveOutput(pr,prMinus,want,scoreM<=scoreC+1e-9);
+    if(moveM)showKeys[moveM.k]=1;
   }
   var show=ranked.filter(function(s){return showKeys[s.o.k];});
+  /* 調高、調低兩邊都列預測絕對值與方向，不用「大致反向」帶過 */
   var dirText;
   if(top.mag<0.02){
-    dirText="模型顯示它在這組附近對 Stress／U%／RI 的影響都很小，調高或調低一格三項幾乎不動";
+    dirText="模型顯示它在這組附近對 Stress／U%／RI 的影響都很小：調高一格到 "+
+      fmtParamVal(pp.k,v+delta)+" "+pp.unit+"，模型估 "+
+      REV_WHY_OUTPUTS.map(function(o){return revWhyEffectText(o,pr,prPlus);}).join("、")+
+      "；調低一格到 "+fmtParamVal(pp.k,pMinus[pp.k])+" "+pp.unit+"，模型估 "+
+      REV_WHY_OUTPUTS.map(function(o){return revWhyEffectText(o,pr,prMinus);}).join("、");
   }else{
     dirText="調高一格到 "+fmtParamVal(pp.k,v+delta)+" "+pp.unit+"，模型估 "+
-      show.map(function(s){return revWhyEffectText(s.o,s.dPlus);}).join("、");
+      show.map(function(s){return revWhyEffectText(s.o,pr,prPlus);}).join("、")+
+      "；調低一格到 "+fmtParamVal(pp.k,pMinus[pp.k])+" "+pp.unit+"，模型估 "+
+      show.map(function(s){return revWhyEffectText(s.o,pr,prMinus);}).join("、");
     var monotonic=show.every(function(s){return s.dPlus*s.dMinus<=1e-12;});
-    if(monotonic)dirText+="，調低一格則大致反向";
-    else dirText+="；調低一格到 "+fmtParamVal(pp.k,pMinus[pp.k])+" "+pp.unit+" 則估 "+
-      show.map(function(s){return revWhyEffectText(s.o,s.dMinus);}).join("、")+
-      "，這附近不是單調、不能用單一方向概括";
+    if(!monotonic)dirText+="，這附近不是單調、不能用單一方向概括";
   }
   var rg=state.settings.ranges[pp.k];
   var atLo=!userFixed&&v<=rg.qMin+1e-9,atHi=!userFixed&&v>=rg.qMax-1e-9;
@@ -5312,23 +5401,29 @@ function revParamWhy(pp,r,want,fixedMap,step){
   }else if(atLo){
     why="已貼搜尋下限 "+fmtParamVal(pp.k,rg.qMin)+" "+pp.unit+"，搜尋不會再往下掃"+
       (scoreP>scoreC+1e-9?"，再調高"+revWhyWorsePhrase(pr,prPlus,want)
-        :"；單看這個參數調高一格排序略好，這組是整體分數排進前 8 的對照組合");
+        :"；單看這個參數再調高"+revWhyBetterPhrase(pr,prPlus,want)+
+          "，整體排序略好，這組是整體分數排進前 8 的對照組合");
   }else if(atHi){
     why="已貼搜尋上限 "+fmtParamVal(pp.k,rg.qMax)+" "+pp.unit+"，搜尋不會再往上掃"+
       (scoreM>scoreC+1e-9?"，再調低"+revWhyWorsePhrase(pr,prMinus,want)
-        :"；單看這個參數調低一格排序略好，這組是整體分數排進前 8 的對照組合");
+        :"；單看這個參數再調低"+revWhyBetterPhrase(pr,prMinus,want)+
+          "，整體排序略好，這組是整體分數排進前 8 的對照組合");
   }else if(scoreP>scoreC+1e-9&&scoreM>scoreC+1e-9){
     why="停在 "+valTxt+" 是兩邊的平衡點：再調高"+revWhyWorsePhrase(pr,prPlus,want)+
-      "，再調低"+revWhyWorsePhrase(pr,prMinus,want);
+      "；再調低"+revWhyWorsePhrase(pr,prMinus,want);
   }else if(scoreP>scoreC+1e-9){
     why="停在 "+valTxt+" 主要是擋住調高那邊：再調高"+revWhyWorsePhrase(pr,prPlus,want)+
-      "；調低一格整體排序略好，這組排進前 8 靠的是整體組合分數";
+      "；再調低"+revWhyBetterPhrase(pr,prMinus,want)+
+      "，整體排序略好，這組排進前 8 靠的是整體組合分數";
   }else if(scoreM>scoreC+1e-9){
     why="停在 "+valTxt+" 主要是擋住調低那邊：再調低"+revWhyWorsePhrase(pr,prMinus,want)+
-      "；調高一格整體排序略好，這組排進前 8 靠的是整體組合分數";
+      "；再調高"+revWhyBetterPhrase(pr,prPlus,want)+
+      "，整體排序略好，這組排進前 8 靠的是整體組合分數";
   }else{
-    why="單看這個參數，往兩邊調一格整體排序都略好，這組排進前 8 靠的是整體組合分數，"+
-      "把它當對照組合看、不要當單參數最優";
+    why="單看這個參數，往兩邊調一格整體排序都略好：再調高"+
+      revWhyBetterPhrase(pr,prPlus,want)+"；再調低"+
+      revWhyBetterPhrase(pr,prMinus,want)+
+      "；這組排進前 8 靠的是整體組合分數，把它當對照組合看、不要當單參數最優";
   }
   return why+"；"+dirText+"。";
 }
