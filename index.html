@@ -121,6 +121,40 @@ label{font-size:.86rem;color:var(--muted);font-weight:600}
 @media(max-width:640px){.axis-range-grid{grid-template-columns:1fr 1fr}}
 .excluded-list{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px;font-size:.88rem}
 .excluded-list button{min-height:36px;padding:4px 10px;font-size:.84rem}
+/* 自選數據畫折線（參數關係圖下方勾選清單＋橘色折線） */
+:root{--pick-soft:rgba(255,159,28,.16)}
+html[data-theme="light"]{--pick-soft:rgba(194,65,12,.10)}
+.pick-panel{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}
+.pick-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick-head h3{margin:0;font-size:1.02rem}
+.pick-desc{color:var(--muted);font-size:.9rem;line-height:1.65;margin:6px 0 0}
+.pick-desc b{color:var(--ink)}
+.pick-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.pick-tools button{min-height:38px;padding:5px 12px;font-size:.88rem}
+.pick-tools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .pick-tools button[aria-pressed=true]{color:#06202e}
+.pick-filter{flex:1 1 170px;min-width:0;min-height:38px}
+.pick-status{font-size:.92rem;line-height:1.65;margin:8px 0}
+.pick-status .pick-order{color:var(--muted)}
+.pick-list{border:1px solid var(--line);border-radius:10px;background:var(--panel);max-height:340px;overflow:auto}
+.pick-list .pick-row{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:.92rem;color:var(--ink)}
+.pick-list .pick-row:last-child{border-bottom:none}
+.pick-list .pick-row:hover{background:var(--panel2)}
+.pick-list .pick-row.checked{background:var(--pick-soft)}
+.pick-list .pick-row.disabled{opacity:.55;cursor:not-allowed}
+.pick-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent2);margin:2px 0 0;flex:none}
+.pick-main{flex:1 1 auto;min-width:0;line-height:1.55}
+.pick-title{font-weight:800}
+.pick-xy{font-weight:700;color:var(--accent2)}
+.pick-params{display:block;color:var(--muted);font-size:.85rem}
+.pick-params b{color:var(--ink)}
+.pick-empty{padding:14px;color:var(--muted);line-height:1.6}
+.legend .pick-swatch{display:inline-block;width:22px;height:0;border-top:3px solid var(--accent2);vertical-align:middle;margin-right:6px;position:relative}
+.legend .pick-swatch::after{content:"";position:absolute;left:8px;top:-5px;width:6px;height:6px;border-radius:50%;background:var(--accent2);border:1.5px solid var(--panel)}
+#relChartBox .pick-label,.chart-zoom-body .pick-label{font-weight:800;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#relChartBox .pick-num,.chart-zoom-body .pick-num{font-weight:900;pointer-events:none}
+#relChartBox .pick-pt.selected,.chart-zoom-body .pick-pt.selected{stroke:var(--ink);stroke-width:2.6}
+@media(max-width:640px){.pick-filter{flex-basis:100%}.pick-list{max-height:300px}}
 .badge.excluded{background:var(--ins-bg);color:var(--ins)}
 table.db td.ops button+button{margin-top:6px;min-height:40px;font-size:.84rem}
 .point-detail{font-size:.9rem;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.6;min-height:42px}
@@ -1986,7 +2020,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
     <section class="group collapsed" id="grp-relation">
       <div class="group-head">
         <button type="button" class="group-toggle" aria-expanded="false" aria-controls="grp-relation-body">
-          <span class="group-text"><span class="group-title">參數關係</span><span class="group-desc">任選兩軸，看參數與量測結果的關係</span></span>
+          <span class="group-text"><span class="group-title">參數關係</span><span class="group-desc">任選兩軸看參數與量測結果的關係，也可自選數據畫折線</span></span>
           <span class="group-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
       </div>
@@ -2001,6 +2035,7 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
           <li><b>曲線：</b>掃其中一軸的製程參數，其他參數固定在左側正向預測區的配方，用目前擬合方法計算；淡色帶是 ±1σ。</li>
           <li><b>軸範圍</b>可手動調整，軸名含單位。留空＝自動；Stress 可打 -2E9 這種寫法。</li>
           <li><b>點選任一點：</b>可在明細標記為雜訊、排除擬合（圖上變 ✕、不再參與任何擬合），也可隨時恢復。</li>
+          <li><b>自選折線：</b>圖下方可勾選任意幾筆數據，工具依目前 X／Y 軸、按 X 值由小到大連成橘色折線並標數值。<br>例如 X 選 NH3、Y 選 Stress，只勾 3 筆 NH3 不同的數據，就畫出 NH3 vs Stress。</li>
         </ul>
       </div>
       <div class="controls">
@@ -2028,10 +2063,25 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
         <span><span class="dot" style="background:var(--fail)"></span>未達標</span>
         <span><span class="dot" style="background:var(--ins)"></span>資料不足</span>
         <span><span class="dot" style="background:transparent;border-color:var(--ins)"></span>✕ 已排除擬合（雜訊點，仍可點選恢復）</span>
+        <span id="relPickLegend"></span>
         <span id="relParamTag"></span><span id="relNote"></span>
       </div>
       <div class="chart-tools"><button type="button" data-chart-zoom="relChartBox" data-chart-title="參數關係圖" title="展開放大查看參數關係圖">⛶ 放大圖表</button></div>
       <div id="relChartBox"></div>
+      <div class="pick-panel" id="relPickPanel">
+        <div class="pick-head"><h3>自選數據畫折線</h3></div>
+        <p class="pick-desc" id="relPickDesc"></p>
+        <div class="pick-tools">
+          <button type="button" id="relPickShowBtn" aria-pressed="true">✓ 顯示自選折線</button>
+          <button type="button" id="relPickFitBtn" aria-pressed="true">✓ 顯示擬合曲線</button>
+          <button type="button" id="relPickAllBtn">全選</button>
+          <button type="button" id="relPickClearBtn">清除</button>
+          <button type="button" id="relPickDistinctBtn">只選 X 不同</button>
+          <input type="text" id="relPickFilter" class="pick-filter" placeholder="篩選日期／CODE／參數值" aria-label="篩選自選數據清單">
+        </div>
+        <div class="pick-status read" id="relPickStatus" aria-live="polite"></div>
+        <div class="pick-list" id="relPickList" role="group" aria-label="勾選要畫成折線的數據"></div>
+      </div>
       <div class="point-detail read" id="relDetail"><p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p></div>
       <div class="excluded-list" id="excludedList"></div>
     </section>
@@ -2324,8 +2374,8 @@ html[data-theme="light"] .chart-zoom-scroll{border:1.5px solid #8fa4b8;backgroun
 
   <footer>
     <span class="foot-line"><b>PCD Recipe 靜態版</b> · 單一 HTML、不用後端，可直接放 GitHub Pages</span>
-    <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
-    <span class="version-stamp">版本戳記：2026.12.30-reverse-sort-toggle<br>反向搜尋排序切換版：反向搜尋結果卡片上方新增兩個排序切換按鈕「依想要值距離排序」（預設，原本行為：有填想要值或想要範圍時依接近程度排序、#1 最接近，三項都留空時本來就依可信度排序）與「依可信度高到低排序」，按下去同一批前 8 組立刻重新排序、不用重新按搜尋，選中的按鈕以勾選與底色清楚標示；依可信度排序時 #1 可信度最高並標「可信度最高」，每張卡的可信度等級、百分比與不確定性分數都看得到，最接近想要值／範圍的那組標「最接近」徽章跟著該組走、結果說明同步講明目前名次。原本前 8 組挑選、想要值／範圍距離計分、固定參數推斷、原理說明、最接近實測距離與其他功能、三目標圓、建議實驗、文字排版全部保留，只多一個排序切換。前版：反向搜尋想要範圍版：想要的 Stress／U%／RI 每一項旁邊新增「單一值／範圍」切換，選範圍時可分別輸入下限與上限（例 Stress -4E9 ～ -2E9、U% 1 ～ 3、RI 1.92 ～ 1.93，支援科學記號 -4E9、-3×10^9），範圍可只填下限或只填上限（另一邊不限），三項都可留空，下限大於上限會自動對調並明講。搜尋時預測值落在想要範圍內距離為 0、算達標該項，落在範圍外按與最近邊界的距離計分（權重同原本單一想要值），結果挑選與排序以與想要值／範圍的距離為第一優先；每組卡片新增「想要範圍：全在範圍內／想要範圍外：哪幾項」徽章，卡片下方逐項標示預測是否落在想要範圍內、超出哪一邊邊界多少（Stress 明寫更負／較不負，U%／RI 明寫低／高）。想要範圍與可預測範圍沒有重疊、或全達標組合裡沒有任何一組落在範圍內時，結果區會明講並照樣試算放寬搜尋範圍；每個參數的原理說明同步改用範圍判定（落在範圍內／超出邊界多少／離想要範圍更遠或更近，方向與絕對值照舊講清楚）。原本單一想要值、固定參數推斷、可信度排序、最接近實測距離與其他功能、三目標圓、建議實驗、文字排版全部保留。前版：反向搜尋推斷解釋方向講清楚版：每組參數的原理說明不再只寫「離你想要的值更遠」，凡講更遠／更近都同時寫明移動方向（Stress 明寫「更負（往負的方向）」或「較不負（往正的方向）」，U%／RI 明寫上升／下降）、調高／調低一格之後的預測絕對值（例「調高一格到 650 sccm，Stress 預測為 -1.42E+9（由目前的 -1.52E+9 較不負（往正的方向）），-1.42E+9 比想要的 -3.00E+9 較不負（往正的方向），離想要值更遠」），並寫明該絕對值與想要值或目標上下限的關係；調高、調低兩邊都列絕對值（不再用「大致反向」帶過），Stress 必列，「排序略好」也改成同樣具體的變近說明。原參數值、預測 Stress／U%／RI、達標情形、可信度排序、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，只改原理說明寫法。前版：反向搜尋想要值優先排序版：修好打想要 Stress -3E9 結果不跟著變的問題——之前候選挑選被三目標違規罰分蓋過（想要值距離用對數尺度、整段只差約 0.25 分，RI 出界 0.02 就罰 3 分），挑完又依可信度重新排序，最接近 -3E9（最負）的組合根本排不上來。現在只要有填想要值，候選挑選與排序就以與想要值的距離為第一優先，#1 是網格內最接近想要值的一組（想要 -3E9 時 #1 預測 Stress 最負），即使未全達標也照樣列出並在徽章標明哪一項未達標（例「未全達標：RI ✗」），可信度只標示供參考、不影響名次；三項全達標裡最接近想要值的另外列出供對照。三欄都留空時維持原行為（依達標程度挑選、依可信度排序）。想要值超出目前搜尋範圍可達範圍時，新增放寬試算：粗掃把未固定參數搜尋範圍放寬到滑桿範圍（N2 實測從未變過不放寬）能靠近多少、用到哪些範圍外的值、是哪個參數的搜尋上下限擋住（例 SiH4 下限），並附「一鍵放寬搜尋範圍到滑桿範圍再搜」按鈕，放寬後外推與可信度較低會明講。每組參數原理說明的鄰居好壞判斷同步改用想要值優先準則，說明與名次一致。前版：反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
+    <span class="foot-line">資料、設定、擬合方法、雜訊點排除狀態、反向搜尋固定參數、參數關係圖自選折線勾選與主題選擇，存在這個瀏覽器的 localStorage。<br>換電腦不會跟著走，重要數據請用匯出 CSV 備份。</span>
+    <span class="version-stamp">版本戳記：2026.12.31-rel-pick-line<br>參數關係圖自選折線版：參數關係圖下方新增「自選數據畫折線」：可勾選資料庫任意幾筆數據（清單顯示日期、CODE、目前 X→Y 值與主要參數，缺目前 X／Y 值的筆不能勾，可用文字篩選日期／CODE／參數值），工具用目前 X／Y 軸把勾選的筆按 X 值由小到大連成橘色折線（例 X 選 NH3、Y 選 Stress，只勾 3 筆 NH3 不同的數據就畫 NH3 vs Stress），每個點編號並標原始實測 (X值, Y值)，點選折線點可看明細；少於 2 筆會提示至少選 2 筆，勾 1 筆只標出該點。快速按鈕：全選、清除、只選 X 不同（每個 X 值只留一筆，鈕名跟著 X 軸變，如「只選 NH3 不同」）；自選折線與擬合曲線（含 ±1σ 帶）各有獨立開關，可同時顯示或只看其中一條；折線位置跟隨原始點／對齊基準點切換（對齊模式連對齊後位置、標籤仍是原始值，頁面會明講），放大圖表一併包含折線；勾選與開關存在 localStorage，換軸保留、缺值的筆換回有值的軸自動加入。原本擬合曲線、原始點／對齊基準點切換、放大圖表、三目標圓、建議實驗與其他功能、文字排版全部保留。前版：反向搜尋排序切換版：反向搜尋結果卡片上方新增兩個排序切換按鈕「依想要值距離排序」（預設，原本行為：有填想要值或想要範圍時依接近程度排序、#1 最接近，三項都留空時本來就依可信度排序）與「依可信度高到低排序」，按下去同一批前 8 組立刻重新排序、不用重新按搜尋，選中的按鈕以勾選與底色清楚標示；依可信度排序時 #1 可信度最高並標「可信度最高」，每張卡的可信度等級、百分比與不確定性分數都看得到，最接近想要值／範圍的那組標「最接近」徽章跟著該組走、結果說明同步講明目前名次。原本前 8 組挑選、想要值／範圍距離計分、固定參數推斷、原理說明、最接近實測距離與其他功能、三目標圓、建議實驗、文字排版全部保留，只多一個排序切換。前版：反向搜尋想要範圍版：想要的 Stress／U%／RI 每一項旁邊新增「單一值／範圍」切換，選範圍時可分別輸入下限與上限（例 Stress -4E9 ～ -2E9、U% 1 ～ 3、RI 1.92 ～ 1.93，支援科學記號 -4E9、-3×10^9），範圍可只填下限或只填上限（另一邊不限），三項都可留空，下限大於上限會自動對調並明講。搜尋時預測值落在想要範圍內距離為 0、算達標該項，落在範圍外按與最近邊界的距離計分（權重同原本單一想要值），結果挑選與排序以與想要值／範圍的距離為第一優先；每組卡片新增「想要範圍：全在範圍內／想要範圍外：哪幾項」徽章，卡片下方逐項標示預測是否落在想要範圍內、超出哪一邊邊界多少（Stress 明寫更負／較不負，U%／RI 明寫低／高）。想要範圍與可預測範圍沒有重疊、或全達標組合裡沒有任何一組落在範圍內時，結果區會明講並照樣試算放寬搜尋範圍；每個參數的原理說明同步改用範圍判定（落在範圍內／超出邊界多少／離想要範圍更遠或更近，方向與絕對值照舊講清楚）。原本單一想要值、固定參數推斷、可信度排序、最接近實測距離與其他功能、三目標圓、建議實驗、文字排版全部保留。前版：反向搜尋推斷解釋方向講清楚版：每組參數的原理說明不再只寫「離你想要的值更遠」，凡講更遠／更近都同時寫明移動方向（Stress 明寫「更負（往負的方向）」或「較不負（往正的方向）」，U%／RI 明寫上升／下降）、調高／調低一格之後的預測絕對值（例「調高一格到 650 sccm，Stress 預測為 -1.42E+9（由目前的 -1.52E+9 較不負（往正的方向）），-1.42E+9 比想要的 -3.00E+9 較不負（往正的方向），離想要值更遠」），並寫明該絕對值與想要值或目標上下限的關係；調高、調低兩邊都列絕對值（不再用「大致反向」帶過），Stress 必列，「排序略好」也改成同樣具體的變近說明。原參數值、預測 Stress／U%／RI、達標情形、可信度排序、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，只改原理說明寫法。前版：反向搜尋想要值優先排序版：修好打想要 Stress -3E9 結果不跟著變的問題——之前候選挑選被三目標違規罰分蓋過（想要值距離用對數尺度、整段只差約 0.25 分，RI 出界 0.02 就罰 3 分），挑完又依可信度重新排序，最接近 -3E9（最負）的組合根本排不上來。現在只要有填想要值，候選挑選與排序就以與想要值的距離為第一優先，#1 是網格內最接近想要值的一組（想要 -3E9 時 #1 預測 Stress 最負），即使未全達標也照樣列出並在徽章標明哪一項未達標（例「未全達標：RI ✗」），可信度只標示供參考、不影響名次；三項全達標裡最接近想要值的另外列出供對照。三欄都留空時維持原行為（依達標程度挑選、依可信度排序）。想要值超出目前搜尋範圍可達範圍時，新增放寬試算：粗掃把未固定參數搜尋範圍放寬到滑桿範圍（N2 實測從未變過不放寬）能靠近多少、用到哪些範圍外的值、是哪個參數的搜尋上下限擋住（例 SiH4 下限），並附「一鍵放寬搜尋範圍到滑桿範圍再搜」按鈕，放寬後外推與可信度較低會明講。每組參數原理說明的鄰居好壞判斷同步改用想要值優先準則，說明與名次一致。前版：反向搜尋想要值即時跟隨版：想要的 Stress／U%／RI 打完就即時重搜（不用按搜尋或離開欄位），欄位下方即時顯示解析到的想要值，Stress 科學記號 -3E9、-3×10^9 都正確解析為 -3.00E+9；結果區新增想要值對照：目前搜尋網格內模型能預測到的範圍、最接近想要值的一組與差多少，想要值超出可達範圍（例想要 Stress -3E9、網格內預測只有約 -1.52E+9～-4.63E+8）會明講並建議放寬設定頁搜尋範圍，對應卡片標「最接近想要值」；正向預測數字輸入與反向固定參數滑桿／數字也改即時更新。前版：白色模式灰色框線＋圖表格線加深＋反向搜尋可信度排序版：反向搜尋候選組合改依可信度由高到低排序，#1 是可信度最高的一組；先照想要值／三目標達標程度挑出前 8 組候選，再以模型預測不確定性（距最近實測、鄰近覆蓋、鄰近留一誤差）排序，不確定性越小、可信度越高，每張卡清楚顯示可信度等級（高／中／低）與百分比、不確定性分數，#1 另標「可信度最高」；原參數值、預測 Stress／U%／RI、達標情形、最接近實測距離與每個參數的原理說明全部保留，只改排序方式。白色模式灰色框線＋圖表格線加深：白色交易桌不再整片白，頁面底色略灰讓白卡片浮出來，各區塊、卡片、面板、側邊欄、表格、輸入框與按鈕周圍加上協調的灰色細框（外層 1.5px 中灰、內層 1px 灰，不用黑色粗框；資料庫與匯入表格維持原黑色格線），區塊邊界與層級清楚；深色 HUD 主題不動。趨勢圖、參數關係圖與不確定性地圖的背景格線與軸框顏色加深、對比提高（不確定性地圖新增與刻度對齊的格線），白色與深色兩主題格線都清楚可見、不搶曲線與圓點，圖表區背景格紋同步加深。其他功能、欄位、數據、三目標圓、建議實驗與文字排版不變。前版：ES 整數＋圖表放大版：趨勢圖、參數關係圖與不確定性地圖的資料圓點縮小約一半（手機上較不擁擠，點選熱區保留），每張圖上方都有「放大圖表」按鈕，點按彈出大圖視窗，可再放大／縮小、滑動查看曲線、目標帶、圓點與數值，點圓點會關閉大圖並回到原圖顯示明細，按關閉、點背景或 Esc 回到原版面。ES（mm）沒有小數點，全工具只用整數、步距 1。正向預測與反向搜尋固定參數的 ES 滑桿／數字輸入改整數步距，反向網格搜尋與放寬建議只掃整數（例固定 ES 14 放寬建議改為 15，不再出現小數 ES），建議實驗邊界細調候選只用 ES 14／15／16，資料庫／編輯／匯入空白表格／貼上／.xlsx 的 ES 一律正規化為整數，趨勢圖、參數關係圖與不確定性地圖的 ES 軸刻度只顯示整數，舊存檔若有小數 ES 會自動四捨五入為整數。其他功能、參數、數據、三目標圓、建議實驗與文字排版不變。前版：反向搜尋參數原理說明版：每組候選卡片在參數組合下方新增「每個參數為什麼這樣設」，SiH4／NH3／N2／Pressure／HF／ES 與 LF／Platen Temp 每個參數一句，依目前擬合模型在該組附近調高／調低一格的實際偏效應寫方向性（調高會讓 Stress 更負或較不負、U%／RI 上升或下降，附模型估計變化量），並對照使用者想要值與三目標區間說明為什麼停在這個值（平衡點、貼搜尋上下限、或整體組合分數）；使用者固定的參數寫明是你指定、模型在此條件下推斷其他參數，LF 0／溫度 250 寫機台固定不參與調整，無變異參數（如 N2）明講效應與方向不可估、不編造。原卡片參數值、建議 Dep_Time、預測 Stress／U%／RI、達標情形、最接近實測距離與「你固定／推斷／機台固定」標示全部保留，其他功能不變。前版：側邊欄收合＋排版重設計版：左側可收合側邊導覽（分析與預測／建議實驗／資料庫／設定，子區塊點了直接跳轉），功能分組可展開收合（擬合方法；趨勢分析＋正向預測＋反向搜尋；參數關係；建議實驗；候選組合；參數敏感度＋不確定性地圖＋參數缺口），資料庫與設定維持原分頁；正向預測與 Dep_Time 固定在左側控制欄，改參數即時看到三目標圓、趨勢圖與預測結果，不用上下來回捲；候選組合與實驗法組合改雙欄卡片排版，不再整頁一條長長往下排。所有功能、數據、三種擬合、反向搜尋固定參數、六種實驗法、D/R 自動計算、Excel 匯入、雜訊點排除、三目標圓與文字內容保留。前版：反向搜尋固定參數推斷＋文字清晰化版：全頁文字拿掉發光陰影與閃爍、掃描線／暗角／掃描光移到文字後面、面板改實色、移除 backdrop blur、字體字重放大、對比提高、數字改等寬粗體、圖表與表格字級加大，白色交易桌與深色 HUD 兩主題都清晰，HUD 粒子／掃描光／跑動小人保留但不蓋字。想要的 Stress／U%／RI 可留空、只搜有填的；六個可變參數（SiH4、NH3、N2、Pressure、HF、ES）各有跟正向預測一樣的滑桿＋「固定／不固定」切換，固定值搜尋時不變（可超出搜尋範圍，例 N2 3500、N2 3500＋ES 14），其餘參數在搜尋範圍內網格推斷；結果標「你固定／推斷／機台固定」，LF Power 固定 0、Platen Temp 固定 250 不給固定選項；固定條件下無全達標組合時列最接近的、說明差多少，並逐一試放寬每個固定值建議先放寬哪個；未固定時仍是原本 6,300 組網格、空結果診斷面板保留。D/R 自動計算版：D/R＝Thickness ÷ Dep_Time（小數第二位），不用匯入、不可手打；資料庫表格／匯入空白表格／.xlsx 預覽／編輯視窗都顯示自動值，匯入檔案的 D/R 直接忽略、缺 D/R 欄不報錯；反向搜尋、Dep_Time 預測、圖表、建議實驗與模型訓練都用自動值；原有 D/R 與自動值不一致的列標 †。資料庫表格外觀修正：每格黑色框線（Excel 格線）、列高壓低成緊湊單行、表頭統一深灰藍不再五顏六色、判定／異常與操作按鈕改橫排小標籤、匯入空白表格同步同一套格線；欄位、匯入方式、%mm／RI／Stress 綠紅字、異常標記與其他功能不變。Excel 資料庫版：資料庫欄位與表頭照 Excel 工作表 A～S（Process Film＝原 CODE、%mm＝U%，新增 LF Reflect power／HF Reflect power／APC 只儲存顯示、不進模型）・匯入三方式：.xlsx 檔案自動對欄位＋預覽確認、空白表格手打、Excel 整塊貼上自動分散・問題儲存格標紅可修正、不整批失敗・機台固定條件：LF Power 固定 0、Platen Temp 固定 250（新列預設鎖住、不進模型）・依實驗法建議六套設計・三種擬合・雜訊點排除・三目標圓與其他功能不變</span>
   </footer>
     </div>
   </div>
@@ -2948,7 +2998,8 @@ function loadState(){
     forward:{},chartX:"sih4",chartY:"ri",depInput:140,sameBaselineOnly:false,
     chartPointMode:"aligned",sameBaselineByMode:{raw:true,aligned:false},
     fitMethod:"krr",excludedIds:[],theme:"light",
-    rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null},
+    rel:{x:"sih4",y:"ri",mode:"aligned",xMin:null,xMax:null,yMin:null,yMax:null,
+      pickIds:[],pickShow:true,fitShow:true},
     todos:[],suggestCount:10,suggestType:"all",sensOut:"ri",mapX:"sih4",mapY:"hf",
     doeMethod:"sequential",revFixed:{}};
   PARAMS.forEach(function(p){fallback.forward[p.k]=p.def;});
@@ -3045,7 +3096,12 @@ function loadState(){
       xMin:(typeof s.rel.xMin==='number'&&isFinite(s.rel.xMin))?s.rel.xMin:null,
       xMax:(typeof s.rel.xMax==='number'&&isFinite(s.rel.xMax))?s.rel.xMax:null,
       yMin:(typeof s.rel.yMin==='number'&&isFinite(s.rel.yMin))?s.rel.yMin:null,
-      yMax:(typeof s.rel.yMax==='number'&&isFinite(s.rel.yMax))?s.rel.yMax:null
+      yMax:(typeof s.rel.yMax==='number'&&isFinite(s.rel.yMax))?s.rel.yMax:null,
+      /* 自選折線：勾選的筆 id（只留還存在的列、去重）與兩個獨立開關，舊存檔沒有就預設全開、未勾選 */
+      pickIds:Array.isArray(s.rel.pickIds)
+        ?s.rel.pickIds.filter(function(id,idx,arr){return rowIds[id]&&arr.indexOf(id)===idx;}):[],
+      pickShow:s.rel.pickShow!==false,
+      fitShow:s.rel.fitShow!==false
     };
     if(s.rel.x==="es"){s.rel.xMin=roundES(s.rel.xMin);s.rel.xMax=roundES(s.rel.xMax);}
     if(s.rel.y==="es"){s.rel.yMin=roundES(s.rel.yMin);s.rel.yMax=roundES(s.rel.yMax);}
@@ -4210,11 +4266,128 @@ function showRelDetail(r,ctx){
   });
   $("relToggleExcludeBtn").addEventListener("click",function(){toggleExcluded(r.id);});
 }
+/* ================= 自選數據畫折線 =================
+   圖下方勾選任意幾筆，依目前 X／Y 軸、按 X 值由小到大連成橘色折線；
+   勾選（rel.pickIds）與自選折線／擬合曲線開關存在 localStorage。 */
+var relPickFilterText="";
+var relPickListSig=null;
+function relPickDrawable(r,xk,yk){
+  return r[xk]!==null&&r[xk]!==undefined&&isFinite(Number(r[xk]))&&
+         r[yk]!==null&&r[yk]!==undefined&&isFinite(Number(r[yk]));
+}
+function relPickValText(k,v){
+  if(v===null||v===undefined||!isFinite(Number(v)))return "—";
+  return fmtCell(k,v)+(k==="ri"||k==="u"?"":" "+varDef(k).unit);
+}
+function relPickParamsText(r,xk,yk){
+  return ["sih4","nh3","n2","pressure","hf","es","dep","thickness","u","ri","stress","dr"]
+    .map(function(k){
+      var txt=esc(varDef(k).label)+" "+esc(fmtCell(k,r[k]));
+      return (k===xk||k===yk)?"<b>"+txt+"</b>":txt;
+    }).join(" · ");
+}
+function renderRelPickPanel(ctx){
+  if(!$("relPickPanel"))return;
+  var rel=state.rel,xk=ctx.xk,yk=ctx.yk,xd=ctx.xd,yd=ctx.yd;
+  var n=ctx.pickSorted.length;
+  $("relPickDesc").innerHTML=
+    "勾選下方任意幾筆數據，工具用目前的 X 軸 <b>"+esc(axisName(xk))+"</b>、Y 軸 <b>"+esc(axisName(yk))+
+    "</b>，把勾選的筆按 <b>"+esc(xd.label)+" 值由小到大</b>連成橘色折線，每個點編號並標原始實測 (X值, Y值)。"+
+    "例：X 選 NH3、Y 選 Stress，只勾 3 筆 NH3 不同的數據，就畫出 NH3 vs Stress。"+
+    "勾選會存在這個瀏覽器，換軸也保留；缺目前 X／Y 值的筆不能勾。";
+  var showBtn=$("relPickShowBtn"),fitBtn=$("relPickFitBtn");
+  showBtn.setAttribute("aria-pressed",rel.pickShow!==false?"true":"false");
+  showBtn.textContent=(rel.pickShow!==false?"✓ ":"")+"顯示自選折線";
+  fitBtn.setAttribute("aria-pressed",rel.fitShow!==false?"true":"false");
+  fitBtn.textContent=(rel.fitShow!==false?"✓ ":"")+"顯示擬合曲線";
+  var distinctBtn=$("relPickDistinctBtn");
+  distinctBtn.textContent="只選 "+xd.label+" 不同";
+  distinctBtn.title="每個 "+xd.label+" 值只留一筆（已勾選時從勾選中去重，沒勾選時從全部可畫的數據挑）";
+  var parts=[];
+  if(n===0){
+    parts.push("<b>尚未勾選。</b>至少勾 2 筆才會畫折線；勾 1 筆只會在圖上標出該點。");
+  }else if(n===1){
+    var r0=ctx.pickSorted[0];
+    parts.push("<b>已勾 1 筆</b>（"+esc(r0.date+" "+(r0.code||""))+"），還差 1 筆：至少選 2 筆才會連成折線。");
+  }else{
+    parts.push("<b>已勾 "+n+" 筆</b>，橘色折線依 "+esc(xd.label)+" 由小到大連接"+
+      (rel.pickShow===false?"（目前已隱藏，按「顯示自選折線」可顯示，勾選保留）":"")+"。");
+    var shown=ctx.pickSorted.slice(0,12);
+    parts.push('<span class="pick-order">順序：'+shown.map(function(r,i){
+      return (i+1)+") "+esc(r.date+" "+(r.code||""))+"（"+esc(xd.label)+" "+esc(fmtCell(xk,r[xk]))+
+        " → "+esc(yd.label)+" "+esc(fmtCell(yk,r[yk]))+"）";
+    }).join(" → ")+(n>shown.length?" → …（共 "+n+" 筆）":"")+"</span>");
+    var seen={},dup=0;
+    ctx.pickSorted.forEach(function(r){
+      var key=String(Number(r[xk]));
+      if(seen[key])dup++;
+      seen[key]=1;
+    });
+    if(dup)parts.push("其中有 "+dup+" 筆的 "+esc(xd.label)+" 值與前一筆重複，重複處折線會垂直連接；"+
+      "想只留不同值可按「只選 "+esc(xd.label)+" 不同」。");
+  }
+  if(ctx.pickMissingN)parts.push("另有 "+ctx.pickMissingN+" 筆已勾選但缺目前 X／Y 值，未畫入折線；"+
+    "換回有值的軸或補上數據後會自動加入。");
+  if(n>=1){
+    if(ctx.alignedMode)parts.push("目前是<b>對齊基準點</b>模式：折線連的是對齊後位置，點上標籤是原始實測值；"+
+      "切「原始點」可看實測位置的連線。");
+    else parts.push("目前顯示<b>原始實測點</b>：折線連的是原始實測值。");
+  }
+  if(ctx.outsideN)parts.push("有 "+ctx.outsideN+" 個勾選點在目前軸範圍外，線段已被裁切；按「軸範圍自動」可看回。");
+  $("relPickStatus").innerHTML=parts.join("<br>");
+  /* 清單：簽章沒變就不重建，避免捲動位置與焦點被洗掉；勾選狀態另外同步 */
+  var sig=JSON.stringify([xk,yk,relPickFilterText,state.excludedIds.join(","),
+    state.rows.map(function(r){
+      return [r.id,r.date,r.code,r.sih4,r.nh3,r.n2,r.pressure,r.hf,r.es,r.dep,
+              r.thickness,r.u,r.ri,r.stress,r.dr];
+    })]);
+  if(sig!==relPickListSig){
+    relPickListSig=sig;
+    var q=relPickFilterText.trim().toLowerCase();
+    var rows=state.rows.filter(function(r){
+      if(!q)return true;
+      var hay=(r.date+" "+(r.code||"")+" "+
+        ["sih4","nh3","n2","pressure","hf","es","dep","thickness","u","ri","stress","dr"]
+          .map(function(k){return fmtCell(k,r[k]);}).join(" ")).toLowerCase();
+      return hay.indexOf(q)>=0;
+    });
+    var pickSet={};(rel.pickIds||[]).forEach(function(id){pickSet[id]=1;});
+    $("relPickList").innerHTML=rows.length?rows.map(function(r){
+      var ok=relPickDrawable(r,xk,yk),st=statusOf(r),excluded=isExcluded(r.id);
+      var miss=[];
+      if(r[xk]===null||r[xk]===undefined||!isFinite(Number(r[xk])))miss.push(xd.label);
+      if(r[yk]===null||r[yk]===undefined||!isFinite(Number(r[yk])))miss.push(yd.label);
+      return '<label class="pick-row'+(pickSet[r.id]?" checked":"")+(ok?"":" disabled")+'">'+
+        '<input type="checkbox" data-pick-id="'+r.id+'"'+(pickSet[r.id]?" checked":"")+(ok?"":" disabled")+
+        ' aria-label="勾選 '+esc(r.date+" "+(r.code||""))+' 畫入自選折線">'+
+        '<span class="pick-main"><span class="pick-title">'+esc(r.date+" "+(r.code||""))+"</span> "+
+        '<span class="badge '+st+'">'+STATUS_LABEL[st]+"</span>"+
+        (excluded?' <span class="badge excluded">✕ 已排除擬合</span>':"")+" "+
+        (ok?'<span class="pick-xy">'+esc(xd.label)+" "+esc(relPickValText(xk,r[xk]))+
+            " → "+esc(yd.label)+" "+esc(relPickValText(yk,r[yk]))+"</span>"
+           :'<span class="pick-xy">缺 '+esc(miss.join("、"))+" 值，無法畫入目前折線</span>")+
+        '<span class="pick-params">'+relPickParamsText(r,xk,yk)+"</span></span></label>";
+    }).join(""):'<div class="pick-empty">沒有符合篩選「'+esc(relPickFilterText)+
+      "」的數據。清掉篩選文字可看全部 "+state.rows.length+" 筆。</div>";
+  }
+  var pickSet2={};(rel.pickIds||[]).forEach(function(id){pickSet2[id]=1;});
+  Array.prototype.forEach.call($("relPickList").querySelectorAll("[data-pick-id]"),function(cb){
+    var on=!!pickSet2[cb.getAttribute("data-pick-id")];
+    if(cb.checked!==on)cb.checked=on;
+    var row=cb.closest?cb.closest(".pick-row"):cb.parentNode;
+    if(row&&row.classList)row.classList.toggle("checked",on);
+  });
+}
 function renderRelation(){
   var box=$("relChartBox");
   if(!box)return;
   var rel=state.rel,xk=rel.x,yk=rel.y;
   var xd=varDef(xk),yd=varDef(yk);
+  /* 自選折線勾選：清掉已不存在的列（刪列／匯入／還原原始數據後） */
+  if(!Array.isArray(rel.pickIds))rel.pickIds=[];
+  var relRowIds={};state.rows.forEach(function(r){relRowIds[r.id]=1;});
+  var pickPruned=rel.pickIds.filter(function(id){return relRowIds[id];});
+  if(pickPruned.length!==rel.pickIds.length){rel.pickIds=pickPruned;save();}
   /* 同步控制項（不覆寫正在打字的軸範圍輸入框） */
   if($("relX").options.length&&document.activeElement!==$("relX"))$("relX").value=xk;
   if($("relY").options.length&&document.activeElement!==$("relY"))$("relY").value=yk;
@@ -4262,6 +4435,16 @@ function renderRelation(){
   }
   var posById={};
   pts.forEach(function(r){posById[r.id]=displayPos(r);});
+  /* 自選折線：勾選且有目前 X／Y 值的筆，依 X 值由小到大（同 X 再依 Y、日期、CODE） */
+  var pickIdSet={};rel.pickIds.forEach(function(id){pickIdSet[id]=1;});
+  var pickRows=pts.filter(function(r){return pickIdSet[r.id];});
+  var pickSorted=pickRows.slice().sort(function(a,b){
+    var d=Number(a[xk])-Number(b[xk]);if(d)return d;
+    d=Number(a[yk])-Number(b[yk]);if(d)return d;
+    var dd=String(a.date).localeCompare(String(b.date));
+    return dd||String(a.code||"").localeCompare(String(b.code||""));
+  });
+  var pickMissingN=rel.pickIds.length-pickRows.length;
   /* 曲線 */
   var curve=[],curveNote="",sweepKey=null;
   function predOut(pr,k,depVal){
@@ -4471,7 +4654,8 @@ function renderRelation(){
   s+='<text x="20" y="'+(mT+ih/2)+'" font-size="16.5" text-anchor="middle" fill="'+paramColorVar(yk)+'" font-weight="800" transform="rotate(-90 20 '+(mT+ih/2)+')">'+
      esc(chartAxis(yk))+(relIsLog(yk)?"（log 軸）":"")+"</text>";
   s+='<g clip-path="url(#relClip)">';
-  /* ±1σ 帶 */
+  /* ±1σ 帶與擬合曲線（可獨立開關，關掉時軸範圍不變） */
+  if(rel.fitShow!==false){
   var bandPts=curve.filter(function(c){
     return c.lo!==null&&c.lo!==undefined&&c.hi!==null&&c.hi!==undefined&&isFinite(c.lo)&&isFinite(c.hi);
   });
@@ -4496,6 +4680,7 @@ function renderRelation(){
   if(extraC.length>1)s+='<path class="fit-line" d="'+relPath(curve)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7"/>';
   if(innerC.length>1)s+='<path class="fit-line" d="'+relPath(innerC)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="3"/>';
   else if(curve.length>1&&!extraC.length)s+='<path class="fit-line" d="'+relPath(curve)+'" fill="none" stroke="'+paramColorVar(yk)+'" stroke-width="3"/>';
+  }
   /* 目前預測區配方位置 */
   var curPr=predict(baseline);
   function curVal(k){
@@ -4544,13 +4729,67 @@ function renderRelation(){
        '" r="4.5" fill="none" stroke="var(--accent2)" stroke-width="2"/>';
   }
   s+='<g id="relSelectedLink">'+ghostSvg(selRow)+"</g>";
+  /* 自選折線：橘色線＋編號點＋(X值, Y值)標籤；位置跟隨原始點／對齊基準點模式，標籤是原始實測值 */
+  var pickOutsideN=0;
+  if(rel.pickShow!==false&&pickSorted.length){
+    var pickPts=pickSorted.map(function(r){
+      var pos=posById[r.id];
+      return {r:r,cx:X(pos.disp.x),cy:Y(pos.disp.y)};
+    });
+    pickPts.forEach(function(p){
+      if(p.cx<mL||p.cx>mL+iw||p.cy<mT||p.cy>mT+ih)pickOutsideN++;
+    });
+    if(pickPts.length>1){
+      var pickD=pickPts.map(function(p,i){
+        return (i===0?"M":"L")+p.cx.toFixed(1)+" "+p.cy.toFixed(1);
+      }).join(" ");
+      s+='<path d="'+pickD+'" fill="none" stroke="var(--panel)" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>';
+      s+='<path class="pick-line" d="'+pickD+'" fill="none" stroke="var(--accent2)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><title>自選折線：'+
+        pickPts.length+" 筆，依 "+esc(xd.label)+" 由小到大連接</title></path>";
+    }
+    var pickFont=pickPts.length<=8?14.5:(pickPts.length<=16?13:11.5);
+    pickPts.forEach(function(p,i){
+      var r=p.r;
+      var title="自選折線第 "+(i+1)+" 點："+r.date+" "+(r.code||"")+"\n"+
+        axisName(xk)+" 原始值="+relValueText(xk,r[xk])+"\n"+
+        axisName(yk)+" 原始值="+relValueText(yk,r[yk])+
+        (posById[r.id].alignedText?"\n"+posById[r.id].alignedText:"")+"\n點選看明細";
+      s+='<circle class="pt-hit" data-id="'+r.id+'" aria-hidden="true" cx="'+p.cx.toFixed(1)+
+         '" cy="'+p.cy.toFixed(1)+'" r="12" fill="transparent" stroke="none"><title>'+
+         esc(title)+"</title></circle>";
+      s+='<circle class="pt pick-pt'+(r.id===selectedRelId?" selected":"")+'" data-id="'+r.id+
+         '" tabindex="0" role="button" aria-label="'+
+         esc("自選折線第 "+(i+1)+" 點，"+r.date+" "+(r.code||"")+"，"+
+             axisName(xk)+" "+relValueText(xk,r[xk])+"，"+axisName(yk)+" "+relValueText(yk,r[yk]))+
+         '" cx="'+p.cx.toFixed(1)+'" cy="'+p.cy.toFixed(1)+
+         '" r="7" fill="var(--accent2)" stroke="var(--panel)" stroke-width="2"><title>'+
+         esc(title)+"</title></circle>";
+      s+='<text class="pick-num" x="'+p.cx.toFixed(1)+'" y="'+(p.cy+3.4).toFixed(1)+
+         '" font-size="9.5" text-anchor="middle" fill="var(--panel)">'+(i+1)+"</text>";
+      var above=(i%2===0);
+      if(p.cy<mT+34)above=false;
+      if(p.cy>mT+ih-34)above=true;
+      var anchor="middle",lx=p.cx;
+      if(p.cx<mL+78){anchor="start";lx=p.cx+10;}
+      else if(p.cx>mL+iw-78){anchor="end";lx=p.cx-10;}
+      var ly=above?p.cy-13:p.cy+22;
+      s+='<text class="pick-label" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+
+         '" font-size="'+pickFont+'" text-anchor="'+anchor+'" fill="var(--accent2)">('+
+         esc(fmtCell(xk,r[xk]))+", "+esc(fmtCell(yk,r[yk]))+")</text>";
+    });
+  }
   s+="</g></svg>";
   box.innerHTML=s;
   $("relParamTag").innerHTML=paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk));
+  $("relPickLegend").innerHTML=pickRows.length
+    ?'<span class="pick-swatch"></span>自選折線（'+pickRows.length+" 筆"+
+      (rel.pickShow===false?"，已隱藏":"")+"）"
+    :"";
   $("relInfo").innerHTML=
     '<p class="box-title">'+paramTag(xk,axisName(xk))+" vs "+paramTag(yk,axisName(yk))+
     '　<span style="color:var(--muted);font-weight:700">擬合方法 '+esc(FIT_METHODS[state.fitMethod].label)+"</span></p>"+
-    '<p class="lead">'+esc(curveNote)+"。</p>"+
+    '<p class="lead">'+esc(curveNote)+
+    (rel.fitShow===false?"。（擬合曲線與 ±1σ 帶目前已隱藏，按圖下方「顯示擬合曲線」可顯示）":"。")+"</p>"+
     '<p class="sec-title">固定配方（預測區）</p>'+
     '<div class="recipe-chips">'+PARAMS.map(function(p){
       return '<span style="--pc:'+paramColorVar(p.k)+'">'+paramTag(p.k,p.label)+" <b>"+fmtCell(p.k,baseline[p.k])+"</b></span>";
@@ -4560,6 +4799,9 @@ function renderRelation(){
       ?(alignedMode?"<li>目前顯示<b>對齊基準點</b>（模型計算、非實測），選取點以虛線連回原始位置。</li><li>切「原始點」看實測散佈。</li>"
                    :"<li>目前顯示<b>原始實測點</b>，其他參數未固定，散佈含其他參數影響。</li><li>切「對齊基準點」，可看模型換成固定配方後的位置。</li>")
       :"<li>此軸組合無法對齊，顯示原始實測點。</li>")+
+    (pickSorted.length>=2&&rel.pickShow!==false
+      ?"<li>橘色折線是<b>自選數據</b>（"+pickSorted.length+" 筆），依 "+esc(xd.label)+
+       " 值由小到大連接，點上標籤是原始實測 (X值, Y值)；在圖下方清單可改勾選。</li>":"")+
     "<li>彩圈（X 軸參數色）是目前預測區配方位置。</li></ul>";
   $("relNote").textContent=pts.length+" 筆有 X／Y 值"+
     (hiddenN?"；"+hiddenN+" 筆在目前軸範圍外（調軸範圍或按自動可看回）":"")+
@@ -4587,6 +4829,8 @@ function renderRelation(){
       $("relDetail").innerHTML='<p class="lead">點圖上的點。</p><p>這裡會列出該筆 X／Y 值與全部參數。<br>並可標記為雜訊、排除擬合，或恢復。</p>';
     }
   }
+  renderRelPickPanel({xk:xk,yk:yk,xd:xd,yd:yd,pickSorted:pickSorted,
+    pickMissingN:pickMissingN,alignedMode:alignedMode,outsideN:pickOutsideN});
   renderExcludedList();
 }
 
@@ -8449,6 +8693,55 @@ function init(){
   });
   $("relAutoRange").addEventListener("click",function(){
     state.rel.xMin=null;state.rel.xMax=null;state.rel.yMin=null;state.rel.yMax=null;
+    save();renderRelation();
+  });
+  /* 自選數據畫折線：兩個獨立開關、全選／清除／只選 X 不同、篩選、勾選 */
+  $("relPickShowBtn").addEventListener("click",function(){
+    state.rel.pickShow=state.rel.pickShow===false;save();renderRelation();
+  });
+  $("relPickFitBtn").addEventListener("click",function(){
+    state.rel.fitShow=state.rel.fitShow===false;save();renderRelation();
+  });
+  $("relPickAllBtn").addEventListener("click",function(){
+    var xk=state.rel.x,yk=state.rel.y;
+    state.rel.pickIds=state.rows.filter(function(r){return relPickDrawable(r,xk,yk);})
+      .map(function(r){return r.id;});
+    save();renderRelation();
+  });
+  $("relPickClearBtn").addEventListener("click",function(){
+    state.rel.pickIds=[];save();renderRelation();
+  });
+  $("relPickDistinctBtn").addEventListener("click",function(){
+    var xk=state.rel.x,yk=state.rel.y;
+    var drawable=state.rows.filter(function(r){return relPickDrawable(r,xk,yk);});
+    var drawableIds={};drawable.forEach(function(r){drawableIds[r.id]=1;});
+    var selSet={};(state.rel.pickIds||[]).forEach(function(id){selSet[id]=1;});
+    var base=drawable.filter(function(r){return selSet[r.id];});
+    if(!base.length)base=drawable;
+    var seen={},kept=[];
+    base.forEach(function(r){
+      var key=String(Number(r[xk]));
+      if(!seen[key]){seen[key]=1;kept.push(r.id);}
+    });
+    /* 缺目前 X／Y 值的已勾選筆保留，換回有值的軸仍在 */
+    var missingKept=(state.rel.pickIds||[]).filter(function(id){
+      return !drawableIds[id]&&state.rows.some(function(r){return r.id===id;});
+    });
+    state.rel.pickIds=kept.concat(missingKept);save();renderRelation();
+  });
+  $("relPickFilter").addEventListener("input",function(){
+    relPickFilterText=this.value;renderRelation();
+  });
+  $("relPickList").addEventListener("change",function(e){
+    var cb=e.target;
+    if(!cb||!cb.getAttribute||!cb.getAttribute("data-pick-id"))return;
+    var id=cb.getAttribute("data-pick-id");
+    if(!Array.isArray(state.rel.pickIds))state.rel.pickIds=[];
+    if(cb.checked){
+      if(state.rel.pickIds.indexOf(id)<0)state.rel.pickIds.push(id);
+    }else{
+      state.rel.pickIds=state.rel.pickIds.filter(function(x){return x!==id;});
+    }
     save();renderRelation();
   });
   syncChartModeUI();
